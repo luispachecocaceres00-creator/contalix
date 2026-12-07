@@ -25,7 +25,7 @@ workflows:
               exit 1;;
           esac
 
-      - name: Generar carpeta android (no toca lib/)
+            - name: Generar carpeta android y agregar enlace de Contalix
         script: |
           flutter --version
           flutter create --platforms=android --org com.contalix --project-name contalix .
@@ -34,9 +34,14 @@ workflows:
           if [ -f test/widget_test.dart ] && grep -q "MyApp" test/widget_test.dart; then
             rm test/widget_test.dart
           fi
-
-            - name: Permiso de internet, nombre de la app y enlace profundo
-        script: |
+          # Comprobación: la carpeta android debe existir ANTES de modificar el manifiesto.
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ ! -f "$MANIFEST" ]; then
+            echo "ERROR: flutter create no generó $MANIFEST. Contenido actual:"
+            ls -la
+            ls -la android 2>/dev/null || echo "(no existe la carpeta android)"
+            exit 1
+          fi
           python3 - <<'PY'
           p = "android/app/src/main/AndroidManifest.xml"
           s = open(p, encoding="utf-8").read()
@@ -58,4 +63,4 @@ workflows:
               s = s[:i] + filt + "        " + s[i:]
           open(p, "w", encoding="utf-8").write(s)
           PY
-          grep -n "INTERNET\|android:label\|android:scheme\|deeplinking" android/app/src/main/AndroidManifest.xml
+          grep -n "INTERNET\|android:label\|android:scheme\|deeplinking" "$MANIFEST"
