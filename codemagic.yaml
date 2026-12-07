@@ -104,7 +104,7 @@ workflows:
     artifacts:
       - build/app/outputs/flutter-apk/*.apk
 
-    web-chrome:
+web-chrome:
     name: Contalix - Versión web
     instance_type: mac_mini_m2
     max_build_duration: 30
