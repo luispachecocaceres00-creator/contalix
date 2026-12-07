@@ -11,7 +11,7 @@ workflows:
     environment:
     groups:
     - Supabase
-      flutter: stable
+    flutter: stable
     scripts:
       - name: Comprobar variables de Supabase
         script: |
