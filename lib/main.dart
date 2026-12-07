@@ -38,6 +38,12 @@ class _ContalixAppState extends State<ContalixApp> {
     super.initState();
     if (authConfigured) {
       _sub = AuthService.changes.listen((state) {
+        if (state.event == AuthChangeEvent.passwordRecovery) {
+  setState(() {
+    _recoveringPassword = true;
+  });
+  return;
+}
         if (AuthService.session == null) {
           setState(() {
             _profile = null;
