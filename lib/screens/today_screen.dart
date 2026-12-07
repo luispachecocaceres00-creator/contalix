@@ -1,15 +1,18 @@
+
 import 'package:flutter/material.dart';
 
 import '../domain/energy.dart';
 import '../ui/format.dart';
 import 'delete_account_screen.dart';
+import 'food_search_screen.dart';
 
 class TodayScreen extends StatelessWidget {
-  const TodayScreen(
-      {super.key,
-      required this.profile,
-      required this.onEditProfile,
-      required this.onSignOut});
+  const TodayScreen({
+    super.key,
+    required this.profile,
+    required this.onEditProfile,
+    required this.onSignOut,
+  });
 
   final UserProfile profile;
   final VoidCallback onEditProfile;
@@ -51,9 +54,11 @@ class TodayScreen extends StatelessWidget {
                   children: [
                     Text('Gasto energético estimado', style: t.titleMedium),
                     const SizedBox(height: 8),
-                    Text('${formatRange(tdee)} kcal',
-                        style: t.headlineMedium
-                            ?.copyWith(fontWeight: FontWeight.w600)),
+                    Text(
+                      '${formatRange(tdee)} kcal',
+                      style: t.headlineMedium
+                          ?.copyWith(fontWeight: FontWeight.w600),
+                    ),
                     const SizedBox(height: 4),
                     Text('Estimación aproximada por día', style: t.bodySmall),
                     const SizedBox(height: 16),
@@ -71,9 +76,16 @@ class TodayScreen extends StatelessWidget {
             ),
             Card(
               child: ListTile(
-                title: const Text('Calorías consumidas'),
-                subtitle: const Text(
-                    'Sin registros todavía. El registro de comidas aún no está disponible.'),
+                title: const Text('Registro de alimentos'),
+                subtitle: const Text('Busca alimentos y registra cantidades'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const FoodSearchScreen(),
+                    ),
+                  );
+                },
               ),
             ),
             const SizedBox(height: 8),
@@ -86,9 +98,13 @@ class TodayScreen extends StatelessWidget {
             const SizedBox(height: 24),
             TextButton(
               style: TextButton.styleFrom(
-                  foregroundColor: Theme.of(context).colorScheme.error),
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) => const DeleteAccountScreen())),
+                foregroundColor: Theme.of(context).colorScheme.error,
+              ),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const DeleteAccountScreen(),
+                ),
+              ),
               child: const Text('Eliminar mi cuenta'),
             ),
           ],
@@ -98,7 +114,6 @@ class TodayScreen extends StatelessWidget {
   }
 }
 
-/// Barra con la zona probable sombreada sobre una escala algo más amplia.
 class RangeBar extends StatelessWidget {
   const RangeBar({super.key, required this.range});
 
@@ -115,40 +130,47 @@ class RangeBar extends StatelessWidget {
       final w = c.maxWidth;
       final left = (range.low - min) / span * w;
       final width = (range.high - range.low) / span * w;
+
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
             height: 14,
-            child: Stack(children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(7),
-                ),
-              ),
-              Positioned(
-                left: left,
-                width: width,
-                top: 0,
-                bottom: 0,
-                child: Container(
+            child: Stack(
+              children: [
+                Container(
                   decoration: BoxDecoration(
-                    color: scheme.primary,
+                    color: scheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(7),
                   ),
                 ),
-              ),
-            ]),
+                Positioned(
+                  left: left,
+                  width: width,
+                  top: 0,
+                  bottom: 0,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: scheme.primary,
+                      borderRadius: BorderRadius.circular(7),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 6),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(formatKcal(range.low),
-                  style: Theme.of(context).textTheme.labelSmall),
-              Text(formatKcal(range.high),
-                  style: Theme.of(context).textTheme.labelSmall),
+              Text(
+                formatKcal(range.low),
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
+              Text(
+                formatKcal(range.high),
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
             ],
           ),
         ],
