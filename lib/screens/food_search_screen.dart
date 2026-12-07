@@ -14,7 +14,7 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
   final _searchController = TextEditingController();
   final _gramsController = TextEditingController(text: '100');
 
-  List<Map<String, dynamic>> _foods = [];
+  List<FoodItem> _foods = [];
   Map<String, dynamic>? _selectedFood;
   Nutrition? _nutrition;
 
