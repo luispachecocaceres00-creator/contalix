@@ -135,6 +135,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 ],
                 decoration: InputDecoration(
                   labelText: 'Contraseña',
+                  helperText: _signup ? 'Mínimo 8 caracteres' : null,
                   border: const OutlineInputBorder(),
                   suffixIcon: IconButton(
                     tooltip: _hide ? 'Mostrar contraseña' : 'Ocultar contraseña',

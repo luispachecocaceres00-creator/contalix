@@ -69,15 +69,45 @@ class AuthService {
     }
   }
 
-  static String _friendly(AuthException e) {
-    final m = e.message.toLowerCase();
-    if (m.contains('invalid login')) return 'Correo o contraseña incorrectos.';
-    if (m.contains('not confirmed')) return 'Confirma tu correo antes de entrar.';
-    if (m.contains('already registered')) return 'Ese correo ya tiene una cuenta.';
-    if (m.contains('password')) return 'La contraseña no cumple los requisitos.';
-    if (e.statusCode == '429' || m.contains('rate limit')) {
-      return 'Demasiados intentos. Espera unos minutos.';
-    }
-    return 'No se pudo completar la acción. Inténtalo de nuevo.';
+  static String _friendly(AuthException e) =>
+      friendlyAuthMessage(e.message, e.statusCode);
+}
+
+/// Traduce los errores de Supabase Auth a mensajes claros en español.
+/// Si no reconoce el error, muestra el mensaje original del servidor para
+/// que se pueda diagnosticar (no contiene datos sensibles).
+String friendlyAuthMessage(String message, String? statusCode) {
+  final m = message.toLowerCase();
+
+  if (statusCode == '429' || m.contains('rate limit') || m.contains('too many')) {
+    return 'Demasiados intentos. Espera unos minutos.';
   }
+  if (m.contains('invalid login')) return 'Correo o contraseña incorrectos.';
+  if (m.contains('not confirmed')) return 'Confirma tu correo antes de entrar.';
+  if (m.contains('already registered') || m.contains('already been registered')) {
+    return 'Ese correo ya tiene una cuenta.';
+  }
+
+  // Requisitos de contraseña que impone Supabase (Authentication > Password security).
+  if (m.contains('known to be weak') ||
+      m.contains('easy to guess') ||
+      m.contains('pwned')) {
+    return 'Esa contraseña es demasiado común o aparece en filtraciones '
+        'de datos. Elige otra distinta.';
+  }
+  final len = RegExp(r'at least (\d+) characters').firstMatch(m);
+  if (len != null) {
+    return 'La contraseña debe tener al menos ${len.group(1)} caracteres.';
+  }
+  if (m.contains('character of each') || m.contains('should contain')) {
+    return 'La contraseña debe incluir minúsculas, mayúsculas, números y '
+        'un símbolo como ! @ # \$ % & * ( ) - _ + = . '
+        'Evita tildes, ñ y espacios.';
+  }
+  if (m.contains('different from the old')) {
+    return 'La nueva contraseña debe ser distinta de la anterior.';
+  }
+  if (m.contains('password')) return 'Contraseña rechazada: $message';
+
+  return 'No se pudo completar la acción. ($message)';
 }
