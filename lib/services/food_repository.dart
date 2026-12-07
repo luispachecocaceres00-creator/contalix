@@ -191,4 +191,24 @@ class FoodRepository {
 
     return food.nutrition.forGrams(grams);
   }
+
+  /// Obtiene la información nutricional completa de un alimento.
+  static Future<Map<String, dynamic>> getDetails(int fdcId) async {
+    final response = await _client.functions.invoke(
+      'detalle-alimento',
+      body: {'fdcId': fdcId},
+    );
+
+    if (response.status != 200) {
+      throw Exception('No se pudo obtener el detalle del alimento.');
+    }
+
+    final data = response.data;
+
+    if (data is! Map || data['foodNutrients'] is! List) {
+      throw Exception('Los datos nutricionales no son válidos.');
+    }
+
+    return Map<String, dynamic>.from(data);
+  }
 }
