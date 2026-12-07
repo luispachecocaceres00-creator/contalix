@@ -9,9 +9,9 @@ workflows:
     instance_type: mac_mini_m2   # Si Codemagic da error por esta línea, bórrala.
     max_build_duration: 30
     environment:
-    groups:
-    - Supabase
-    flutter: stable
+      flutter: stable
+      groups:
+        - Supabase
     scripts:
       - name: Comprobar variables de Supabase
         script: |
