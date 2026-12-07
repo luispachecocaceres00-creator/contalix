@@ -1,6 +1,4 @@
-# Contalix: compilación de un APK de prueba para Android en Codemagic.
-# Genera la carpeta android/ durante la compilación, sin modificar GitHub.
-# Las credenciales de Supabase se guardan en Codemagic.
+# Contalix - APK de prueba para Android en Codemagic
 
 workflows:
   android-apk-prueba:
@@ -17,13 +15,13 @@ workflows:
       - name: Comprobar variables de Supabase
         script: |
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
-            echo "Faltan SUPABASE_URL o SUPABASE_ANON_KEY."
+            echo "ERROR: Faltan variables de Supabase."
             exit 1
           fi
 
           case "$SUPABASE_URL" in
             */rest/v1*|*/Rest/V1*)
-              echo "SUPABASE_URL debe contener solamente la raíz del proyecto."
+              echo "ERROR: SUPABASE_URL debe ser la raíz del proyecto."
               exit 1
               ;;
           esac
@@ -43,10 +41,6 @@ workflows:
             ls -la
             ls -la android 2>/dev/null || true
             exit 1
-          fi
-
-          if [ -f test/widget_test.dart ] && grep -q "MyApp" test/widget_test.dart; then
-            rm test/widget_test.dart
           fi
 
           python3 - <<'PY'
@@ -82,14 +76,24 @@ workflows:
           grep -n "INTERNET\|android:label\|android:scheme\|deeplinking" "$MANIFEST"
 
           echo "Comprobando archivo Gradle:"
-if [ -f android/app/build.gradle.kts ]; then
-  ls -l android/app/build.gradle.kts
-elif [ -f android/app/build.gradle ]; then
-  ls -l android/app/build.gradle
-else
-  echo "ERROR: No se encontró ningún archivo Gradle."
-  exit 1
-fi
+
+          if [ -f android/app/build.gradle.kts ]; then
+            ls -l android/app/build.gradle.kts
+          elif [ -f android/app/build.gradle ]; then
+            ls -l android/app/build.gradle
+          else
+            echo "ERROR: No se encontró ningún archivo Gradle."
+            exit 1
+          fi
+
+      - name: Comprobar archivos Flutter
+        script: |
+          if [ ! -f lib/main.dart ]; then
+            echo "ERROR: No existe lib/main.dart."
+            exit 1
+          fi
+
+          echo "Archivo principal Flutter encontrado."
 
       - name: Compilar APK
         script: |
