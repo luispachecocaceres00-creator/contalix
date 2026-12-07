@@ -1,266 +1,222 @@
 
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter/material.dart';
+
+import '../services/food_repository.dart';
 import '../domain/nutrition.dart';
-class NutrientAmount {
-  const NutrientAmount({
-    required this.value,
-    required this.unit,
-  });
 
-  final double value;
-  final String unit;
+class FoodSearchScreen extends StatefulWidget {
+  const FoodSearchScreen({super.key});
 
-  NutrientAmount multipliedBy(double factor) {
-    return NutrientAmount(
-      value: value * factor,
-      unit: unit,
-    );
-  }
+  @override
+  State<FoodSearchScreen> createState() => _FoodSearchScreenState();
 }
 
-class FoodNutrition {
-  const FoodNutrition({
-    required this.calories,
-    required this.protein,
-    required this.carbohydrates,
-    required this.fat,
-    required this.micronutrients,
-  });
+class _FoodSearchScreenState extends State<FoodSearchScreen> {
+  final _searchController = TextEditingController();
+  final _gramsController = TextEditingController(text: '100');
 
-  final double calories;
-  final double protein;
-  final double carbohydrates;
-  final double fat;
-  final Map<String, NutrientAmount> micronutrients;
+  List<FoodItem> _foods = [];
+  FoodItem? _selectedFood;
+  Nutrition? _nutrition;
 
-  FoodNutrition forGrams(double grams) {
-    final factor = grams / 100;
+  bool _loading = false;
+  String? _error;
 
-    return FoodNutrition(
-      calories: calories * factor,
-      protein: protein * factor,
-      carbohydrates: carbohydrates * factor,
-      fat: fat * factor,
-      micronutrients: micronutrients.map(
-        (key, value) => MapEntry(
-          key,
-          value.multipliedBy(factor),
-        ),
-      ),
-    );
-  }
-}
+  Future<void> _search() async {
+    final query = _searchController.text.trim();
+    if (query.length < 2) return;
 
-class FoodItem {
-  const FoodItem({
-    required this.fdcId,
-    required this.name,
-    required this.dataType,
-    required this.nutrition,
-  });
-
-  final int fdcId;
-  final String name;
-  final String dataType;
-
-  // Valores nutricionales correspondientes a 100 gramos.
-  final FoodNutrition nutrition;
-
-  factory FoodItem.fromUsda(Map<String, dynamic> json) {
-    final nutrients =
-        (json['foodNutrients'] as List? ?? [])
-            .whereType<Map>()
-            .map((item) => Map<String, dynamic>.from(item))
-            .toList();
-
-    double getValue(int id) {
-      for (final item in nutrients) {
-        if ((item['nutrientId'] as num?)?.toInt() == id) {
-          return (item['value'] as num?)?.toDouble() ?? 0;
-        }
-      }
-      return 0;
-    }
-
-    final micronutrients = <String, NutrientAmount>{};
-
-    const nutrientNames = <int, String>{
-      1079: 'Fibra',
-      1087: 'Calcio',
-      1089: 'Hierro',
-      1090: 'Magnesio',
-      1091: 'Fósforo',
-      1092: 'Potasio',
-      1093: 'Sodio',
-      1095: 'Zinc',
-      1098: 'Cobre',
-      1101: 'Manganeso',
-      1103: 'Selenio',
-      1162: 'Vitamina C',
-      1165: 'Vitamina B1',
-      1166: 'Vitamina B2',
-      1167: 'Vitamina B3',
-      1175: 'Vitamina B6',
-      1178: 'Vitamina B12',
-      1190: 'Folato',
-      1106: 'Vitamina A',
-      1109: 'Vitamina E',
-      1185: 'Vitamina K',
-    };
-
-    for (final item in nutrients) {
-      final id = (item['nutrientId'] as num?)?.toInt();
-
-      if (id == null || !nutrientNames.containsKey(id)) {
-        continue;
-      }
-
-      final value = (item['value'] as num?)?.toDouble();
-
-      if (value == null) continue;
-
-      micronutrients[nutrientNames[id]!] = NutrientAmount(
-        value: value,
-        unit: (item['unitName'] ?? 'mg').toString(),
-      );
-    }
-
-    // USDA: 1008 corresponde a energía en kcal.
-    // 1062 corresponde a energía en kJ.
-    final kcal = getValue(1008);
-    final energy = kcal > 0 ? kcal : getValue(1062) / 4.184;
-
-    return FoodItem(
-      fdcId: (json['fdcId'] as num?)?.toInt() ?? 0,
-      name: (json['description'] ?? 'Alimento').toString(),
-      dataType: (json['dataType'] ?? '').toString(),
-      nutrition: FoodNutrition(
-        calories: energy,
-        protein: getValue(1003),
-        carbohydrates: getValue(1005),
-        fat: getValue(1004),
-        micronutrients: micronutrients,
-      ),
-    );
-  }
-}
-
-class FoodRepository {
-  static SupabaseClient get _client =>
-      Supabase.instance.client;
-
-  /// Busca alimentos en USDA mediante nuestra función segura.
-  static Future<List<FoodItem>> search(String query) async {
-    final cleanQuery = query.trim();
-
-    if (cleanQuery.length < 2) return [];
-
-    final response = await _client.functions.invoke(
-      'buscar-alimentos',
-      body: {'query': cleanQuery},
-    );
-
-    if (response.status != 200) {
-      throw Exception('No se pudieron buscar los alimentos.');
-    }
-
-    final data = response.data;
-
-    if (data is! Map || data['foods'] is! List) {
-      throw Exception('Respuesta nutricional no válida.');
-    }
-
-    final foods = (data['foods'] as List)
-        .whereType<Map>()
-        .map((item) => FoodItem.fromUsda(
-              Map<String, dynamic>.from(item),
-            ))
-        .toList();
-
-    return foods;
-  }
-
-  /// Calcula los nutrientes correspondientes al peso introducido.
-  static FoodNutrition calculate(
-    FoodItem food,
-    double grams,
-  ) {
-    if (grams <= 0) {
-      throw ArgumentError('La cantidad debe ser mayor que cero.');
-    }
-
-    return food.nutrition.forGrams(grams);
-  }
-
-  /// Obtiene la información nutricional completa de un alimento.
-  static Future<Map<String, dynamic>> getDetails(int fdcId) async {
-    final response = await _client.functions.invoke(
-      'detalle-alimento',
-      body: {'fdcId': fdcId},
-    );
-
-    if (response.status != 200) {
-      throw Exception('No se pudo obtener el detalle del alimento.');
-    }
-
-    final data = response.data;
-
-    if (data is! Map || data['foodNutrients'] is! List) {
-      throw Exception('Los datos nutricionales no son válidos.');
-    }
-
-    return Map<String, dynamic>.from(data);
-  }
-
-  /// Obtiene los nutrientes de un alimento en formato Contalix.
-  static Future<Nutrition> getNutrition(int fdcId) async {
-    final details = await getDetails(fdcId);
-    return Nutrition.fromUsda(details);
-  }
-
-  /// Guarda un alimento consumido y sus nutrientes según la cantidad.
-  static Future<void> saveFoodEntry({
-    required String foodName,
-    required int fdcId,
-    required double quantityGrams,
-    required Nutrition nutrition,
-  }) async {
-    if (quantityGrams <= 0) {
-      throw Exception('La cantidad debe ser mayor que cero.');
-    }
-
-    final userId = _client.auth.currentUser?.id;
-
-    if (userId == null) {
-      throw Exception('Debes iniciar sesión.');
-    }
-
-    double? scale(double? value) =>
-        value == null ? null : value * quantityGrams / 100;
-
-    await _client.from('food_entries').insert({
-      'user_id': userId,
-      'food_name': foodName,
-      'source': 'usda',
-      'fdc_id': fdcId,
-      'quantity_grams': quantityGrams,
-      'calories': scale(nutrition.calories),
-'protein': scale(nutrition.protein),
-'carbohydrates': scale(nutrition.carbohydrates),
-'fat': scale(nutrition.fat),
-      'micronutrients': {
-        'fiber': scale(nutrition.fiber),
-        'iron': scale(nutrition.iron),
-        'zinc': scale(nutrition.zinc),
-        'magnesium': scale(nutrition.magnesium),
-        'vitaminC': scale(nutrition.vitaminC),
-        'vitaminB12': scale(nutrition.vitaminB12),
-        'vitaminA': scale(nutrition.vitaminA),
-        'calcium': scale(nutrition.calcium),
-        'potassium': scale(nutrition.potassium),
-        'sodium': scale(nutrition.sodium),
-      },
-      'consumed_at': DateTime.now().toUtc().toIso8601String(),
+    setState(() {
+      _loading = true;
+      _error = null;
+      _selectedFood = null;
+      _nutrition = null;
+      _foods = [];
     });
+
+    try {
+      final results = await FoodRepository.search(query);
+
+      if (!mounted) return;
+
+      setState(() {
+        _foods = results;
+        if (results.isEmpty) {
+          _error = 'No se encontraron alimentos.';
+        }
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = 'No se pudo realizar la búsqueda.');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _selectFood(FoodItem food) async {
+    setState(() {
+      _loading = true;
+      _selectedFood = food;
+      _nutrition = null;
+      _error = null;
+    });
+
+    try {
+      final nutrition = await FoodRepository.getNutrition(food.fdcId);
+
+      if (!mounted) return;
+      setState(() => _nutrition = nutrition);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'No se pudieron obtener los nutrientes.';
+      });
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _saveFood() async {
+    final food = _selectedFood;
+    final nutrition = _nutrition;
+
+    if (food == null || nutrition == null) return;
+
+    final grams = double.tryParse(
+      _gramsController.text.replaceAll(',', '.'),
+    );
+
+    if (grams == null || grams <= 0) {
+      setState(() => _error = 'Introduce una cantidad válida en gramos.');
+      return;
+    }
+
+    try {
+      await FoodRepository.saveFoodEntry(
+        foodName: food.name,
+        fdcId: food.fdcId,
+        quantityGrams: grams,
+        nutrition: nutrition,
+      );
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Alimento guardado correctamente')),
+      );
+
+      Navigator.pop(context, true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = 'No se pudo guardar el alimento.');
+    }
+  }
+
+  String _format(double? value, String unit) {
+    if (value == null) return 'No disponible';
+    return '${value.toStringAsFixed(1)} $unit';
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _gramsController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Buscar alimentos')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          TextField(
+            controller: _searchController,
+            textInputAction: TextInputAction.search,
+            onSubmitted: (_) => _search(),
+            decoration: InputDecoration(
+              labelText: 'Nombre del alimento',
+              hintText: 'Ej. lentejas, arroz, huevo',
+              suffixIcon: IconButton(
+                icon: const Icon(Icons.search),
+                onPressed: _loading ? null : _search,
+              ),
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          if (_loading)
+            const Center(child: CircularProgressIndicator()),
+
+          if (_error != null)
+            Text(_error!, style: const TextStyle(color: Colors.red)),
+
+          if (_selectedFood == null)
+            ..._foods.map((food) => ListTile(
+                  title: Text(food.name),
+                  subtitle: Text(food.dataType),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: _loading ? null : () => _selectFood(food),
+                )),
+
+          if (_selectedFood != null) ...[
+            Text(
+              _selectedFood!.name,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 12),
+
+            if (_nutrition != null) ...[
+              const Text('Valores nutricionales por cada 100 g'),
+              const SizedBox(height: 8),
+              Text('Calorías: ${_format(_nutrition!.calories, 'kcal')}'),
+              Text('Proteínas: ${_format(_nutrition!.protein, 'g')}'),
+              Text('Carbohidratos: ${_format(_nutrition!.carbohydrates, 'g')}'),
+              Text('Grasas: ${_format(_nutrition!.fat, 'g')}'),
+              Text('Fibra: ${_format(_nutrition!.fiber, 'g')}'),
+              Text('Hierro: ${_format(_nutrition!.iron, 'mg')}'),
+              Text('Zinc: ${_format(_nutrition!.zinc, 'mg')}'),
+              Text('Magnesio: ${_format(_nutrition!.magnesium, 'mg')}'),
+              Text('Vitamina C: ${_format(_nutrition!.vitaminC, 'mg')}'),
+              Text('Vitamina B12: ${_format(_nutrition!.vitaminB12, 'µg')}'),
+              Text('Vitamina A: ${_format(_nutrition!.vitaminA, 'µg')}'),
+              Text('Calcio: ${_format(_nutrition!.calcium, 'mg')}'),
+              Text('Potasio: ${_format(_nutrition!.potassium, 'mg')}'),
+              Text('Sodio: ${_format(_nutrition!.sodium, 'mg')}'),
+
+              const SizedBox(height: 20),
+              TextField(
+                controller: _gramsController,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'Cantidad consumida (gramos)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              ElevatedButton(
+                onPressed: _saveFood,
+                child: const Text('Guardar alimento'),
+              ),
+            ],
+
+            TextButton(
+              onPressed: () {
+                setState(() {
+                  _selectedFood = null;
+                  _nutrition = null;
+                  _error = null;
+                });
+              },
+              child: const Text('Volver a los resultados'),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 }
