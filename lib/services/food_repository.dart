@@ -1,6 +1,6 @@
 
 import 'package:supabase_flutter/supabase_flutter.dart';
-
+import '../domain/nutrition.dart';
 class NutrientAmount {
   const NutrientAmount({
     required this.value,
