@@ -47,6 +47,13 @@ class AuthService {
         return const AuthResult.ok();
       });
 
+  static Future<AuthResult> updatePassword(String newPassword) =>
+    _run(() async {
+      await _c.auth.updateUser(
+        UserAttributes(password: newPassword),
+      );
+      return const AuthResult.ok();
+    });
   static Future<void> signOut() => _c.auth.signOut();
 
   /// Elimina la cuenta: primero confirma identidad con la contraseña,
