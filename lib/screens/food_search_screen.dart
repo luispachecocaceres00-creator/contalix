@@ -1,4 +1,4 @@
-
+```dart
 import 'package:flutter/material.dart';
 import '../services/food_repository.dart';
 import '../domain/nutrition.dart';
@@ -15,7 +15,7 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
   final _gramsController = TextEditingController(text: '100');
 
   List<FoodItem> _foods = [];
-  Map<String, dynamic>? _selectedFood;
+  FoodItem? _selectedFood;
   Nutrition? _nutrition;
 
   bool _loading = false;
@@ -30,6 +30,7 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
       _error = null;
       _selectedFood = null;
       _nutrition = null;
+      _foods = [];
     });
 
     try {
@@ -54,10 +55,7 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
     }
   }
 
-  Future<void> _selectFood(Map<String, dynamic> food) async {
-    final id = int.tryParse(food['fdcId'].toString());
-    if (id == null) return;
-
+  Future<void> _selectFood(FoodItem food) async {
     setState(() {
       _loading = true;
       _selectedFood = food;
@@ -66,7 +64,7 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
     });
 
     try {
-      final nutrition = await FoodRepository.getNutrition(id);
+      final nutrition = await FoodRepository.getNutrition(food.fdcId);
       if (!mounted) return;
       setState(() => _nutrition = nutrition);
     } catch (e) {
@@ -95,10 +93,15 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
       return;
     }
 
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+
     try {
       await FoodRepository.saveFoodEntry(
-        foodName: food['description'].toString(),
-        fdcId: int.parse(food['fdcId'].toString()),
+        foodName: food.name,
+        fdcId: food.fdcId,
         quantityGrams: grams,
         nutrition: nutrition,
       );
@@ -113,6 +116,10 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = 'No se pudo guardar el alimento.');
+    } finally {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
     }
   }
 
@@ -160,8 +167,8 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
           if (_selectedFood == null)
             ..._foods.map((food) {
               return ListTile(
-                title: Text(food['description']?.toString() ?? 'Alimento'),
-                subtitle: Text(food['dataType']?.toString() ?? ''),
+                title: Text(food.name),
+                subtitle: Text(food.dataType),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _loading ? null : () => _selectFood(food),
               );
@@ -169,13 +176,13 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
 
           if (_selectedFood != null) ...[
             Text(
-              _selectedFood!['description']?.toString() ?? 'Alimento',
+              _selectedFood!.name,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 12),
 
             if (_nutrition != null) ...[
-              Text('Valores nutricionales por cada 100 g'),
+              const Text('Valores nutricionales por cada 100 g'),
               const SizedBox(height: 8),
               Text('Calorías: ${_format(_nutrition!.calories, 'kcal')}'),
               Text('Proteínas: ${_format(_nutrition!.protein, 'g')}'),
@@ -205,19 +212,21 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
               ),
               const SizedBox(height: 12),
               ElevatedButton(
-                onPressed: _saveFood,
+                onPressed: _loading ? null : _saveFood,
                 child: const Text('Guardar alimento'),
               ),
             ],
 
             TextButton(
-              onPressed: () {
-                setState(() {
-                  _selectedFood = null;
-                  _nutrition = null;
-                  _error = null;
-                });
-              },
+              onPressed: _loading
+                  ? null
+                  : () {
+                      setState(() {
+                        _selectedFood = null;
+                        _nutrition = null;
+                        _error = null;
+                      });
+                    },
               child: const Text('Volver a los resultados'),
             ),
           ],
@@ -226,3 +235,4 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
     );
   }
 }
+```
