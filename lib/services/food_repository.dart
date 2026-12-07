@@ -211,4 +211,10 @@ class FoodRepository {
 
     return Map<String, dynamic>.from(data);
   }
+
+  /// Obtiene los nutrientes de un alimento en formato Contalix.
+  static Future<Nutrition> getNutrition(int fdcId) async {
+    final details = await getDetails(fdcId);
+    return Nutrition.fromUsda(details);
+  }
 }
