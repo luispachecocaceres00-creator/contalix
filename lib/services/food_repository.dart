@@ -118,7 +118,7 @@ class FoodItem {
 
     return FoodItem(
       fdcId: (json['fdcId'] as num?)?.toInt() ?? 0,
-      name: (json['description'] ?? 'Alimento').toString(),
+      name: (json['displayName'] ?? json['description'] ?? 'Alimento').toString(),
       dataType: (json['dataType'] ?? '').toString(),
       nutrition: FoodNutrition(
         calories: energy,
