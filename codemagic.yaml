@@ -82,7 +82,14 @@ workflows:
           grep -n "INTERNET\|android:label\|android:scheme\|deeplinking" "$MANIFEST"
 
           echo "Comprobando archivo Gradle:"
-          ls -l android/app/build.gradle
+if [ -f android/app/build.gradle.kts ]; then
+  ls -l android/app/build.gradle.kts
+elif [ -f android/app/build.gradle ]; then
+  ls -l android/app/build.gradle
+else
+  echo "ERROR: No se encontró ningún archivo Gradle."
+  exit 1
+fi
 
       - name: Compilar APK
         script: |
