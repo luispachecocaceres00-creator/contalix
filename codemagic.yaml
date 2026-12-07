@@ -64,3 +64,11 @@ workflows:
           open(p, "w", encoding="utf-8").write(s)
           PY
           grep -n "INTERNET\|android:label\|android:scheme\|deeplinking" "$MANIFEST"
+                - name: Compilar APK
+        script: |
+          flutter build apk --release \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+
+    artifacts:
+      - build/app/outputs/flutter-apk/*.apk
