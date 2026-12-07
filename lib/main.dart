@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'domain/energy.dart';
 import 'screens/auth_screen.dart';
 import 'screens/new_password_screen.dart';
