@@ -37,7 +37,7 @@ class _ContalixAppState extends State<ContalixApp> {
   void initState() {
     super.initState();
     if (authConfigured) {
-      _sub = AuthService.changes.listen((_) {
+      _sub = AuthService.changes.listen((state) {
         if (AuthService.session == null) {
           setState(() {
             _profile = null;
