@@ -35,7 +35,7 @@ workflows:
             rm test/widget_test.dart
           fi
 
-      - name: Permiso de internet y nombre de la app
+            - name: Permiso de internet, nombre de la app y enlace profundo
         script: |
           python3 - <<'PY'
           p = "android/app/src/main/AndroidManifest.xml"
@@ -44,26 +44,18 @@ workflows:
               s = s.replace("<application",
                   '<uses-permission android:name="android.permission.INTERNET"/>\n    <application', 1)
           s = s.replace('android:label="contalix"', 'android:label="Contalix"')
+          if 'android:scheme="contalix"' not in s:
+              filt = """
+              <intent-filter>
+                  <action android:name="android.intent.action.VIEW"/>
+                  <category android:name="android.intent.category.DEFAULT"/>
+                  <category android:name="android.intent.category.BROWSABLE"/>
+                  <data android:scheme="contalix" android:host="auth-callback"/>
+              </intent-filter>
+              <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
+          """
+              i = s.index("</activity>")
+              s = s[:i] + filt + "        " + s[i:]
           open(p, "w", encoding="utf-8").write(s)
           PY
-          grep -n "INTERNET\|android:label" android/app/src/main/AndroidManifest.xml
-
-      - name: Instalar dependencias
-        script: flutter pub get
-
-      - name: Analizar código (informativo, no bloquea)
-        script: |
-          flutter analyze || echo "AVISO - el analisis encontro observaciones, revisalas arriba."
-
-      - name: Pruebas (informativo, no bloquea)
-        script: |
-          flutter test || echo "AVISO - alguna prueba fallo, revisala arriba."
-
-      - name: Compilar APK
-        script: |
-          flutter build apk --release \
-            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
-            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
-
-    artifacts:
-      - build/app/outputs/flutter-apk/*.apk
+          grep -n "INTERNET\|android:label\|android:scheme\|deeplinking" android/app/src/main/AndroidManifest.xml
