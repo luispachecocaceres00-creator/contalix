@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import '../services/food_repository.dart';
 import '../domain/nutrition.dart';
