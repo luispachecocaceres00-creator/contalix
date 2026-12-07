@@ -217,4 +217,50 @@ class FoodRepository {
     final details = await getDetails(fdcId);
     return Nutrition.fromUsda(details);
   }
+
+  /// Guarda un alimento consumido y sus nutrientes según la cantidad.
+  static Future<void> saveFoodEntry({
+    required String foodName,
+    required int fdcId,
+    required double quantityGrams,
+    required Nutrition nutrition,
+  }) async {
+    if (quantityGrams <= 0) {
+      throw Exception('La cantidad debe ser mayor que cero.');
+    }
+
+    final userId = _client.auth.currentUser?.id;
+
+    if (userId == null) {
+      throw Exception('Debes iniciar sesión.');
+    }
+
+    double? scale(double? value) =>
+        value == null ? null : value * quantityGrams / 100;
+
+    await _client.from('food_entries').insert({
+      'user_id': userId,
+      'food_name': foodName,
+      'source': 'usda',
+      'fdc_id': fdcId,
+      'quantity_grams': quantityGrams,
+      'calories': scale(nutrition.calories) ?? 0,
+      'protein': scale(nutrition.protein) ?? 0,
+      'carbohydrates': scale(nutrition.carbohydrates) ?? 0,
+      'fat': scale(nutrition.fat) ?? 0,
+      'micronutrients': {
+        'fiber': scale(nutrition.fiber),
+        'iron': scale(nutrition.iron),
+        'zinc': scale(nutrition.zinc),
+        'magnesium': scale(nutrition.magnesium),
+        'vitaminC': scale(nutrition.vitaminC),
+        'vitaminB12': scale(nutrition.vitaminB12),
+        'vitaminA': scale(nutrition.vitaminA),
+        'calcium': scale(nutrition.calcium),
+        'potassium': scale(nutrition.potassium),
+        'sodium': scale(nutrition.sodium),
+      },
+      'consumed_at': DateTime.now().toUtc().toIso8601String(),
+    });
+  }
 }
