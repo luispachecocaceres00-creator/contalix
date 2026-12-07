@@ -103,3 +103,34 @@ workflows:
 
     artifacts:
       - build/app/outputs/flutter-apk/*.apk
+
+        web-chrome:
+    name: Contalix - Versión web
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+
+    environment:
+      flutter: stable
+      groups:
+        - Supabase
+
+    scripts:
+      - name: Comprobar variables de Supabase
+        script: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "ERROR: Faltan variables de Supabase."
+            exit 1
+          fi
+
+      - name: Generar plataforma web
+        script: |
+          flutter create --platforms=web --org com.contalix --project-name contalix .
+
+      - name: Compilar versión web
+        script: |
+          flutter build web --release \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+
+    artifacts:
+      - build/web/**
