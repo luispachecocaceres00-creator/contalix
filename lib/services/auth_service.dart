@@ -27,7 +27,11 @@ class AuthService {
 
   static Future<AuthResult> signUp(String email, String password) =>
       _run(() async {
-        final r = await _c.auth.signUp(email: email, password: password);
+        final r = await _c.auth.signUp(
+  email: email,
+  password: password,
+  emailRedirectTo: 'contalix://auth-callback',
+);
         // Sin sesión = Supabase espera que el usuario confirme su correo.
         return AuthResult.ok(needsConfirmation: r.session == null);
       });
