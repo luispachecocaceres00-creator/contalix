@@ -10,8 +10,6 @@ workflows:
     max_build_duration: 30
     environment:
       flutter: stable
-      groups:
-        - supabase
     scripts:
       - name: Comprobar variables de Supabase
         script: |
