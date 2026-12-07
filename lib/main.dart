@@ -27,6 +27,7 @@ class _ContalixAppState extends State<ContalixApp> {
   // El perfil se carga y guarda en Supabase (tabla profiles, protegida por RLS).
   UserProfile? _profile;
   bool _editing = false;
+  bool _recoveringPassword = false;
   bool _loadingProfile = false;
   bool _profileChecked = false;
   String? _loadError;
