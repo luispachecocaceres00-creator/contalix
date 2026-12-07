@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'domain/energy.dart';
 import 'screens/auth_screen.dart';
+import 'screens/new_password_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/today_screen.dart';
 import 'services/auth_service.dart';
