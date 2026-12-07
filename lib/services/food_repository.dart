@@ -1,20 +1,159 @@
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+class NutrientAmount {
+  const NutrientAmount({
+    required this.value,
+    required this.unit,
+  });
+
+  final double value;
+  final String unit;
+
+  NutrientAmount multipliedBy(double factor) {
+    return NutrientAmount(
+      value: value * factor,
+      unit: unit,
+    );
+  }
+}
+
+class FoodNutrition {
+  const FoodNutrition({
+    required this.calories,
+    required this.protein,
+    required this.carbohydrates,
+    required this.fat,
+    required this.micronutrients,
+  });
+
+  final double calories;
+  final double protein;
+  final double carbohydrates;
+  final double fat;
+  final Map<String, NutrientAmount> micronutrients;
+
+  FoodNutrition forGrams(double grams) {
+    final factor = grams / 100;
+
+    return FoodNutrition(
+      calories: calories * factor,
+      protein: protein * factor,
+      carbohydrates: carbohydrates * factor,
+      fat: fat * factor,
+      micronutrients: micronutrients.map(
+        (key, value) => MapEntry(
+          key,
+          value.multipliedBy(factor),
+        ),
+      ),
+    );
+  }
+}
+
+class FoodItem {
+  const FoodItem({
+    required this.fdcId,
+    required this.name,
+    required this.dataType,
+    required this.nutrition,
+  });
+
+  final int fdcId;
+  final String name;
+  final String dataType;
+
+  // Valores nutricionales correspondientes a 100 gramos.
+  final FoodNutrition nutrition;
+
+  factory FoodItem.fromUsda(Map<String, dynamic> json) {
+    final nutrients =
+        (json['foodNutrients'] as List? ?? [])
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList();
+
+    double getValue(int id) {
+      for (final item in nutrients) {
+        if ((item['nutrientId'] as num?)?.toInt() == id) {
+          return (item['value'] as num?)?.toDouble() ?? 0;
+        }
+      }
+      return 0;
+    }
+
+    final micronutrients = <String, NutrientAmount>{};
+
+    const nutrientNames = <int, String>{
+      1079: 'Fibra',
+      1087: 'Calcio',
+      1089: 'Hierro',
+      1090: 'Magnesio',
+      1091: 'Fósforo',
+      1092: 'Potasio',
+      1093: 'Sodio',
+      1095: 'Zinc',
+      1098: 'Cobre',
+      1101: 'Manganeso',
+      1103: 'Selenio',
+      1162: 'Vitamina C',
+      1165: 'Vitamina B1',
+      1166: 'Vitamina B2',
+      1167: 'Vitamina B3',
+      1175: 'Vitamina B6',
+      1178: 'Vitamina B12',
+      1190: 'Folato',
+      1106: 'Vitamina A',
+      1109: 'Vitamina E',
+      1185: 'Vitamina K',
+    };
+
+    for (final item in nutrients) {
+      final id = (item['nutrientId'] as num?)?.toInt();
+
+      if (id == null || !nutrientNames.containsKey(id)) {
+        continue;
+      }
+
+      final value = (item['value'] as num?)?.toDouble();
+
+      if (value == null) continue;
+
+      micronutrients[nutrientNames[id]!] = NutrientAmount(
+        value: value,
+        unit: (item['unitName'] ?? 'mg').toString(),
+      );
+    }
+
+    // USDA: 1008 corresponde a energía en kcal.
+    // 1062 corresponde a energía en kJ.
+    final kcal = getValue(1008);
+    final energy = kcal > 0 ? kcal : getValue(1062) / 4.184;
+
+    return FoodItem(
+      fdcId: (json['fdcId'] as num?)?.toInt() ?? 0,
+      name: (json['description'] ?? 'Alimento').toString(),
+      dataType: (json['dataType'] ?? '').toString(),
+      nutrition: FoodNutrition(
+        calories: energy,
+        protein: getValue(1003),
+        carbohydrates: getValue(1005),
+        fat: getValue(1004),
+        micronutrients: micronutrients,
+      ),
+    );
+  }
+}
+
 class FoodRepository {
   static SupabaseClient get _client =>
       Supabase.instance.client;
 
-  /// Busca alimentos en USDA a través de nuestra Edge Function.
-  /// Prioriza alimentos genéricos antes que productos comerciales.
-  static Future<List<Map<String, dynamic>>> search(
-    String query,
-  ) async {
+  /// Busca alimentos en USDA mediante nuestra función segura.
+  static Future<List<FoodItem>> search(String query) async {
     final cleanQuery = query.trim();
 
-    if (cleanQuery.length < 2) {
-      return [];
-    }
+    if (cleanQuery.length < 2) return [];
 
     final response = await _client.functions.invoke(
       'buscar-alimentos',
@@ -33,31 +172,23 @@ class FoodRepository {
 
     final foods = (data['foods'] as List)
         .whereType<Map>()
-        .map((food) => Map<String, dynamic>.from(food))
+        .map((item) => FoodItem.fromUsda(
+              Map<String, dynamic>.from(item),
+            ))
         .toList();
 
-    // Prioridad: alimentos básicos antes que marcas comerciales.
-    int priority(String? type) {
-      switch (type) {
-        case 'Foundation':
-          return 0;
-        case 'SR Legacy':
-          return 1;
-        case 'Survey (FNDDS)':
-          return 2;
-        case 'Branded':
-          return 3;
-        default:
-          return 4;
-      }
+    return foods;
+  }
+
+  /// Calcula los nutrientes correspondientes al peso introducido.
+  static FoodNutrition calculate(
+    FoodItem food,
+    double grams,
+  ) {
+    if (grams <= 0) {
+      throw ArgumentError('La cantidad debe ser mayor que cero.');
     }
 
-    foods.sort((a, b) {
-      final typeA = priority(a['dataType'] as String?);
-      final typeB = priority(b['dataType'] as String?);
-      return typeA.compareTo(typeB);
-    });
-
-    return foods;
+    return food.nutrition.forGrams(grams);
   }
 }
