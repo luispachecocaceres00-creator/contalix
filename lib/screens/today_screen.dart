@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-
+import '../ui/metabolism_logo.dart';
 import '../domain/energy.dart';
 import '../services/food_repository.dart';
 import '../ui/format.dart';
