@@ -1,4 +1,16 @@
 
+class NutrientRange {
+  final double low;
+  final double high;
+
+  const NutrientRange({
+    required this.low,
+    required this.high,
+  });
+
+  double get midpoint => (low + high) / 2;
+}
+
 class Nutrition {
   final double? calories;
   final double? protein;
@@ -15,6 +27,9 @@ class Nutrition {
   final double? potassium;
   final double? sodium;
 
+  final Map<String, NutrientRange> ranges;
+  final bool isEstimated;
+
   const Nutrition({
     this.calories,
     this.protein,
@@ -30,7 +45,60 @@ class Nutrition {
     this.calcium,
     this.potassium,
     this.sodium,
+    this.ranges = const {},
+    this.isEstimated = false,
   });
+
+  factory Nutrition.fromPrediction(Map<String, dynamic> json) {
+    double? number(dynamic value) {
+      if (value is num) return value.toDouble();
+      return double.tryParse(value?.toString() ?? '');
+    }
+
+    final values = json['values'] is Map
+        ? Map<String, dynamic>.from(json['values'])
+        : <String, dynamic>{};
+
+    final rawRanges = json['ranges'] is Map
+        ? Map<String, dynamic>.from(json['ranges'])
+        : <String, dynamic>{};
+
+    final parsedRanges = <String, NutrientRange>{};
+
+    for (final entry in rawRanges.entries) {
+      if (entry.value is! Map) continue;
+
+      final range = Map<String, dynamic>.from(entry.value);
+      final low = number(range['low']);
+      final high = number(range['high']);
+
+      if (low == null || high == null || low > high) continue;
+
+      parsedRanges[entry.key] = NutrientRange(
+        low: low,
+        high: high,
+      );
+    }
+
+    return Nutrition(
+      calories: number(values['calories']),
+      protein: number(values['protein']),
+      carbohydrates: number(values['carbohydrates']),
+      fat: number(values['fat']),
+      fiber: number(values['fiber']),
+      iron: number(values['iron']),
+      zinc: number(values['zinc']),
+      magnesium: number(values['magnesium']),
+      vitaminC: number(values['vitaminC']),
+      vitaminB12: number(values['vitaminB12']),
+      vitaminA: number(values['vitaminA']),
+      calcium: number(values['calcium']),
+      potassium: number(values['potassium']),
+      sodium: number(values['sodium']),
+      ranges: parsedRanges,
+      isEstimated: true,
+    );
+  }
 
   factory Nutrition.fromUsda(Map<String, dynamic> food) {
     final nutrients = food['foodNutrients'];
@@ -62,8 +130,6 @@ class Nutrition {
         final value = double.tryParse(amount?.toString() ?? '');
         if (value == null) continue;
 
-        // Normalizar unidades a gramos, miligramos o microgramos
-        // según el nutriente que se esté buscando.
         if (names.contains('energy')) {
           if (unit == 'kcal') return value;
           if (unit == 'kj') return value / 4.184;
