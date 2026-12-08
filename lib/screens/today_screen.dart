@@ -8,9 +8,11 @@ import 'delete_account_screen.dart';
 import 'food_search_screen.dart';
 import 'food_entries_screen.dart';
 
-const Color contalixTurquoise = Color(0xFF72D6D0);
-const Color contalixBackground = Color(0xFFF7FAFA);
+const Color contalixTurquoise = Color(0xFF83D5CF);
+const Color contalixPink = Color(0xFFF2C9D5);
+const Color contalixBackground = Color(0xFFFCFCFC);
 const Color contalixText = Color(0xFF263B42);
+const Color contalixMuted = Color(0xFF879397);
 
 class TodayScreen extends StatefulWidget {
   const TodayScreen({
@@ -105,102 +107,93 @@ class _TodayScreenState extends State<TodayScreen> {
           style: TextStyle(
             color: contalixText,
             fontWeight: FontWeight.bold,
+            fontSize: 23,
           ),
         ),
         actions: [
           IconButton(
             tooltip: 'Editar mis datos',
-            icon: const Icon(Icons.edit_outlined),
+            icon: const Icon(Icons.edit_outlined, color: contalixText),
             onPressed: widget.onEditProfile,
           ),
           IconButton(
             tooltip: 'Cerrar sesión',
-            icon: const Icon(Icons.logout),
+            icon: const Icon(Icons.logout, color: contalixText),
             onPressed: widget.onSignOut,
           ),
         ],
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
           children: [
             const Text(
               'Tu resumen diario',
               style: TextStyle(
-                fontSize: 25,
+                fontSize: 24,
                 fontWeight: FontWeight.bold,
                 color: contalixText,
               ),
             ),
             const SizedBox(height: 5),
-            Text(
-              'Una visión general de tu nutrición y actividad',
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.blueGrey.shade500,
-              ),
+            const Text(
+              'Tu nutrición y actividad de hoy',
+              style: TextStyle(fontSize: 13, color: contalixMuted),
             ),
 
             const SizedBox(height: 22),
 
-            // Acciones principales.
-            SizedBox(
-              height: 58,
-              child: ElevatedButton.icon(
-                onPressed: _openFoodSearch,
-                icon: const Icon(Icons.add_circle_outline, size: 24),
-                label: const Text(
-                  'Agregar alimento',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
+            // Acciones actuales: se conservan mientras integramos el asistente.
+            Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: _openFoodSearch,
+                    icon: const Icon(Icons.add, size: 20),
+                    label: const Text(
+                      'Agregar alimento',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: contalixTurquoise,
+                      foregroundColor: contalixText,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(vertical: 15),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
                   ),
                 ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: contalixTurquoise,
-                  foregroundColor: contalixText,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(17),
+                const SizedBox(width: 10),
+                OutlinedButton(
+                  onPressed: _openFoodEntries,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: contalixText,
+                    side: const BorderSide(color: Color(0xFFE5E9E9)),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 15,
+                      horizontal: 15,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                   ),
+                  child: const Icon(Icons.restaurant_menu_outlined),
                 ),
-              ),
+              ],
             ),
 
-            const SizedBox(height: 11),
+            const SizedBox(height: 26),
 
-            SizedBox(
-              height: 52,
-              child: OutlinedButton.icon(
-                onPressed: _openFoodEntries,
-                icon: const Icon(Icons.restaurant_menu_outlined),
-                label: const Text(
-                  'Alimentos de hoy',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF269D98),
-                  side: const BorderSide(color: contalixTurquoise),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(17),
-                  ),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 28),
-
-            // Calorías consumidas y balance energético.
+            // Dos indicadores principales.
             FutureBuilder<Map<String, double>>(
               future: _totalsFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(30),
+                  return const Padding(
+                    padding: EdgeInsets.all(35),
+                    child: Center(
                       child: CircularProgressIndicator(
                         color: contalixTurquoise,
                       ),
@@ -226,78 +219,80 @@ class _TodayScreenState extends State<TodayScreen> {
                   intakeRange.high - tdee.low,
                 );
 
+                final isDeficit = balanceRange.high < 0;
+                final isSurplus = balanceRange.low > 0;
+
+                final balanceTitle = isDeficit
+                    ? 'Déficit estimado'
+                    : isSurplus
+                        ? 'Superávit estimado'
+                        : 'Balance estimado';
+
                 return Column(
                   children: [
                     Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: _SummaryCircle(
-                            title: 'Calorías consumidas',
+                          child: _MainCircle(
+                            title: 'Calorías ingeridas',
                             value: _formatEnergyRange(intakeRange),
                             color: contalixTurquoise,
+                            background: const Color(0xFFF0FAF9),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 12),
                         Expanded(
-                          child: _SummaryCircle(
-                            title: 'Balance energético',
+                          child: _MainCircle(
+                            title: balanceTitle,
                             value: _formatEnergyRange(
                               balanceRange,
                               signed: true,
                             ),
-                            color: const Color(0xFF91A9D8),
+                            color: contalixPink,
+                            background: const Color(0xFFFFF6F8),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 18),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 15,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.local_fire_department_outlined,
-                            color: Color(0xFF269D98),
-                            size: 27,
+
+                    const SizedBox(height: 17),
+
+                    // Gasto energético: dato secundario y discreto.
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.local_fire_department_outlined,
+                          size: 16,
+                          color: contalixMuted,
+                        ),
+                        const SizedBox(width: 5),
+                        const Text(
+                          'Gasto total estimado:',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: contalixMuted,
                           ),
-                          const SizedBox(width: 12),
-                          const Expanded(
-                            child: Text(
-                              'Gasto energético estimado',
-                              style: TextStyle(
-                                color: contalixText,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          '${formatRange(tdee)} kcal',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: contalixText,
+                            fontWeight: FontWeight.w700,
                           ),
-                          Text(
-                            '${formatRange(tdee)} kcal',
-                            style: const TextStyle(
-                              color: contalixText,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
+
                     const SizedBox(height: 7),
+
                     Text(
-                      'El consumo usa un margen provisional de ±10 %. '
-                      'El balance combina ese margen con el del gasto estimado.',
-                      textAlign: TextAlign.center,
+                      'Estimaciones con márgenes de incertidumbre.',
                       style: TextStyle(
-                        color: Colors.blueGrey.shade500,
-                        fontSize: 11,
+                        color: Colors.blueGrey.shade300,
+                        fontSize: 10,
                       ),
                     ),
                   ],
@@ -305,25 +300,14 @@ class _TodayScreenState extends State<TodayScreen> {
               },
             ),
 
-            const SizedBox(height: 28),
+            const SizedBox(height: 30),
 
-            const Text(
-              'Macronutrientes',
-              style: TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.bold,
-                color: contalixText,
-              ),
+            const _SectionTitle(
+              title: 'Macronutrientes',
+              subtitle: 'Tu consumo de hoy',
             ),
-            const SizedBox(height: 5),
-            Text(
-              'Tu consumo diario de nutrientes',
-              style: TextStyle(
-                fontSize: 13,
-                color: Colors.blueGrey.shade500,
-              ),
-            ),
-            const SizedBox(height: 18),
+
+            const SizedBox(height: 17),
 
             FutureBuilder<Map<String, double>>(
               future: _totalsFuture,
@@ -333,137 +317,211 @@ class _TodayScreenState extends State<TodayScreen> {
                     snapshot.connectionState == ConnectionState.waiting;
                 final error = snapshot.hasError;
 
-                return Column(
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Wrap(
-                      alignment: WrapAlignment.spaceEvenly,
-                      runSpacing: 20,
-                      children: [
-                        _MetricCircle(
-                          value: loading || error
-                              ? '—'
-                              : _formatGrams(totals?['protein'] ?? 0),
-                          label: 'Proteínas',
-                          subtitle: 'gramos',
-                          color: contalixTurquoise,
-                        ),
-                        _MetricCircle(
-                          value: loading || error
-                              ? '—'
-                              : _formatGrams(
-                                  totals?['carbohydrates'] ?? 0,
-                                ),
-                          label: 'Carbohidratos',
-                          subtitle: 'gramos',
-                          color: const Color(0xFFF0C878),
-                        ),
-                        _MetricCircle(
-                          value: loading || error
-                              ? '—'
-                              : _formatGrams(totals?['fat'] ?? 0),
-                          label: 'Grasas',
-                          subtitle: 'gramos',
-                          color: const Color(0xFF91A9D8),
-                        ),
-                      ],
+                    _MacroCircle(
+                      value: loading || error
+                          ? '—'
+                          : _formatGrams(totals?['protein'] ?? 0),
+                      label: 'Proteínas',
+                      color: contalixTurquoise,
                     ),
-                    if (error)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 10),
-                        child: Text(
-                          'No se pudieron cargar los macronutrientes.',
-                          style: TextStyle(color: Colors.red, fontSize: 12),
-                        ),
-                      ),
+                    _MacroCircle(
+                      value: loading || error
+                          ? '—'
+                          : _formatGrams(
+                              totals?['carbohydrates'] ?? 0,
+                            ),
+                      label: 'Carbohidratos',
+                      color: contalixPink,
+                    ),
+                    _MacroCircle(
+                      value: loading || error
+                          ? '—'
+                          : _formatGrams(totals?['fat'] ?? 0),
+                      label: 'Grasas',
+                      color: const Color(0xFFD9E2E3),
+                    ),
                   ],
                 );
               },
             ),
 
-            const SizedBox(height: 28),
+            const SizedBox(height: 30),
 
-            const Text(
-              'Actividad diaria',
-              style: TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.bold,
-                color: contalixText,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Wrap(
-              alignment: WrapAlignment.spaceEvenly,
-              runSpacing: 20,
-              children: const [
-                _MetricCircle(
-                  value: '—',
-                  label: 'Pasos',
-                  subtitle: 'hoy',
-                  color: contalixTurquoise,
-                  size: 112,
-                ),
-                _MetricCircle(
-                  value: '—',
-                  label: 'Ejercicio',
-                  subtitle: 'registrado',
-                  color: Color(0xFFB8A0D9),
-                  size: 112,
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 28),
-
-            // Metabolismo basal.
+            // Micronutrientes: se muestra el espacio, sin inventar datos.
             Container(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.all(17),
               decoration: BoxDecoration(
-                color: const Color(0xFFE8F8F6),
+                color: const Color(0xFFFFF7F9),
                 borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: const Color(0xFFF5E5EA),
+                ),
               ),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
-                    Icons.local_fire_department_outlined,
-                    color: Color(0xFF269D98),
-                    size: 30,
-                  ),
-                  const SizedBox(width: 14),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Metabolismo basal',
-                          style: TextStyle(
-                            color: contalixText,
-                            fontWeight: FontWeight.bold,
-                          ),
+                  const Row(
+                    children: [
+                      Icon(
+                        Icons.spa_outlined,
+                        color: Color(0xFFD69AAA),
+                        size: 21,
+                      ),
+                      SizedBox(width: 8),
+                      Text(
+                        'Micronutrientes',
+                        style: TextStyle(
+                          color: contalixText,
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
                         ),
-                        SizedBox(height: 3),
-                        Text(
-                          'Gasto energético en reposo',
-                          style: TextStyle(
-                            color: Colors.blueGrey,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
+                  const SizedBox(height: 9),
                   Text(
-                    '${formatRange(bmrRange)} kcal',
-                    style: const TextStyle(
-                      color: contalixText,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
+                    'Aquí podrás consultar vitaminas y minerales '
+                    'consumidos, sus objetivos diarios y los nutrientes '
+                    'que te faltan.',
+                    style: TextStyle(
+                      color: Colors.blueGrey.shade600,
+                      fontSize: 12,
+                      height: 1.45,
                     ),
                   ),
                 ],
               ),
             ),
 
-            const SizedBox(height: 18),
+            const SizedBox(height: 22),
+
+            // Actividad diaria actual.
+            const _SectionTitle(
+              title: 'Actividad diaria',
+              subtitle: 'Datos de actividad',
+            ),
+            const SizedBox(height: 15),
+
+            Row(
+              children: [
+                Expanded(
+                  child: _SmallInfoCard(
+                    icon: Icons.directions_walk_outlined,
+                    title: 'Pasos',
+                    value: '—',
+                    color: const Color(0xFFEAF7F6),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _SmallInfoCard(
+                    icon: Icons.fitness_center_outlined,
+                    title: 'Ejercicio',
+                    value: '—',
+                    color: const Color(0xFFFFF2F5),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 22),
+
+            // Metabolismo basal, también secundario.
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 15,
+                vertical: 13,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.local_fire_department_outlined,
+                    color: contalixMuted,
+                    size: 21,
+                  ),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text(
+                      'Metabolismo basal estimado',
+                      style: TextStyle(
+                        color: contalixMuted,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '${formatRange(bmrRange)} kcal',
+                    style: const TextStyle(
+                      color: contalixText,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 25),
+
+            // Espacio reservado para el futuro asistente GPT.
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF1FAF9),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: const Color(0xFFDDEFEF),
+                ),
+              ),
+              child: const Row(
+                children: [
+                  CircleAvatar(
+                    radius: 22,
+                    backgroundColor: contalixTurquoise,
+                    child: Icon(
+                      Icons.auto_awesome,
+                      color: contalixText,
+                      size: 22,
+                    ),
+                  ),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Tu asistente nutricional',
+                          style: TextStyle(
+                            color: contalixText,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
+                        SizedBox(height: 3),
+                        Text(
+                          'Próximamente podrás registrar tus comidas '
+                          'conversando con la IA.',
+                          style: TextStyle(
+                            color: contalixMuted,
+                            fontSize: 11,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 22),
 
             Text(
               'El gasto energético se estima mediante Mifflin-St Jeor '
@@ -471,12 +529,13 @@ class _TodayScreenState extends State<TodayScreen> {
               '(${activityTitle(widget.profile.activity).toLowerCase()}). '
               'Son estimaciones, no mediciones.',
               style: TextStyle(
-                color: Colors.blueGrey.shade500,
-                fontSize: 11,
+                color: Colors.blueGrey.shade400,
+                fontSize: 10,
+                height: 1.4,
               ),
             ),
 
-            const SizedBox(height: 18),
+            const SizedBox(height: 14),
 
             TextButton(
               style: TextButton.styleFrom(
@@ -496,52 +555,82 @@ class _TodayScreenState extends State<TodayScreen> {
   }
 }
 
-class _SummaryCircle extends StatelessWidget {
-  const _SummaryCircle({
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({
+    required this.title,
+    required this.subtitle,
+  });
+
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            color: contalixText,
+            fontSize: 19,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          subtitle,
+          style: const TextStyle(
+            color: contalixMuted,
+            fontSize: 12,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MainCircle extends StatelessWidget {
+  const _MainCircle({
     required this.title,
     required this.value,
     required this.color,
+    required this.background,
   });
 
   final String title;
   final String value;
   final Color color;
+  final Color background;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        SizedBox(
-          width: 158,
-          height: 158,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              SizedBox(
-                width: 158,
-                height: 158,
-                child: CircularProgressIndicator(
-                  value: 1,
-                  strokeWidth: 9,
-                  backgroundColor: color.withValues(alpha: 0.13),
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    color.withValues(alpha: 0.4),
-                  ),
+        Container(
+          width: 154,
+          height: 154,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: background,
+            border: Border.all(
+              color: color,
+              width: 7,
+            ),
+          ),
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
+                value,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: contalixText,
+                  fontSize: 19,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 13),
-                child: Text(
-                  value,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: contalixText,
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
         const SizedBox(height: 10),
@@ -550,16 +639,16 @@ class _SummaryCircle extends StatelessWidget {
           textAlign: TextAlign.center,
           style: const TextStyle(
             color: contalixText,
-            fontSize: 13,
+            fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 3),
-        Text(
+        const SizedBox(height: 2),
+        const Text(
           'kcal',
           style: TextStyle(
-            color: Colors.blueGrey.shade500,
-            fontSize: 11,
+            color: contalixMuted,
+            fontSize: 10,
           ),
         ),
       ],
@@ -567,41 +656,64 @@ class _SummaryCircle extends StatelessWidget {
   }
 }
 
-class _MetricCircle extends StatelessWidget {
-  const _MetricCircle({
+class _MacroCircle extends StatelessWidget {
+  const _MacroCircle({
     required this.value,
     required this.label,
-    required this.subtitle,
     required this.color,
-    this.size = 132,
   });
 
   final String value;
   final String label;
-  final String subtitle;
   final Color color;
-  final double size;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 155,
+      width: 105,
       child: Column(
         children: [
-          _ProgressCircle(
-            value: value,
-            label: subtitle,
-            color: color,
-            size: size,
-            valueFontSize: 22,
+          Container(
+            width: 98,
+            height: 98,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.13),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: color,
+                width: 5,
+              ),
+            ),
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    value,
+                    style: const TextStyle(
+                      color: contalixText,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const Text(
+                    'gramos',
+                    style: TextStyle(
+                      color: contalixMuted,
+                      fontSize: 10,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-          const SizedBox(height: 9),
+          const SizedBox(height: 8),
           Text(
             label,
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: contalixText,
-              fontSize: 14,
+              fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -611,63 +723,53 @@ class _MetricCircle extends StatelessWidget {
   }
 }
 
-class _ProgressCircle extends StatelessWidget {
-  const _ProgressCircle({
+class _SmallInfoCard extends StatelessWidget {
+  const _SmallInfoCard({
+    required this.icon,
+    required this.title,
     required this.value,
-    required this.label,
     required this.color,
-    required this.size,
-    required this.valueFontSize,
   });
 
+  final IconData icon;
+  final String title;
   final String value;
-  final String label;
   final Color color;
-  final double size;
-  final double valueFontSize;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(
-        alignment: Alignment.center,
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
         children: [
-          SizedBox(
-            width: size,
-            height: size,
-            child: CircularProgressIndicator(
-              value: 1,
-              strokeWidth: 8,
-              backgroundColor: color.withValues(alpha: 0.13),
-              valueColor: AlwaysStoppedAnimation<Color>(
-                color.withValues(alpha: 0.35),
-              ),
+          Icon(icon, color: contalixMuted, size: 22),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: contalixMuted,
+                    fontSize: 11,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  value,
+                  style: const TextStyle(
+                    color: contalixText,
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
             ),
-          ),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                value,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: contalixText,
-                  fontSize: valueFontSize,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.blueGrey.shade500,
-                  fontSize: 11,
-                ),
-              ),
-            ],
           ),
         ],
       ),
