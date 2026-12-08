@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import '../ui/metabolism_logo.dart';
 import '../services/auth_service.dart';
 
 /// Se muestra cuando el usuario llega desde el enlace "recuperar contraseña".
@@ -48,7 +48,15 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Nueva contraseña')),
+      appBar: AppBar(
+  title: const Row(
+    children: [
+      MetabolismLogo(size: 34),
+      SizedBox(width: 9),
+      Text('Nueva contraseña'),
+    ],
+  ),
+),
       body: SafeArea(
         child: Form(
           key: _form,
