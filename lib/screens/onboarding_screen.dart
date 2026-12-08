@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../domain/energy.dart';
@@ -88,7 +89,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             padding: const EdgeInsets.all(20),
             children: [
               Text(
-                'Contalix los usa para estimar tu gasto de energía. '
+                'Nutremio usa estos datos para estimar tu gasto de energía. '
                 'Son estimaciones aproximadas, no un diagnóstico médico.',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
@@ -139,21 +140,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     DropdownMenuItem(
                       value: a,
                       child: Text(
-                          '${activityTitle(a)} · ${activityDescription(a)}',
-                          overflow: TextOverflow.ellipsis),
+                        '${activityTitle(a)} · ${activityDescription(a)}',
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                 ],
                 onChanged: (a) => setState(() => _activity = a ?? _activity),
               ),
               const SizedBox(height: 24),
               FilledButton(
-                  onPressed: _busy ? null : _submit,
-                  child: _busy
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Text('Continuar')),
+                onPressed: _busy ? null : _submit,
+                child: _busy
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text('Continuar'),
+              ),
             ],
           ),
         ),
