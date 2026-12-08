@@ -5,7 +5,6 @@ import '../domain/energy.dart';
 import '../services/food_repository.dart';
 import '../ui/format.dart';
 import 'delete_account_screen.dart';
-import 'food_search_screen.dart';
 import 'food_entries_screen.dart';
 
 const Color contalixTurquoise = Color(0xFF83D5CF);
@@ -32,11 +31,18 @@ class TodayScreen extends StatefulWidget {
 
 class _TodayScreenState extends State<TodayScreen> {
   late Future<Map<String, double>> _totalsFuture;
+  final TextEditingController _messageController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _refreshData();
+  }
+
+  @override
+  void dispose() {
+    _messageController.dispose();
+    super.dispose();
   }
 
   void _refreshData() {
@@ -45,17 +51,6 @@ class _TodayScreenState extends State<TodayScreen> {
 
   Future<void> _reloadData() async {
     setState(_refreshData);
-  }
-
-  Future<void> _openFoodSearch() async {
-    await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => const FoodSearchScreen(),
-      ),
-    );
-
-    if (!mounted) return;
-    await _reloadData();
   }
 
   Future<void> _openFoodEntries() async {
@@ -67,6 +62,29 @@ class _TodayScreenState extends State<TodayScreen> {
 
     if (!mounted) return;
     await _reloadData();
+  }
+
+  void _sendMessage() {
+    if (_messageController.text.trim().isEmpty) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'El asistente IA todavía no está conectado. '
+          'Estamos preparando esa integración.',
+        ),
+      ),
+    );
+  }
+
+  void _showVoiceMessage() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'El dictado por voz se conectará en la siguiente etapa.',
+        ),
+      ),
+    );
   }
 
   String _formatGrams(double value) => value.toStringAsFixed(1);
@@ -112,6 +130,14 @@ class _TodayScreenState extends State<TodayScreen> {
         ),
         actions: [
           IconButton(
+            tooltip: 'Historial de alimentos',
+            icon: const Icon(
+              Icons.restaurant_menu_outlined,
+              color: contalixText,
+            ),
+            onPressed: _openFoodEntries,
+          ),
+          IconButton(
             tooltip: 'Editar mis datos',
             icon: const Icon(Icons.edit_outlined, color: contalixText),
             onPressed: widget.onEditProfile,
@@ -140,53 +166,9 @@ class _TodayScreenState extends State<TodayScreen> {
               'Tu nutrición y actividad de hoy',
               style: TextStyle(fontSize: 13, color: contalixMuted),
             ),
-
             const SizedBox(height: 22),
 
-            // Acciones actuales: se conservan mientras integramos el asistente.
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: _openFoodSearch,
-                    icon: const Icon(Icons.add, size: 20),
-                    label: const Text(
-                      'Agregar alimento',
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: contalixTurquoise,
-                      foregroundColor: contalixText,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(vertical: 15),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                OutlinedButton(
-                  onPressed: _openFoodEntries,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: contalixText,
-                    side: const BorderSide(color: Color(0xFFE5E9E9)),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 15,
-                      horizontal: 15,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                  child: const Icon(Icons.restaurant_menu_outlined),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 26),
-
-            // Dos indicadores principales.
+            // Indicadores principales.
             FutureBuilder<Map<String, double>>(
               future: _totalsFuture,
               builder: (context, snapshot) {
@@ -254,10 +236,7 @@ class _TodayScreenState extends State<TodayScreen> {
                         ),
                       ],
                     ),
-
                     const SizedBox(height: 17),
-
-                    // Gasto energético: dato secundario y discreto.
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -285,9 +264,7 @@ class _TodayScreenState extends State<TodayScreen> {
                         ),
                       ],
                     ),
-
                     const SizedBox(height: 7),
-
                     Text(
                       'Estimaciones con márgenes de incertidumbre.',
                       style: TextStyle(
@@ -306,7 +283,6 @@ class _TodayScreenState extends State<TodayScreen> {
               title: 'Macronutrientes',
               subtitle: 'Tu consumo de hoy',
             ),
-
             const SizedBox(height: 17),
 
             FutureBuilder<Map<String, double>>(
@@ -330,9 +306,7 @@ class _TodayScreenState extends State<TodayScreen> {
                     _MacroCircle(
                       value: loading || error
                           ? '—'
-                          : _formatGrams(
-                              totals?['carbohydrates'] ?? 0,
-                            ),
+                          : _formatGrams(totals?['carbohydrates'] ?? 0),
                       label: 'Carbohidratos',
                       color: contalixPink,
                     ),
@@ -350,61 +324,88 @@ class _TodayScreenState extends State<TodayScreen> {
 
             const SizedBox(height: 30),
 
-            // Micronutrientes: se muestra el espacio, sin inventar datos.
+            // Micronutrientes y referencias diarias.
+            const _SectionTitle(
+              title: 'Micronutrientes',
+              subtitle: 'Referencias diarias orientativas para adultos',
+            ),
+            const SizedBox(height: 13),
+
             Container(
-              padding: const EdgeInsets.all(17),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: const Color(0xFFFFF7F9),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(19),
                 border: Border.all(
                   color: const Color(0xFFF5E5EA),
                 ),
               ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Row(
-                    children: [
-                      Icon(
-                        Icons.spa_outlined,
-                        color: Color(0xFFD69AAA),
-                        size: 21,
-                      ),
-                      SizedBox(width: 8),
-                      Text(
-                        'Micronutrientes',
-                        style: TextStyle(
-                          color: contalixText,
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
+                children: const [
+                  _MicroRow(
+                    name: 'Hierro',
+                    amount: '8 mg',
                   ),
-                  const SizedBox(height: 9),
+                  _MicroRow(
+                    name: 'Zinc',
+                    amount: '10 mg',
+                  ),
+                  _MicroRow(
+                    name: 'Magnesio',
+                    amount: '320 mg',
+                  ),
+                  _MicroRow(
+                    name: 'Vitamina C',
+                    amount: '75 mg',
+                  ),
+                  _MicroRow(
+                    name: 'Vitamina B12',
+                    amount: '2,4 µg',
+                  ),
+                  _MicroRow(
+                    name: 'Vitamina A',
+                    amount: '900 µg',
+                  ),
+                  _MicroRow(
+                    name: 'Calcio',
+                    amount: '1.000 mg',
+                  ),
+                  _MicroRow(
+                    name: 'Potasio',
+                    amount: '3.400 mg',
+                  ),
+                  _MicroRow(
+                    name: 'Folato (B9)',
+                    amount: '400 µg',
+                  ),
+                  _MicroRow(
+                    name: 'Vitamina D',
+                    amount: '15 µg',
+                    last: true,
+                  ),
+                  SizedBox(height: 12),
                   Text(
-                    'Aquí podrás consultar vitaminas y minerales '
-                    'consumidos, sus objetivos diarios y los nutrientes '
-                    'que te faltan.',
+                    'El consumo registrado aparecerá cuando conectemos '
+                    'los datos de vitaminas y minerales de los alimentos. '
+                    'Estas cifras son referencias orientativas, no tu '
+                    'consumo actual.',
                     style: TextStyle(
-                      color: Colors.blueGrey.shade600,
-                      fontSize: 12,
-                      height: 1.45,
+                      color: contalixMuted,
+                      fontSize: 10,
+                      height: 1.4,
                     ),
                   ),
                 ],
               ),
             ),
 
-            const SizedBox(height: 22),
+            const SizedBox(height: 25),
 
-            // Actividad diaria actual.
             const _SectionTitle(
               title: 'Actividad diaria',
               subtitle: 'Datos de actividad',
             ),
             const SizedBox(height: 15),
-
             Row(
               children: [
                 Expanded(
@@ -429,7 +430,6 @@ class _TodayScreenState extends State<TodayScreen> {
 
             const SizedBox(height: 22),
 
-            // Metabolismo basal, también secundario.
             Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: 15,
@@ -470,9 +470,9 @@ class _TodayScreenState extends State<TodayScreen> {
 
             const SizedBox(height: 25),
 
-            // Espacio reservado para el futuro asistente GPT.
+            // Asistente conversacional.
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(15),
               decoration: BoxDecoration(
                 color: const Color(0xFFF1FAF9),
                 borderRadius: BorderRadius.circular(20),
@@ -480,41 +480,100 @@ class _TodayScreenState extends State<TodayScreen> {
                   color: const Color(0xFFDDEFEF),
                 ),
               ),
-              child: const Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CircleAvatar(
-                    radius: 22,
-                    backgroundColor: contalixTurquoise,
-                    child: Icon(
-                      Icons.auto_awesome,
-                      color: contalixText,
-                      size: 22,
-                    ),
-                  ),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
+                  const Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 19,
+                        backgroundColor: contalixTurquoise,
+                        child: Icon(
+                          Icons.auto_awesome,
+                          color: contalixText,
+                          size: 20,
+                        ),
+                      ),
+                      SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
                           'Tu asistente nutricional',
                           style: TextStyle(
                             color: contalixText,
                             fontWeight: FontWeight.bold,
-                            fontSize: 14,
+                            fontSize: 15,
                           ),
                         ),
-                        SizedBox(height: 3),
-                        Text(
-                          'Próximamente podrás registrar tus comidas '
-                          'conversando con la IA.',
-                          style: TextStyle(
-                            color: contalixMuted,
-                            fontSize: 11,
-                            height: 1.4,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 13),
+                  const Text(
+                    'Cuéntame qué comiste, qué cantidad o qué actividad '
+                    'realizaste. También podrás preguntarme sobre tu nutrición.',
+                    style: TextStyle(
+                      color: contalixMuted,
+                      fontSize: 12,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 13),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: const Color(0xFFDDE8E7),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        IconButton(
+                          tooltip: 'Dictar mensaje',
+                          onPressed: _showVoiceMessage,
+                          icon: const Icon(
+                            Icons.mic_none_rounded,
+                            color: contalixText,
+                          ),
+                        ),
+                        Expanded(
+                          child: TextField(
+                            controller: _messageController,
+                            minLines: 1,
+                            maxLines: 4,
+                            textInputAction: TextInputAction.newline,
+                            decoration: const InputDecoration(
+                              hintText: 'Escribe aquí...',
+                              hintStyle: TextStyle(
+                                color: contalixMuted,
+                                fontSize: 13,
+                              ),
+                              border: InputBorder.none,
+                              isDense: true,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Enviar mensaje',
+                          onPressed: _sendMessage,
+                          icon: const Icon(
+                            Icons.send_rounded,
+                            color: contalixTurquoise,
                           ),
                         ),
                       ],
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+                  const Text(
+                    'El chat y el dictado se activarán al conectar la IA.',
+                    style: TextStyle(
+                      color: contalixMuted,
+                      fontSize: 10,
                     ),
                   ),
                 ],
@@ -534,9 +593,7 @@ class _TodayScreenState extends State<TodayScreen> {
                 height: 1.4,
               ),
             ),
-
             const SizedBox(height: 14),
-
             TextButton(
               style: TextButton.styleFrom(
                 foregroundColor: Theme.of(context).colorScheme.error,
@@ -715,6 +772,68 @@ class _MacroCircle extends StatelessWidget {
               color: contalixText,
               fontSize: 12,
               fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MicroRow extends StatelessWidget {
+  const _MicroRow({
+    required this.name,
+    required this.amount,
+    this.last = false,
+  });
+
+  final String name;
+  final String amount;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: BoxDecoration(
+        border: last
+            ? null
+            : const Border(
+                bottom: BorderSide(
+                  color: Color(0xFFF1E5E8),
+                ),
+              ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              name,
+              style: const TextStyle(
+                color: contalixText,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const Text(
+            'Sin datos',
+            style: TextStyle(
+              color: contalixMuted,
+              fontSize: 11,
+            ),
+          ),
+          const SizedBox(width: 12),
+          SizedBox(
+            width: 65,
+            child: Text(
+              amount,
+              textAlign: TextAlign.end,
+              style: const TextStyle(
+                color: contalixText,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
