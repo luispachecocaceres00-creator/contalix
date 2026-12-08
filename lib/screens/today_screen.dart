@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../domain/energy.dart';
+import '../services/food_repository.dart';
 import '../ui/format.dart';
 import 'delete_account_screen.dart';
 import 'food_search_screen.dart';
@@ -10,7 +11,7 @@ const Color contalixTurquoise = Color(0xFF72D6D0);
 const Color contalixBackground = Color(0xFFF7FAFA);
 const Color contalixText = Color(0xFF263B42);
 
-class TodayScreen extends StatelessWidget {
+class TodayScreen extends StatefulWidget {
   const TodayScreen({
     super.key,
     required this.profile,
@@ -23,9 +24,40 @@ class TodayScreen extends StatelessWidget {
   final VoidCallback onSignOut;
 
   @override
+  State<TodayScreen> createState() => _TodayScreenState();
+}
+
+class _TodayScreenState extends State<TodayScreen> {
+  late Future<Map<String, double>> _totalsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _totalsFuture = FoodRepository.getTodayTotals();
+  }
+
+  Future<void> _openFoodSearch() async {
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => const FoodSearchScreen(),
+      ),
+    );
+
+    if (!mounted) return;
+
+    setState(() {
+      _totalsFuture = FoodRepository.getTodayTotals();
+    });
+  }
+
+  String _formatGrams(double value) {
+    return value.toStringAsFixed(1);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final tdee = totalDailyEnergyExpenditure(profile);
-    final bmr = basalMetabolicRate(profile);
+    final tdee = totalDailyEnergyExpenditure(widget.profile);
+    final bmr = basalMetabolicRate(widget.profile);
     final bmrRange =
         Range(bmr * (1 - bmrUncertainty), bmr * (1 + bmrUncertainty));
 
@@ -45,12 +77,12 @@ class TodayScreen extends StatelessWidget {
           IconButton(
             tooltip: 'Editar mis datos',
             icon: const Icon(Icons.edit_outlined),
-            onPressed: onEditProfile,
+            onPressed: widget.onEditProfile,
           ),
           IconButton(
             tooltip: 'Cerrar sesión',
             icon: const Icon(Icons.logout),
-            onPressed: onSignOut,
+            onPressed: widget.onSignOut,
           ),
         ],
       ),
@@ -143,30 +175,67 @@ class TodayScreen extends StatelessWidget {
             ),
             const SizedBox(height: 18),
 
-            // Círculos de macronutrientes
-            Wrap(
-              alignment: WrapAlignment.spaceEvenly,
-              runSpacing: 22,
-              children: const [
-                _MetricCircle(
-                  value: '—',
-                  label: 'Proteínas',
-                  subtitle: 'gramos',
-                  color: Color(0xFF72D6D0),
-                ),
-                _MetricCircle(
-                  value: '—',
-                  label: 'Carbohidratos',
-                  subtitle: 'gramos',
-                  color: Color(0xFFF0C878),
-                ),
-                _MetricCircle(
-                  value: '—',
-                  label: 'Grasas',
-                  subtitle: 'gramos',
-                  color: Color(0xFF91A9D8),
-                ),
-              ],
+            // Totales nutricionales consultados en Supabase
+            FutureBuilder<Map<String, double>>(
+              future: _totalsFuture,
+              builder: (context, snapshot) {
+                final totals = snapshot.data;
+
+                final protein = totals?['protein'];
+                final carbohydrates = totals?['carbohydrates'];
+                final fat = totals?['fat'];
+
+                final loading = snapshot.connectionState ==
+                    ConnectionState.waiting;
+
+                final error = snapshot.hasError;
+
+                return Column(
+                  children: [
+                    Wrap(
+                      alignment: WrapAlignment.spaceEvenly,
+                      runSpacing: 22,
+                      children: [
+                        _MetricCircle(
+                          value: loading || error
+                              ? '—'
+                              : _formatGrams(protein ?? 0),
+                          label: 'Proteínas',
+                          subtitle: 'gramos',
+                          color: const Color(0xFF72D6D0),
+                        ),
+                        _MetricCircle(
+                          value: loading || error
+                              ? '—'
+                              : _formatGrams(carbohydrates ?? 0),
+                          label: 'Carbohidratos',
+                          subtitle: 'gramos',
+                          color: const Color(0xFFF0C878),
+                        ),
+                        _MetricCircle(
+                          value: loading || error
+                              ? '—'
+                              : _formatGrams(fat ?? 0),
+                          label: 'Grasas',
+                          subtitle: 'gramos',
+                          color: const Color(0xFF91A9D8),
+                        ),
+                      ],
+                    ),
+                    if (error) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        'No se pudieron cargar los totales nutricionales.',
+                        style: TextStyle(
+                          color: Colors.red.shade700,
+                          fontSize: 12,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ],
+                );
+              },
             ),
 
             const SizedBox(height: 28),
@@ -288,13 +357,7 @@ class TodayScreen extends StatelessWidget {
                   style: TextStyle(fontSize: 12),
                 ),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => const FoodSearchScreen(),
-                    ),
-                  );
-                },
+                onTap: _openFoodSearch,
               ),
             ),
 
@@ -303,7 +366,7 @@ class TodayScreen extends StatelessWidget {
             Text(
               'Los valores energéticos se calculan mediante Mifflin-St Jeor '
               'y tu nivel de actividad habitual '
-              '(${activityTitle(profile.activity).toLowerCase()}). '
+              '(${activityTitle(widget.profile.activity).toLowerCase()}). '
               'Son estimaciones, no mediciones.',
               style: TextStyle(
                 color: Colors.blueGrey.shade500,
