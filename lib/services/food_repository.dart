@@ -211,18 +211,19 @@ class FoodRepository {
 
   // Prioriza la predicción de Contalix si la búsqueda la proporciona.
   // Si no existe, utiliza el detalle original de USDA.
-  static Future<Nutrition> getNutritionForFood(FoodItem food) async {
-    if (food.prediction != null) {
-      return food.prediction!;
-    }
-
-    final id = food.fdcId;
-    if (id == null) {
-      throw Exception('Este alimento no tiene datos nutricionales disponibles.');
-    }
-
-    return getNutrition(id);
+  
+static Future<Nutrition> getNutritionForFood(FoodItem food) async {
+  if (food.prediction != null) {
+    return food.prediction!;
   }
+
+  if (food.fdcId == null) {
+    throw Exception('No hay información nutricional disponible.');
+  }
+
+  return getNutrition(food.fdcId!);
+}
+
 
   static Future<void> saveFoodEntry({
     required String foodName,
