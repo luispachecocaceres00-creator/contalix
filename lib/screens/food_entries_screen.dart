@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/food_repository.dart';
+import 'food_search_screen.dart';
 
 const Color _turquoise = Color(0xFF72D6D0);
 const Color _background = Color(0xFFF7FAFA);
@@ -25,6 +26,19 @@ class _FoodEntriesScreenState extends State<FoodEntriesScreen> {
 
   void _loadEntries() {
     _entriesFuture = FoodRepository.getTodayEntries();
+  }
+
+  Future<void> _openFoodSearch() async {
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => const FoodSearchScreen(),
+      ),
+    );
+
+    if (!mounted) return;
+    if (saved == true) {
+      setState(_loadEntries);
+    }
   }
 
   double _number(dynamic value) {
@@ -90,6 +104,16 @@ class _FoodEntriesScreenState extends State<FoodEntriesScreen> {
             color: _text,
             fontWeight: FontWeight.bold,
           ),
+        ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _openFoodSearch,
+        backgroundColor: _turquoise,
+        foregroundColor: _text,
+        icon: const Icon(Icons.add),
+        label: const Text(
+          'Añadir alimento',
+          style: TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
       body: SafeArea(
@@ -159,7 +183,7 @@ class _FoodEntriesScreenState extends State<FoodEntriesScreen> {
             );
 
             return ListView(
-              padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 88),
               children: [
                 Container(
                   padding: const EdgeInsets.all(18),

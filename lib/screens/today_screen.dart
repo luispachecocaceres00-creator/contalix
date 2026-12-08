@@ -6,6 +6,7 @@ import '../services/food_repository.dart';
 import '../ui/format.dart';
 import 'delete_account_screen.dart';
 import 'food_entries_screen.dart';
+import 'food_search_screen.dart';
 
 const Color contalixTurquoise = Color(0xFF83D5CF);
 const Color contalixPink = Color(0xFFF2C9D5);
@@ -62,6 +63,19 @@ class _TodayScreenState extends State<TodayScreen> {
 
     if (!mounted) return;
     await _reloadData();
+  }
+
+  Future<void> _openFoodSearch() async {
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => const FoodSearchScreen(),
+      ),
+    );
+
+    if (!mounted) return;
+    if (saved == true) {
+      await _reloadData();
+    }
   }
 
   void _sendMessage() {
@@ -155,9 +169,19 @@ class _TodayScreenState extends State<TodayScreen> {
           ),
         ],
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _openFoodSearch,
+        backgroundColor: contalixTurquoise,
+        foregroundColor: contalixText,
+        icon: const Icon(Icons.add),
+        label: const Text(
+          'Añadir alimento',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
+      ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 88),
           children: [
             const Text(
               'Tu resumen diario',
