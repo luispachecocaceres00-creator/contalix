@@ -6,6 +6,7 @@ import '../services/food_repository.dart';
 import '../ui/format.dart';
 import 'delete_account_screen.dart';
 import 'food_search_screen.dart';
+import 'food_entries_screen.dart';
 
 const Color contalixTurquoise = Color(0xFF72D6D0);
 const Color contalixBackground = Color(0xFFF7FAFA);
@@ -29,7 +30,6 @@ class TodayScreen extends StatefulWidget {
 
 class _TodayScreenState extends State<TodayScreen> {
   late Future<Map<String, double>> _totalsFuture;
-  late Future<List<Map<String, dynamic>>> _entriesFuture;
 
   @override
   void initState() {
@@ -39,7 +39,6 @@ class _TodayScreenState extends State<TodayScreen> {
 
   void _refreshData() {
     _totalsFuture = FoodRepository.getTodayTotals();
-    _entriesFuture = FoodRepository.getTodayEntries();
   }
 
   Future<void> _reloadData() async {
@@ -57,9 +56,15 @@ class _TodayScreenState extends State<TodayScreen> {
     await _reloadData();
   }
 
-  double _number(dynamic value) {
-    if (value is num) return value.toDouble();
-    return double.tryParse(value?.toString() ?? '') ?? 0;
+  Future<void> _openFoodEntries() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const FoodEntriesScreen(),
+      ),
+    );
+
+    if (!mounted) return;
+    await _reloadData();
   }
 
   String _formatGrams(double value) => value.toStringAsFixed(1);
@@ -72,58 +77,15 @@ class _TodayScreenState extends State<TodayScreen> {
   }
 
   String _formatEnergyRange(Range range, {bool signed = false}) {
-  final low = signed
-      ? _formatSigned(range.low)
-      : range.low.round().toString();
+    final low = signed
+        ? _formatSigned(range.low)
+        : range.low.round().toString();
 
-  final high = signed
-      ? _formatSigned(range.high)
-      : range.high.round().toString();
+    final high = signed
+        ? _formatSigned(range.high)
+        : range.high.round().toString();
 
-  return '$low a $high';
-}
-
-  Future<void> _deleteEntry(Map<String, dynamic> entry) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Eliminar alimento'),
-        content: Text(
-          '¿Quieres eliminar "${entry['food_name']}" de tu registro de hoy?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text(
-              'Eliminar',
-              style: TextStyle(color: Colors.red),
-            ),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !mounted) return;
-
-    try {
-      await FoodRepository.deleteFoodEntry(entry['id'].toString());
-      if (!mounted) return;
-      await _reloadData();
-
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Alimento eliminado')),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No se pudo eliminar: $e')),
-      );
-    }
+    return '$low a $high';
   }
 
   @override
@@ -178,7 +140,58 @@ class _TodayScreenState extends State<TodayScreen> {
                 color: Colors.blueGrey.shade500,
               ),
             ),
+
             const SizedBox(height: 22),
+
+            // Acciones principales.
+            SizedBox(
+              height: 58,
+              child: ElevatedButton.icon(
+                onPressed: _openFoodSearch,
+                icon: const Icon(Icons.add_circle_outline, size: 24),
+                label: const Text(
+                  'Agregar alimento',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: contalixTurquoise,
+                  foregroundColor: contalixText,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(17),
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 11),
+
+            SizedBox(
+              height: 52,
+              child: OutlinedButton.icon(
+                onPressed: _openFoodEntries,
+                icon: const Icon(Icons.restaurant_menu_outlined),
+                label: const Text(
+                  'Alimentos de hoy',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFF269D98),
+                  side: const BorderSide(color: contalixTurquoise),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(17),
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 28),
 
             // Calorías consumidas y balance energético.
             FutureBuilder<Map<String, double>>(
@@ -229,7 +242,10 @@ class _TodayScreenState extends State<TodayScreen> {
                         Expanded(
                           child: _SummaryCircle(
                             title: 'Balance energético',
-                            value: _formatEnergyRange(balanceRange, signed: true),
+                            value: _formatEnergyRange(
+                              balanceRange,
+                              signed: true,
+                            ),
                             color: const Color(0xFF91A9D8),
                           ),
                         ),
@@ -313,8 +329,8 @@ class _TodayScreenState extends State<TodayScreen> {
               future: _totalsFuture,
               builder: (context, snapshot) {
                 final totals = snapshot.data;
-                final loading = snapshot.connectionState ==
-                    ConnectionState.waiting;
+                final loading =
+                    snapshot.connectionState == ConnectionState.waiting;
                 final error = snapshot.hasError;
 
                 return Column(
@@ -445,155 +461,6 @@ class _TodayScreenState extends State<TodayScreen> {
                   ),
                 ],
               ),
-            ),
-
-            const SizedBox(height: 28),
-
-            // Registro y lista de alimentos.
-            Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Alimentos de hoy',
-                    style: TextStyle(
-                      fontSize: 19,
-                      fontWeight: FontWeight.bold,
-                      color: contalixText,
-                    ),
-                  ),
-                ),
-                TextButton.icon(
-                  onPressed: _openFoodSearch,
-                  icon: const Icon(Icons.add),
-                  label: const Text('Agregar'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFF269D98),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-
-            FutureBuilder<List<Map<String, dynamic>>>(
-              future: _entriesFuture,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Padding(
-                    padding: EdgeInsets.all(22),
-                    child: Center(
-                      child: CircularProgressIndicator(
-                        color: contalixTurquoise,
-                      ),
-                    ),
-                  );
-                }
-
-                if (snapshot.hasError) {
-                  return const Card(
-                    child: Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Text(
-                        'No se pudo cargar el registro de alimentos.',
-                      ),
-                    ),
-                  );
-                }
-
-                final entries = snapshot.data ?? [];
-
-                if (entries.isEmpty) {
-                  return Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: Column(
-                      children: [
-                        Icon(
-                          Icons.restaurant_outlined,
-                          size: 32,
-                          color: Colors.blueGrey.shade300,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Todavía no has registrado alimentos hoy.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Colors.blueGrey.shade500,
-                            fontSize: 13,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        TextButton(
-                          onPressed: _openFoodSearch,
-                          child: const Text('Registrar alimento'),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-
-                return Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Column(
-                    children: [
-                      for (int i = 0; i < entries.length; i++) ...[
-                        ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 15,
-                            vertical: 4,
-                          ),
-                          title: Text(
-                            entries[i]['food_name']?.toString() ??
-                                'Alimento',
-                            style: const TextStyle(
-                              color: contalixText,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                            ),
-                          ),
-                          subtitle: Text(
-                            '${_number(entries[i]['quantity_grams']).toStringAsFixed(0)} g',
-                            style: TextStyle(
-                              color: Colors.blueGrey.shade500,
-                              fontSize: 12,
-                            ),
-                          ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                '${_number(entries[i]['calories']).round()} kcal',
-                                style: const TextStyle(
-                                  color: contalixText,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13,
-                                ),
-                              ),
-                              IconButton(
-                                tooltip: 'Eliminar alimento',
-                                onPressed: () => _deleteEntry(entries[i]),
-                                icon: const Icon(
-                                  Icons.delete_outline,
-                                  color: Colors.redAccent,
-                                  size: 21,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (i < entries.length - 1)
-                          const Divider(height: 1, indent: 15, endIndent: 15),
-                      ],
-                    ],
-                  ),
-                );
-              },
             ),
 
             const SizedBox(height: 18),
