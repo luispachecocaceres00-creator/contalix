@@ -52,12 +52,18 @@ class FoodItem {
     required this.name,
     required this.dataType,
     required this.nutrition,
+    this.prediction,
   });
 
-  final int fdcId;
+  final int? fdcId;
   final String name;
   final String dataType;
   final FoodNutrition nutrition;
+
+  // Si existe, esta predicción tiene prioridad sobre la consulta USDA.
+  final Nutrition? prediction;
+
+  bool get hasPrediction => prediction != null;
 
   factory FoodItem.fromUsda(Map<String, dynamic> json) {
     final nutrients = (json['foodNutrients'] as List? ?? [])
@@ -116,9 +122,19 @@ class FoodItem {
     final kcal = getValue(1008);
     final energy = kcal > 0 ? kcal : getValue(1062) / 4.184;
 
+    final rawPrediction = json['prediction'];
+    final prediction = rawPrediction is Map
+        ? Nutrition.fromPrediction(
+            Map<String, dynamic>.from(rawPrediction),
+          )
+        : null;
+
+    final rawFdcId = (json['fdcId'] as num?)?.toInt();
+
     return FoodItem(
-      fdcId: (json['fdcId'] as num?)?.toInt() ?? 0,
-      name: (json['displayName'] ?? json['description'] ?? 'Alimento').toString(),
+      fdcId: rawFdcId != null && rawFdcId > 0 ? rawFdcId : null,
+      name: (json['displayName'] ?? json['description'] ?? 'Alimento')
+          .toString(),
       dataType: (json['dataType'] ?? '').toString(),
       nutrition: FoodNutrition(
         calories: energy,
@@ -127,6 +143,7 @@ class FoodItem {
         fat: getValue(1004),
         micronutrients: micronutrients,
       ),
+      prediction: prediction,
     );
   }
 }
@@ -154,9 +171,11 @@ class FoodRepository {
 
     return (data['foods'] as List)
         .whereType<Map>()
-        .map((item) => FoodItem.fromUsda(
-              Map<String, dynamic>.from(item),
-            ))
+        .map(
+          (item) => FoodItem.fromUsda(
+            Map<String, dynamic>.from(item),
+          ),
+        )
         .toList();
   }
 
@@ -190,9 +209,24 @@ class FoodRepository {
     return Nutrition.fromUsda(details);
   }
 
+  // Prioriza la predicción de Contalix si la búsqueda la proporciona.
+  // Si no existe, utiliza el detalle original de USDA.
+  static Future<Nutrition> getNutritionForFood(FoodItem food) async {
+    if (food.prediction != null) {
+      return food.prediction!;
+    }
+
+    final id = food.fdcId;
+    if (id == null) {
+      throw Exception('Este alimento no tiene datos nutricionales disponibles.');
+    }
+
+    return getNutrition(id);
+  }
+
   static Future<void> saveFoodEntry({
     required String foodName,
-    required int fdcId,
+    required int? fdcId,
     required double quantityGrams,
     required Nutrition nutrition,
   }) async {
@@ -211,7 +245,7 @@ class FoodRepository {
     await _client.from('food_entries').insert({
       'user_id': userId,
       'food_name': foodName,
-      'source': 'usda',
+      'source': nutrition.isEstimated ? 'estimate' : 'usda',
       'fdc_id': fdcId,
       'quantity_grams': quantityGrams,
       'calories': scale(nutrition.calories),
@@ -233,6 +267,7 @@ class FoodRepository {
       'consumed_at': DateTime.now().toUtc().toIso8601String(),
     });
   }
+
   static Future<Map<String, double>> getTodayTotals() async {
     final userId = _client.auth.currentUser?.id;
 
@@ -266,6 +301,7 @@ class FoodRepository {
       'fat': sum('fat'),
     };
   }
+
   static Future<List<Map<String, dynamic>>> getTodayEntries() async {
     final userId = _client.auth.currentUser?.id;
 
