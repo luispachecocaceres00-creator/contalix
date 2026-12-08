@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
@@ -71,13 +72,13 @@ class _AuthScreenState extends State<AuthScreen> {
         _info = 'Te enviamos un correo. Confírmalo y luego inicia sesión.';
         _signup = false;
       }
-      // Si ok y hay sesión, main.dart detecta el cambio y cambia de pantalla.
     });
   }
 
   Future<void> _forgot() async {
     if (_checkEmail(_email.text) != null) {
-      setState(() => _error = 'Escribe tu correo arriba para recuperar la contraseña.');
+      setState(() => _error =
+          'Escribe tu correo arriba para recuperar la contraseña.');
       return;
     }
     setState(() {
@@ -89,7 +90,8 @@ class _AuthScreenState extends State<AuthScreen> {
     setState(() {
       _busy = false;
       if (r.ok) {
-        _info = 'Si el correo tiene cuenta, recibirás un enlace para restablecerla.';
+        _info =
+            'Si el correo tiene cuenta, recibirás un enlace para restablecerla.';
       } else {
         _error = r.message;
       }
@@ -107,11 +109,13 @@ class _AuthScreenState extends State<AuthScreen> {
             padding: const EdgeInsets.all(24),
             children: [
               const SizedBox(height: 24),
-              Text('Contalix',
-                  style: Theme.of(context)
-                      .textTheme
-                      .headlineLarge
-                      ?.copyWith(fontWeight: FontWeight.w700)),
+              Text(
+                'Nutremio',
+                style: Theme.of(context)
+                    .textTheme
+                    .headlineLarge
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
               const SizedBox(height: 4),
               Text(_signup ? 'Crea tu cuenta' : 'Inicia sesión'),
               const SizedBox(height: 24),
@@ -122,8 +126,9 @@ class _AuthScreenState extends State<AuthScreen> {
                 enableSuggestions: false,
                 autofillHints: const [AutofillHints.email],
                 decoration: const InputDecoration(
-                    labelText: 'Correo electrónico',
-                    border: OutlineInputBorder()),
+                  labelText: 'Correo electrónico',
+                  border: OutlineInputBorder(),
+                ),
                 validator: _checkEmail,
               ),
               const SizedBox(height: 16),
@@ -138,15 +143,21 @@ class _AuthScreenState extends State<AuthScreen> {
                   helperText: _signup ? 'Mínimo 8 caracteres' : null,
                   border: const OutlineInputBorder(),
                   suffixIcon: IconButton(
-                    tooltip: _hide ? 'Mostrar contraseña' : 'Ocultar contraseña',
-                    icon: Icon(_hide ? Icons.visibility : Icons.visibility_off),
+                    tooltip:
+                        _hide ? 'Mostrar contraseña' : 'Ocultar contraseña',
+                    icon: Icon(
+                        _hide ? Icons.visibility : Icons.visibility_off),
                     onPressed: () => setState(() => _hide = !_hide),
                   ),
                 ),
                 validator: (v) {
                   if ((v ?? '').isEmpty) return 'Escribe tu contraseña';
-                  if (_signup && v!.length < 8) return 'Usa al menos 8 caracteres';
-                  if (_signup && v!.toLowerCase() == _email.text.trim().toLowerCase()) {
+                  if (_signup && v!.length < 8) {
+                    return 'Usa al menos 8 caracteres';
+                  }
+                  if (_signup &&
+                      v!.toLowerCase() ==
+                          _email.text.trim().toLowerCase()) {
                     return 'La contraseña no puede ser tu correo';
                   }
                   return null;
@@ -158,8 +169,9 @@ class _AuthScreenState extends State<AuthScreen> {
                   controller: _confirm,
                   obscureText: _hide,
                   decoration: const InputDecoration(
-                      labelText: 'Repite la contraseña',
-                      border: OutlineInputBorder()),
+                    labelText: 'Repite la contraseña',
+                    border: OutlineInputBorder(),
+                  ),
                   validator: (v) =>
                       v == _pass.text ? null : 'Las contraseñas no coinciden',
                 ),
@@ -179,13 +191,15 @@ class _AuthScreenState extends State<AuthScreen> {
                     ? const SizedBox(
                         height: 20,
                         width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2))
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
                     : Text(_signup ? 'Crear cuenta' : 'Iniciar sesión'),
               ),
               if (!_signup)
                 TextButton(
-                    onPressed: _busy ? null : _forgot,
-                    child: const Text('¿Olvidaste tu contraseña?')),
+                  onPressed: _busy ? null : _forgot,
+                  child: const Text('¿Olvidaste tu contraseña?'),
+                ),
               TextButton(
                 onPressed: _busy
                     ? null
@@ -194,9 +208,11 @@ class _AuthScreenState extends State<AuthScreen> {
                           _error = null;
                           _info = null;
                         }),
-                child: Text(_signup
-                    ? 'Ya tengo cuenta'
-                    : 'No tengo cuenta: crear una'),
+                child: Text(
+                  _signup
+                      ? 'Ya tengo cuenta'
+                      : 'No tengo cuenta: crear una',
+                ),
               ),
             ],
           ),
