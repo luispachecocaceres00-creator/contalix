@@ -1,3 +1,4 @@
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -13,18 +14,17 @@ import 'services/profile_repository.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AuthService.init();
-  runApp(const ContalixApp());
+  runApp(const NutremioApp());
 }
 
-class ContalixApp extends StatefulWidget {
-  const ContalixApp({super.key});
+class NutremioApp extends StatefulWidget {
+  const NutremioApp({super.key});
 
   @override
-  State<ContalixApp> createState() => _ContalixAppState();
+  State<NutremioApp> createState() => _NutremioAppState();
 }
 
-class _ContalixAppState extends State<ContalixApp> {
-  // El perfil se carga y guarda en Supabase (tabla profiles, protegida por RLS).
+class _NutremioAppState extends State<NutremioApp> {
   UserProfile? _profile;
   bool _editing = false;
   bool _recoveringPassword = false;
@@ -39,11 +39,11 @@ class _ContalixAppState extends State<ContalixApp> {
     if (authConfigured) {
       _sub = AuthService.changes.listen((state) {
         if (state.event == AuthChangeEvent.passwordRecovery) {
-  setState(() {
-    _recoveringPassword = true;
-  });
-  return;
-}
+          setState(() {
+            _recoveringPassword = true;
+          });
+          return;
+        }
         if (AuthService.session == null) {
           setState(() {
             _profile = null;
@@ -114,7 +114,9 @@ class _ContalixAppState extends State<ContalixApp> {
                 Text(_loadError!),
                 const SizedBox(height: 12),
                 FilledButton(
-                    onPressed: _loadProfile, child: const Text('Reintentar')),
+                  onPressed: _loadProfile,
+                  child: const Text('Reintentar'),
+                ),
               ],
             ),
           ),
@@ -122,7 +124,9 @@ class _ContalixAppState extends State<ContalixApp> {
       );
     }
     if (!_profileChecked) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
     }
     if (_profile == null || _editing) {
       return OnboardingScreen(
@@ -144,15 +148,20 @@ class _ContalixAppState extends State<ContalixApp> {
   Widget build(BuildContext context) {
     const seed = Color(0xFF2E7D5B);
     return MaterialApp(
-      title: 'Contalix',
+      title: 'Nutremio',
       debugShowCheckedModeBanner: false,
       themeMode: ThemeMode.system,
       theme: ThemeData(
-          useMaterial3: true, colorScheme: ColorScheme.fromSeed(seedColor: seed)),
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: seed),
+      ),
       darkTheme: ThemeData(
-          useMaterial3: true,
-          colorScheme:
-              ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.dark)),
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: seed,
+          brightness: Brightness.dark,
+        ),
+      ),
       home: _home(),
     );
   }
