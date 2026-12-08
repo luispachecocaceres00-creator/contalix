@@ -1,5 +1,4 @@
 
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../ui/metabolism_logo.dart';
 import '../services/auth_service.dart';
