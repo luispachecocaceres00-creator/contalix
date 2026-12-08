@@ -266,4 +266,42 @@ class FoodRepository {
       'fat': sum('fat'),
     };
   }
+  static Future<List<Map<String, dynamic>>> getTodayEntries() async {
+    final userId = _client.auth.currentUser?.id;
+
+    if (userId == null) {
+      throw Exception('Debes iniciar sesión.');
+    }
+
+    final now = DateTime.now();
+    final startOfDay = DateTime(now.year, now.month, now.day);
+    final startOfTomorrow = startOfDay.add(const Duration(days: 1));
+
+    final entries = await _client
+        .from('food_entries')
+        .select(
+          'id, food_name, quantity_grams, calories, protein, '
+          'carbohydrates, fat, consumed_at',
+        )
+        .eq('user_id', userId)
+        .gte('consumed_at', startOfDay.toUtc().toIso8601String())
+        .lt('consumed_at', startOfTomorrow.toUtc().toIso8601String())
+        .order('consumed_at', ascending: false);
+
+    return List<Map<String, dynamic>>.from(entries);
+  }
+
+  static Future<void> deleteFoodEntry(String id) async {
+    final userId = _client.auth.currentUser?.id;
+
+    if (userId == null) {
+      throw Exception('Debes iniciar sesión.');
+    }
+
+    await _client
+        .from('food_entries')
+        .delete()
+        .eq('id', id)
+        .eq('user_id', userId);
+  }
 }
