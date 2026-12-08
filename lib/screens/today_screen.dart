@@ -71,9 +71,17 @@ class _TodayScreenState extends State<TodayScreen> {
     return '0';
   }
 
-  String _formatEnergyRange(Range range) {
-    return '${_formatSigned(range.low)} a ${_formatSigned(range.high)}';
-  }
+  String _formatEnergyRange(Range range, {bool signed = false}) {
+  final low = signed
+      ? _formatSigned(range.low)
+      : range.low.round().toString();
+
+  final high = signed
+      ? _formatSigned(range.high)
+      : range.high.round().toString();
+
+  return '$low a $high';
+}
 
   Future<void> _deleteEntry(Map<String, dynamic> entry) async {
     final confirmed = await showDialog<bool>(
@@ -221,7 +229,7 @@ class _TodayScreenState extends State<TodayScreen> {
                         Expanded(
                           child: _SummaryCircle(
                             title: 'Balance energético',
-                            value: _formatEnergyRange(balanceRange),
+                            value: _formatEnergyRange(balanceRange, signed: true),
                             color: const Color(0xFF91A9D8),
                           ),
                         ),
