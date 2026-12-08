@@ -29,11 +29,21 @@ class TodayScreen extends StatefulWidget {
 
 class _TodayScreenState extends State<TodayScreen> {
   late Future<Map<String, double>> _totalsFuture;
+  late Future<List<Map<String, dynamic>>> _entriesFuture;
 
   @override
   void initState() {
     super.initState();
+    _refreshData();
+  }
+
+  void _refreshData() {
     _totalsFuture = FoodRepository.getTodayTotals();
+    _entriesFuture = FoodRepository.getTodayEntries();
+  }
+
+  Future<void> _reloadData() async {
+    setState(_refreshData);
   }
 
   Future<void> _openFoodSearch() async {
@@ -44,14 +54,68 @@ class _TodayScreenState extends State<TodayScreen> {
     );
 
     if (!mounted) return;
-
-    setState(() {
-      _totalsFuture = FoodRepository.getTodayTotals();
-    });
+    await _reloadData();
   }
 
-  String _formatGrams(double value) {
-    return value.toStringAsFixed(1);
+  double _number(dynamic value) {
+    if (value is num) return value.toDouble();
+    return double.tryParse(value?.toString() ?? '') ?? 0;
+  }
+
+  String _formatGrams(double value) => value.toStringAsFixed(1);
+
+  String _formatSigned(double value) {
+    final rounded = value.round();
+    if (rounded < 0) return '−${rounded.abs()}';
+    if (rounded > 0) return '+$rounded';
+    return '0';
+  }
+
+  String _formatEnergyRange(Range range) {
+    return '${_formatSigned(range.low)} a ${_formatSigned(range.high)}';
+  }
+
+  Future<void> _deleteEntry(Map<String, dynamic> entry) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Eliminar alimento'),
+        content: Text(
+          '¿Quieres eliminar "${entry['food_name']}" de tu registro de hoy?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text(
+              'Eliminar',
+              style: TextStyle(color: Colors.red),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    try {
+      await FoodRepository.deleteFoodEntry(entry['id'].toString());
+      if (!mounted) return;
+      await _reloadData();
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Alimento eliminado')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('No se pudo eliminar: $e')),
+      );
+    }
   }
 
   @override
@@ -108,54 +172,116 @@ class _TodayScreenState extends State<TodayScreen> {
             ),
             const SizedBox(height: 22),
 
-            // Gasto energético principal
-            Container(
-              padding: const EdgeInsets.symmetric(
-                vertical: 22,
-                horizontal: 16,
-              ),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.035),
-                    blurRadius: 14,
-                    offset: const Offset(0, 5),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  const Text(
-                    'Gasto energético diario estimado',
-                    style: TextStyle(
-                      color: contalixText,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
+            // Calorías consumidas y balance energético.
+            FutureBuilder<Map<String, double>>(
+              future: _totalsFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(30),
+                      child: CircularProgressIndicator(
+                        color: contalixTurquoise,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 18),
-                  _ProgressCircle(
-                    value: formatRange(tdee),
-                    label: 'kcal',
-                    color: contalixTurquoise,
-                    size: 174,
-                    valueFontSize: 23,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Estimación aproximada por día',
-                    style: TextStyle(
-                      color: Colors.blueGrey.shade500,
-                      fontSize: 12,
+                  );
+                }
+
+                if (snapshot.hasError) {
+                  return const Text(
+                    'No se pudieron cargar los datos energéticos.',
+                    textAlign: TextAlign.center,
+                  );
+                }
+
+                final calories = snapshot.data?['calories'] ?? 0;
+                final intakeRange = Range(
+                  calories * 0.90,
+                  calories * 1.10,
+                );
+
+                final balanceRange = Range(
+                  intakeRange.low - tdee.high,
+                  intakeRange.high - tdee.low,
+                );
+
+                return Column(
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: _SummaryCircle(
+                            title: 'Calorías consumidas',
+                            value: _formatEnergyRange(intakeRange),
+                            color: contalixTurquoise,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _SummaryCircle(
+                            title: 'Balance energético',
+                            value: _formatEnergyRange(balanceRange),
+                            color: const Color(0xFF91A9D8),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
-              ),
+                    const SizedBox(height: 18),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 15,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.local_fire_department_outlined,
+                            color: Color(0xFF269D98),
+                            size: 27,
+                          ),
+                          const SizedBox(width: 12),
+                          const Expanded(
+                            child: Text(
+                              'Gasto energético estimado',
+                              style: TextStyle(
+                                color: contalixText,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            '${formatRange(tdee)} kcal',
+                            style: const TextStyle(
+                              color: contalixText,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 7),
+                    Text(
+                      'El consumo usa un margen provisional de ±10 %. '
+                      'El balance combina ese margen con el del gasto estimado.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.blueGrey.shade500,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
 
-            const SizedBox(height: 26),
+            const SizedBox(height: 28),
 
             const Text(
               'Macronutrientes',
@@ -175,39 +301,34 @@ class _TodayScreenState extends State<TodayScreen> {
             ),
             const SizedBox(height: 18),
 
-            // Totales nutricionales consultados en Supabase
             FutureBuilder<Map<String, double>>(
               future: _totalsFuture,
               builder: (context, snapshot) {
                 final totals = snapshot.data;
-
-                final protein = totals?['protein'];
-                final carbohydrates = totals?['carbohydrates'];
-                final fat = totals?['fat'];
-
                 final loading = snapshot.connectionState ==
                     ConnectionState.waiting;
-
                 final error = snapshot.hasError;
 
                 return Column(
                   children: [
                     Wrap(
                       alignment: WrapAlignment.spaceEvenly,
-                      runSpacing: 22,
+                      runSpacing: 20,
                       children: [
                         _MetricCircle(
                           value: loading || error
                               ? '—'
-                              : _formatGrams(protein ?? 0),
+                              : _formatGrams(totals?['protein'] ?? 0),
                           label: 'Proteínas',
                           subtitle: 'gramos',
-                          color: const Color(0xFF72D6D0),
+                          color: contalixTurquoise,
                         ),
                         _MetricCircle(
                           value: loading || error
                               ? '—'
-                              : _formatGrams(carbohydrates ?? 0),
+                              : _formatGrams(
+                                  totals?['carbohydrates'] ?? 0,
+                                ),
                           label: 'Carbohidratos',
                           subtitle: 'gramos',
                           color: const Color(0xFFF0C878),
@@ -215,24 +336,21 @@ class _TodayScreenState extends State<TodayScreen> {
                         _MetricCircle(
                           value: loading || error
                               ? '—'
-                              : _formatGrams(fat ?? 0),
+                              : _formatGrams(totals?['fat'] ?? 0),
                           label: 'Grasas',
                           subtitle: 'gramos',
                           color: const Color(0xFF91A9D8),
                         ),
                       ],
                     ),
-                    if (error) ...[
-                      const SizedBox(height: 10),
-                      Text(
-                        'No se pudieron cargar los totales nutricionales.',
-                        style: TextStyle(
-                          color: Colors.red.shade700,
-                          fontSize: 12,
+                    if (error)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 10),
+                        child: Text(
+                          'No se pudieron cargar los macronutrientes.',
+                          style: TextStyle(color: Colors.red, fontSize: 12),
                         ),
-                        textAlign: TextAlign.center,
                       ),
-                    ],
                   ],
                 );
               },
@@ -249,7 +367,6 @@ class _TodayScreenState extends State<TodayScreen> {
               ),
             ),
             const SizedBox(height: 16),
-
             Wrap(
               alignment: WrapAlignment.spaceEvenly,
               runSpacing: 20,
@@ -258,7 +375,7 @@ class _TodayScreenState extends State<TodayScreen> {
                   value: '—',
                   label: 'Pasos',
                   subtitle: 'hoy',
-                  color: Color(0xFF72D6D0),
+                  color: contalixTurquoise,
                   size: 112,
                 ),
                 _MetricCircle(
@@ -273,7 +390,7 @@ class _TodayScreenState extends State<TodayScreen> {
 
             const SizedBox(height: 28),
 
-            // Metabolismo basal
+            // Metabolismo basal.
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
@@ -322,49 +439,159 @@ class _TodayScreenState extends State<TodayScreen> {
               ),
             ),
 
-            const SizedBox(height: 18),
+            const SizedBox(height: 28),
 
-            // Registro de alimentos
-            Card(
-              elevation: 0,
-              color: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: ListTile(
-                contentPadding: const EdgeInsets.all(14),
-                leading: Container(
-                  padding: const EdgeInsets.all(12),
+            // Registro y lista de alimentos.
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Alimentos de hoy',
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.bold,
+                      color: contalixText,
+                    ),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: _openFoodSearch,
+                  icon: const Icon(Icons.add),
+                  label: const Text('Agregar'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFF269D98),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+
+            FutureBuilder<List<Map<String, dynamic>>>(
+              future: _entriesFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Padding(
+                    padding: EdgeInsets.all(22),
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        color: contalixTurquoise,
+                      ),
+                    ),
+                  );
+                }
+
+                if (snapshot.hasError) {
+                  return const Card(
+                    child: Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Text(
+                        'No se pudo cargar el registro de alimentos.',
+                      ),
+                    ),
+                  );
+                }
+
+                final entries = snapshot.data ?? [];
+
+                if (entries.isEmpty) {
+                  return Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.restaurant_outlined,
+                          size: 32,
+                          color: Colors.blueGrey.shade300,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Todavía no has registrado alimentos hoy.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Colors.blueGrey.shade500,
+                            fontSize: 13,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          onPressed: _openFoodSearch,
+                          child: const Text('Registrar alimento'),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                return Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE8F8F6),
-                    borderRadius: BorderRadius.circular(14),
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
                   ),
-                  child: const Icon(
-                    Icons.restaurant_outlined,
-                    color: Color(0xFF269D98),
-                    size: 27,
+                  child: Column(
+                    children: [
+                      for (int i = 0; i < entries.length; i++) ...[
+                        ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 15,
+                            vertical: 4,
+                          ),
+                          title: Text(
+                            entries[i]['food_name']?.toString() ??
+                                'Alimento',
+                            style: const TextStyle(
+                              color: contalixText,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                            ),
+                          ),
+                          subtitle: Text(
+                            '${_number(entries[i]['quantity_grams']).toStringAsFixed(0)} g',
+                            style: TextStyle(
+                              color: Colors.blueGrey.shade500,
+                              fontSize: 12,
+                            ),
+                          ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                '${_number(entries[i]['calories']).round()} kcal',
+                                style: const TextStyle(
+                                  color: contalixText,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: 'Eliminar alimento',
+                                onPressed: () => _deleteEntry(entries[i]),
+                                icon: const Icon(
+                                  Icons.delete_outline,
+                                  color: Colors.redAccent,
+                                  size: 21,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (i < entries.length - 1)
+                          const Divider(height: 1, indent: 15, endIndent: 15),
+                      ],
+                    ],
                   ),
-                ),
-                title: const Text(
-                  'Registro de alimentos',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: contalixText,
-                  ),
-                ),
-                subtitle: const Text(
-                  'Busca alimentos y registra cantidades',
-                  style: TextStyle(fontSize: 12),
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: _openFoodSearch,
-              ),
+                );
+              },
             ),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: 18),
 
             Text(
-              'Los valores energéticos se calculan mediante Mifflin-St Jeor '
+              'El gasto energético se estima mediante Mifflin-St Jeor '
               'y tu nivel de actividad habitual '
               '(${activityTitle(widget.profile.activity).toLowerCase()}). '
               'Son estimaciones, no mediciones.',
@@ -390,6 +617,77 @@ class _TodayScreenState extends State<TodayScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _SummaryCircle extends StatelessWidget {
+  const _SummaryCircle({
+    required this.title,
+    required this.value,
+    required this.color,
+  });
+
+  final String title;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        SizedBox(
+          width: 158,
+          height: 158,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              SizedBox(
+                width: 158,
+                height: 158,
+                child: CircularProgressIndicator(
+                  value: 1,
+                  strokeWidth: 9,
+                  backgroundColor: color.withValues(alpha: 0.13),
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    color.withValues(alpha: 0.4),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 13),
+                child: Text(
+                  value,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: contalixText,
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            color: contalixText,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          'kcal',
+          style: TextStyle(
+            color: Colors.blueGrey.shade500,
+            fontSize: 11,
+          ),
+        ),
+      ],
     );
   }
 }
