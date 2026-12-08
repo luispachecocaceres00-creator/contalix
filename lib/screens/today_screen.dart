@@ -120,14 +120,20 @@ class _TodayScreenState extends State<TodayScreen> {
       appBar: AppBar(
         backgroundColor: contalixBackground,
         elevation: 0,
-        title: const Text(
-          'Nutremio',
-          style: TextStyle(
-            color: contalixText,
-            fontWeight: FontWeight.bold,
-            fontSize: 23,
-          ),
-        ),
+        title: const Row(
+  children: [
+    MetabolismLogo(size: 36),
+    SizedBox(width: 9),
+    Text(
+      'Nutremio',
+      style: TextStyle(
+        color: contalixText,
+        fontWeight: FontWeight.bold,
+        fontSize: 23,
+      ),
+    ),
+  ],
+),
         actions: [
           IconButton(
             tooltip: 'Historial de alimentos',
