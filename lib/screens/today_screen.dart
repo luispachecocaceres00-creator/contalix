@@ -121,7 +121,7 @@ class _TodayScreenState extends State<TodayScreen> {
         backgroundColor: contalixBackground,
         elevation: 0,
         title: const Text(
-          'Contalix',
+          'Nutremio',
           style: TextStyle(
             color: contalixText,
             fontWeight: FontWeight.bold,
