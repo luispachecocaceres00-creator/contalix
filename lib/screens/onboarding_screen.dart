@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-
+import '../ui/metabolism_logo.dart';
 import '../domain/energy.dart';
 import '../ui/format.dart';
 
@@ -81,7 +81,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Tus datos')),
+      appBar: AppBar(
+  title: const Row(
+    children: [
+      MetabolismLogo(size: 34),
+      SizedBox(width: 9),
+      Text('Tus datos'),
+    ],
+  ),
+),
       body: SafeArea(
         child: Form(
           key: _formKey,
