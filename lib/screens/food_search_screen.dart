@@ -40,7 +40,7 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
       setState(() {
         _foods = results;
         if (results.isEmpty) {
-          _error = 'No se encontraron alimentos genéricos.';
+          _error = 'No se encontraron alimentos adecuados.';
         }
       });
     } catch (e) {
@@ -64,7 +64,7 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
     });
 
     try {
-      final nutrition = await FoodRepository.getNutrition(food.fdcId);
+      final nutrition = await FoodRepository.getNutritionForFood(food);
       if (!mounted) return;
       setState(() => _nutrition = nutrition);
     } catch (e) {
@@ -130,6 +130,44 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
     return '${value.toStringAsFixed(1)} $unit';
   }
 
+  String _formatNutrient(
+    String key,
+    double? value,
+    String unit,
+  ) {
+    if (value == null) return 'No disponible';
+
+    final range = _nutrition?.ranges[key];
+
+    if (range == null) {
+      return _format(value, unit);
+    }
+
+    return '${value.toStringAsFixed(1)} $unit '
+        '(${range.low.toStringAsFixed(1)}–'
+        '${range.high.toStringAsFixed(1)} $unit)';
+  }
+
+  Widget _nutrientRow(String label, String key, double? value, String unit) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: Text(label)),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              _formatNutrient(key, value, unit),
+              textAlign: TextAlign.end,
+              style: const TextStyle(fontWeight: FontWeight.w500),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _searchController.dispose();
@@ -164,13 +202,23 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
             const Center(child: CircularProgressIndicator()),
 
           if (_error != null)
-            Text(_error!, style: const TextStyle(color: Colors.red)),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                _error!,
+                style: const TextStyle(color: Colors.red),
+              ),
+            ),
 
           if (_selectedFood == null)
             ..._foods.map((food) {
               return ListTile(
                 title: Text(food.name),
-                subtitle: Text(food.dataType),
+                subtitle: Text(
+                  food.hasPrediction
+                      ? 'Estimación nutricional'
+                      : food.dataType,
+                ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _loading ? null : () => _selectFood(food),
               );
@@ -181,25 +229,116 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
               _selectedFood!.name,
               style: Theme.of(context).textTheme.titleLarge,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
 
             if (_nutrition != null) ...[
-              const Text('Valores nutricionales por cada 100 g'),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: _nutrition!.isEstimated
+                      ? Colors.orange.withValues(alpha: 0.10)
+                      : Colors.teal.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      _nutrition!.isEstimated
+                          ? Icons.insights
+                          : Icons.verified_outlined,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _nutrition!.isEstimated
+                            ? 'Valores estimados por Contalix'
+                            : 'Datos nutricionales de USDA',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              const Text(
+                'Valores nutricionales por cada 100 g',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 8),
-              Text('Calorías: ${_format(_nutrition!.calories, 'kcal')}'),
-              Text('Proteínas: ${_format(_nutrition!.protein, 'g')}'),
-              Text('Carbohidratos: ${_format(_nutrition!.carbohydrates, 'g')}'),
-              Text('Grasas: ${_format(_nutrition!.fat, 'g')}'),
-              Text('Fibra: ${_format(_nutrition!.fiber, 'g')}'),
-              Text('Hierro: ${_format(_nutrition!.iron, 'mg')}'),
-              Text('Zinc: ${_format(_nutrition!.zinc, 'mg')}'),
-              Text('Magnesio: ${_format(_nutrition!.magnesium, 'mg')}'),
-              Text('Vitamina C: ${_format(_nutrition!.vitaminC, 'mg')}'),
-              Text('Vitamina B12: ${_format(_nutrition!.vitaminB12, 'µg')}'),
-              Text('Vitamina A: ${_format(_nutrition!.vitaminA, 'µg')}'),
-              Text('Calcio: ${_format(_nutrition!.calcium, 'mg')}'),
-              Text('Potasio: ${_format(_nutrition!.potassium, 'mg')}'),
-              Text('Sodio: ${_format(_nutrition!.sodium, 'mg')}'),
+
+              _nutrientRow(
+                'Calorías',
+                'calories',
+                _nutrition!.calories,
+                'kcal',
+              ),
+              _nutrientRow(
+                'Proteínas',
+                'protein',
+                _nutrition!.protein,
+                'g',
+              ),
+              _nutrientRow(
+                'Carbohidratos',
+                'carbohydrates',
+                _nutrition!.carbohydrates,
+                'g',
+              ),
+              _nutrientRow(
+                'Grasas',
+                'fat',
+                _nutrition!.fat,
+                'g',
+              ),
+              _nutrientRow('Fibra', 'fiber', _nutrition!.fiber, 'g'),
+              _nutrientRow('Hierro', 'iron', _nutrition!.iron, 'mg'),
+              _nutrientRow('Zinc', 'zinc', _nutrition!.zinc, 'mg'),
+              _nutrientRow(
+                'Magnesio',
+                'magnesium',
+                _nutrition!.magnesium,
+                'mg',
+              ),
+              _nutrientRow(
+                'Vitamina C',
+                'vitaminC',
+                _nutrition!.vitaminC,
+                'mg',
+              ),
+              _nutrientRow(
+                'Vitamina B12',
+                'vitaminB12',
+                _nutrition!.vitaminB12,
+                'µg',
+              ),
+              _nutrientRow(
+                'Vitamina A',
+                'vitaminA',
+                _nutrition!.vitaminA,
+                'µg',
+              ),
+              _nutrientRow(
+                'Calcio',
+                'calcium',
+                _nutrition!.calcium,
+                'mg',
+              ),
+              _nutrientRow(
+                'Potasio',
+                'potassium',
+                _nutrition!.potassium,
+                'mg',
+              ),
+              _nutrientRow(
+                'Sodio',
+                'sodium',
+                _nutrition!.sodium,
+                'mg',
+              ),
 
               const SizedBox(height: 20),
               TextField(
@@ -213,9 +352,12 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              ElevatedButton(
-                onPressed: _loading ? null : _saveFood,
-                child: const Text('Guardar alimento'),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _loading ? null : _saveFood,
+                  child: const Text('Guardar alimento'),
+                ),
               ),
             ],
 
