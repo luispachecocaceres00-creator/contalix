@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import '../services/food_repository.dart';
 import '../domain/nutrition.dart';
@@ -113,11 +114,10 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
 
       Navigator.pop(context, true);
     } catch (e) {
-  if (!mounted) return;
-  setState(() {
-    _error = 'Error al guardar: $e';
-  });
-}
+      if (!mounted) return;
+      setState(() {
+        _error = 'Error al guardar: $e';
+      });
     } finally {
       if (mounted) {
         setState(() => _loading = false);
