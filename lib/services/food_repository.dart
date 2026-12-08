@@ -233,4 +233,37 @@ class FoodRepository {
       'consumed_at': DateTime.now().toUtc().toIso8601String(),
     });
   }
+  static Future<Map<String, double>> getTodayTotals() async {
+    final userId = _client.auth.currentUser?.id;
+
+    if (userId == null) {
+      throw Exception('Debes iniciar sesión.');
+    }
+
+    final now = DateTime.now();
+    final startOfDay = DateTime(now.year, now.month, now.day);
+    final startOfTomorrow = startOfDay.add(const Duration(days: 1));
+
+    final entries = await _client
+        .from('food_entries')
+        .select('calories, protein, carbohydrates, fat')
+        .eq('user_id', userId)
+        .gte('consumed_at', startOfDay.toUtc().toIso8601String())
+        .lt('consumed_at', startOfTomorrow.toUtc().toIso8601String());
+
+    double sum(String column) {
+      return entries.fold<double>(
+        0,
+        (total, entry) =>
+            total + ((entry[column] as num?)?.toDouble() ?? 0),
+      );
+    }
+
+    return {
+      'calories': sum('calories'),
+      'protein': sum('protein'),
+      'carbohydrates': sum('carbohydrates'),
+      'fat': sum('fat'),
+    };
+  }
 }
