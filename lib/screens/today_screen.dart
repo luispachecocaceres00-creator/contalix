@@ -32,6 +32,7 @@ class TodayScreen extends StatefulWidget {
 
 class _TodayScreenState extends State<TodayScreen> {
   late Future<Map<String, double>> _totalsFuture;
+  late Future<Map<String, double>> _microsFuture;
   final TextEditingController _messageController = TextEditingController();
 
   @override
@@ -48,6 +49,7 @@ class _TodayScreenState extends State<TodayScreen> {
 
   void _refreshData() {
     _totalsFuture = FoodRepository.getTodayTotals();
+    _microsFuture = FoodRepository.getTodayMicronutrients();
   }
 
   Future<void> _reloadData() async {
@@ -220,7 +222,16 @@ class _TodayScreenState extends State<TodayScreen> {
                   );
                 }
 
-                final calories = snapshot.data?['calories'] ?? 0;
+                final totals = snapshot.data;
+                final calories = totals?['calories'] ?? 0;
+                final entriesCount =
+                    totals?['entries_count']?.toInt() ?? 0;
+                final caloriesCoverage =
+                    totals?['calories_coverage'] ?? 1;
+                final hasEntries = entriesCount > 0;
+                final caloriesComplete =
+                    hasEntries && caloriesCoverage >= 0.999;
+
                 final intakeRange = Range(
                   calories * 0.90,
                   calories * 1.10,
@@ -231,14 +242,20 @@ class _TodayScreenState extends State<TodayScreen> {
                   intakeRange.high - tdee.low,
                 );
 
-                final isDeficit = balanceRange.high < 0;
-                final isSurplus = balanceRange.low > 0;
+                final isDeficit =
+                    caloriesComplete && balanceRange.high < 0;
+                final isSurplus =
+                    caloriesComplete && balanceRange.low > 0;
 
-                final balanceTitle = isDeficit
-                    ? 'Déficit estimado'
-                    : isSurplus
-                        ? 'Superávit estimado'
-                        : 'Balance estimado';
+                final balanceTitle = !hasEntries
+                    ? 'Sin registros'
+                    : !caloriesComplete
+                        ? 'Balance incompleto'
+                        : isDeficit
+                        ? 'Déficit estimado'
+                        : isSurplus
+                            ? 'Superávit estimado'
+                            : 'Balance estimado';
 
                 return Column(
                   children: [
@@ -246,7 +263,9 @@ class _TodayScreenState extends State<TodayScreen> {
                       children: [
                         Expanded(
                           child: _MainCircle(
-                            title: 'Calorías ingeridas',
+                            title: caloriesComplete
+                                ? 'Calorías ingeridas'
+                                : 'Calorías conocidas',
                             value: _formatEnergyRange(intakeRange),
                             color: contalixTurquoise,
                             background: const Color(0xFFF0FAF9),
@@ -256,10 +275,12 @@ class _TodayScreenState extends State<TodayScreen> {
                         Expanded(
                           child: _MainCircle(
                             title: balanceTitle,
-                            value: _formatEnergyRange(
-                              balanceRange,
-                              signed: true,
-                            ),
+                            value: caloriesComplete
+                                ? _formatEnergyRange(
+                                    balanceRange,
+                                    signed: true,
+                                  )
+                                : '—',
                             color: contalixPink,
                             background: const Color(0xFFFFF6F8),
                           ),
@@ -294,6 +315,20 @@ class _TodayScreenState extends State<TodayScreen> {
                         ),
                       ],
                     ),
+                    if (!caloriesComplete) ...[
+                      const SizedBox(height: 9),
+                      Text(
+                        'Calorías disponibles en '
+                        '${(caloriesCoverage * entriesCount).round()} '
+                        'de $entriesCount alimentos. '
+                        'El balance no se puede calcular con precisión.',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: contalixMuted,
+                          fontSize: 10,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 7),
                     Text(
                       'Estimaciones con márgenes de incertidumbre.',
@@ -323,6 +358,13 @@ class _TodayScreenState extends State<TodayScreen> {
                     snapshot.connectionState == ConnectionState.waiting;
                 final error = snapshot.hasError;
 
+                String macroCoverage(String key) {
+                  final count = totals?['entries_count']?.toInt() ?? 0;
+                  if (count == 0) return 'Sin registros';
+                  final ratio = totals?['${key}_coverage'] ?? 0;
+                  return '${(ratio * count).round()}/$count alimentos';
+                }
+
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -331,6 +373,9 @@ class _TodayScreenState extends State<TodayScreen> {
                           ? '—'
                           : _formatGrams(totals?['protein'] ?? 0),
                       label: 'Proteínas',
+                      coverage: loading || error
+                          ? '—'
+                          : macroCoverage('protein'),
                       color: contalixTurquoise,
                     ),
                     _MacroCircle(
@@ -338,6 +383,9 @@ class _TodayScreenState extends State<TodayScreen> {
                           ? '—'
                           : _formatGrams(totals?['carbohydrates'] ?? 0),
                       label: 'Carbohidratos',
+                      coverage: loading || error
+                          ? '—'
+                          : macroCoverage('carbohydrates'),
                       color: contalixPink,
                     ),
                     _MacroCircle(
@@ -345,6 +393,9 @@ class _TodayScreenState extends State<TodayScreen> {
                           ? '—'
                           : _formatGrams(totals?['fat'] ?? 0),
                       label: 'Grasas',
+                      coverage: loading || error
+                          ? '—'
+                          : macroCoverage('fat'),
                       color: const Color(0xFFD9E2E3),
                     ),
                   ],
@@ -357,76 +408,133 @@ class _TodayScreenState extends State<TodayScreen> {
             // Micronutrientes y referencias diarias.
             const _SectionTitle(
               title: 'Micronutrientes',
-              subtitle: 'Referencias diarias orientativas para adultos',
+              subtitle: 'Consumo de hoy frente a referencias orientativas',
             ),
             const SizedBox(height: 13),
 
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFF7F9),
-                borderRadius: BorderRadius.circular(19),
-                border: Border.all(
-                  color: const Color(0xFFF5E5EA),
-                ),
-              ),
-              child: Column(
-                children: const [
-                  _MicroRow(
-                    name: 'Hierro',
-                    amount: '8 mg',
-                  ),
-                  _MicroRow(
-                    name: 'Zinc',
-                    amount: '10 mg',
-                  ),
-                  _MicroRow(
-                    name: 'Magnesio',
-                    amount: '320 mg',
-                  ),
-                  _MicroRow(
-                    name: 'Vitamina C',
-                    amount: '75 mg',
-                  ),
-                  _MicroRow(
-                    name: 'Vitamina B12',
-                    amount: '2,4 µg',
-                  ),
-                  _MicroRow(
-                    name: 'Vitamina A',
-                    amount: '900 µg',
-                  ),
-                  _MicroRow(
-                    name: 'Calcio',
-                    amount: '1.000 mg',
-                  ),
-                  _MicroRow(
-                    name: 'Potasio',
-                    amount: '3.400 mg',
-                  ),
-                  _MicroRow(
-                    name: 'Folato (B9)',
-                    amount: '400 µg',
-                  ),
-                  _MicroRow(
-                    name: 'Vitamina D',
-                    amount: '15 µg',
-                    last: true,
-                  ),
-                  SizedBox(height: 12),
-                  Text(
-                    'El consumo registrado aparecerá cuando conectemos '
-                    'los datos de vitaminas y minerales de los alimentos. '
-                    'Estas cifras son referencias orientativas, no tu '
-                    'consumo actual.',
-                    style: TextStyle(
-                      color: contalixMuted,
-                      fontSize: 10,
-                      height: 1.4,
+            FutureBuilder<Map<String, double>>(
+              future: _microsFuture,
+              builder: (context, snapshot) {
+                final micros = snapshot.data ?? const <String, double>{};
+                final entriesCount =
+                    micros['entries_count']?.toInt() ?? 0;
+
+                String? consumed(String key, String unit, {int decimals = 1}) {
+                  if (snapshot.connectionState == ConnectionState.waiting ||
+                      snapshot.hasError ||
+                      !micros.containsKey(key) ||
+                      (micros['${key}_coverage'] ?? 0) == 0) {
+                    return null;
+                  }
+                  final v = micros[key]!;
+                  return '${v.toStringAsFixed(decimals)} $unit';
+                }
+
+                String microCoverage(String key) {
+                  if (entriesCount == 0) return 'Sin registros';
+                  final ratio = micros['${key}_coverage'] ?? 0;
+                  return '${(ratio * entriesCount).round()}/$entriesCount alimentos';
+                }
+
+                return Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF7F9),
+                    borderRadius: BorderRadius.circular(19),
+                    border: Border.all(
+                      color: const Color(0xFFF5E5EA),
                     ),
                   ),
-                ],
-              ),
+                  child: Column(
+                    children: [
+                      _MicroRow(
+                        name: 'Fibra',
+                        consumed: consumed('fiber', 'g'),
+                        coverage: microCoverage('fiber'),
+                        amount: '25 g',
+                      ),
+                      _MicroRow(
+                        name: 'Hierro',
+                        consumed: consumed('iron', 'mg'),
+                        coverage: microCoverage('iron'),
+                        amount: '8 mg',
+                      ),
+                      _MicroRow(
+                        name: 'Zinc',
+                        consumed: consumed('zinc', 'mg'),
+                        coverage: microCoverage('zinc'),
+                        amount: '10 mg',
+                      ),
+                      _MicroRow(
+                        name: 'Magnesio',
+                        consumed: consumed('magnesium', 'mg'),
+                        coverage: microCoverage('magnesium'),
+                        amount: '320 mg',
+                      ),
+                      _MicroRow(
+                        name: 'Vitamina C',
+                        consumed: consumed('vitaminC', 'mg'),
+                        coverage: microCoverage('vitaminC'),
+                        amount: '75 mg',
+                      ),
+                      _MicroRow(
+                        name: 'Vitamina B12',
+                        consumed: consumed('vitaminB12', 'µg'),
+                        coverage: microCoverage('vitaminB12'),
+                        amount: '2,4 µg',
+                      ),
+                      _MicroRow(
+                        name: 'Vitamina A',
+                        consumed: consumed('vitaminA', 'µg', decimals: 0),
+                        coverage: microCoverage('vitaminA'),
+                        amount: '900 µg',
+                      ),
+                      _MicroRow(
+                        name: 'Calcio',
+                        consumed: consumed('calcium', 'mg', decimals: 0),
+                        coverage: microCoverage('calcium'),
+                        amount: '1.000 mg',
+                      ),
+                      _MicroRow(
+                        name: 'Potasio',
+                        consumed: consumed('potassium', 'mg', decimals: 0),
+                        coverage: microCoverage('potassium'),
+                        amount: '3.400 mg',
+                      ),
+                      _MicroRow(
+                        name: 'Sodio',
+                        consumed: consumed('sodium', 'mg', decimals: 0),
+                        coverage: microCoverage('sodium'),
+                        amount: '2.000 mg',
+                      ),
+                      _MicroRow(
+                        name: 'Folato (B9)',
+                        consumed: consumed('vitaminB9', 'µg', decimals: 0),
+                        coverage: microCoverage('vitaminB9'),
+                        amount: '400 µg',
+                      ),
+                      _MicroRow(
+                        name: 'Vitamina D',
+                        consumed: consumed('vitaminD', 'µg'),
+                        coverage: microCoverage('vitaminD'),
+                        amount: '15 µg',
+                        last: true,
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Se suman los micronutrientes disponibles en los alimentos '
+                        'que registras hoy. La columna derecha muestra referencias '
+                        'orientativas para adultos.',
+                        style: TextStyle(
+                          color: contalixMuted,
+                          fontSize: 10,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
 
             const SizedBox(height: 25),
@@ -748,11 +856,13 @@ class _MacroCircle extends StatelessWidget {
     required this.value,
     required this.label,
     required this.color,
+    this.coverage,
   });
 
   final String value;
   final String label;
   final Color color;
+  final String? coverage;
 
   @override
   Widget build(BuildContext context) {
@@ -804,6 +914,17 @@ class _MacroCircle extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
+          if (coverage != null) ...[
+            const SizedBox(height: 3),
+            Text(
+              coverage!,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: contalixMuted,
+                fontSize: 9,
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -814,11 +935,15 @@ class _MicroRow extends StatelessWidget {
   const _MicroRow({
     required this.name,
     required this.amount,
+    this.consumed,
+    this.coverage,
     this.last = false,
   });
 
   final String name;
   final String amount;
+  final String? consumed;
+  final String? coverage;
   final bool last;
 
   @override
@@ -846,14 +971,34 @@ class _MicroRow extends StatelessWidget {
               ),
             ),
           ),
-          const Text(
-            'Sin datos',
-            style: TextStyle(
-              color: contalixMuted,
-              fontSize: 11,
+          SizedBox(
+            width: 105,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  consumed ?? 'Sin datos',
+                  textAlign: TextAlign.end,
+                  style: TextStyle(
+                    color: consumed == null ? contalixMuted : contalixText,
+                    fontSize: 11,
+                    fontWeight:
+                        consumed == null ? FontWeight.normal : FontWeight.w600,
+                  ),
+                ),
+                if (coverage != null)
+                  Text(
+                    coverage!,
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(
+                      color: contalixMuted,
+                      fontSize: 8,
+                    ),
+                  ),
+              ],
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
           SizedBox(
             width: 65,
             child: Text(

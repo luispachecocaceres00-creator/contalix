@@ -1,182 +1,166 @@
-
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../data/legumes_catalog.dart';
+import '../domain/food_catalog.dart';
 import '../domain/nutrition.dart';
 
-class NutrientAmount {
-  const NutrientAmount({
-    required this.value,
-    required this.unit,
-  });
-
-  final double value;
-  final String unit;
-
-  NutrientAmount multipliedBy(double factor) {
-    return NutrientAmount(value: value * factor, unit: unit);
-  }
-}
-
-class FoodNutrition {
-  const FoodNutrition({
-    required this.calories,
-    required this.protein,
-    required this.carbohydrates,
-    required this.fat,
-    required this.micronutrients,
-  });
-
-  final double calories;
-  final double protein;
-  final double carbohydrates;
-  final double fat;
-  final Map<String, NutrientAmount> micronutrients;
-
-  FoodNutrition forGrams(double grams) {
-    final factor = grams / 100;
-
-    return FoodNutrition(
-      calories: calories * factor,
-      protein: protein * factor,
-      carbohydrates: carbohydrates * factor,
-      fat: fat * factor,
-      micronutrients: micronutrients.map(
-        (key, value) => MapEntry(key, value.multipliedBy(factor)),
-      ),
-    );
-  }
-}
-
-class FoodItem {
-  const FoodItem({
-    required this.fdcId,
-    required this.name,
-    required this.dataType,
-    required this.nutrition,
-    this.prediction,
-  });
-
-  final int? fdcId;
-  final String name;
-  final String dataType;
-  final FoodNutrition nutrition;
-
-  // Si existe, esta predicción tiene prioridad sobre la consulta USDA.
-  final Nutrition? prediction;
-
-  bool get hasPrediction => prediction != null;
-
-  factory FoodItem.fromUsda(Map<String, dynamic> json) {
-    final nutrients = (json['foodNutrients'] as List? ?? [])
-        .whereType<Map>()
-        .map((item) => Map<String, dynamic>.from(item))
-        .toList();
-
-    double getValue(int id) {
-      for (final item in nutrients) {
-        if ((item['nutrientId'] as num?)?.toInt() == id) {
-          return (item['value'] as num?)?.toDouble() ?? 0;
-        }
-      }
-      return 0;
-    }
-
-    final micronutrients = <String, NutrientAmount>{};
-
-    const nutrientNames = <int, String>{
-      1079: 'Fibra',
-      1087: 'Calcio',
-      1089: 'Hierro',
-      1090: 'Magnesio',
-      1091: 'Fósforo',
-      1092: 'Potasio',
-      1093: 'Sodio',
-      1095: 'Zinc',
-      1098: 'Cobre',
-      1101: 'Manganeso',
-      1103: 'Selenio',
-      1162: 'Vitamina C',
-      1165: 'Vitamina B1',
-      1166: 'Vitamina B2',
-      1167: 'Vitamina B3',
-      1175: 'Vitamina B6',
-      1178: 'Vitamina B12',
-      1190: 'Folato',
-      1106: 'Vitamina A',
-      1109: 'Vitamina E',
-      1185: 'Vitamina K',
-    };
-
-    for (final item in nutrients) {
-      final id = (item['nutrientId'] as num?)?.toInt();
-      if (id == null || !nutrientNames.containsKey(id)) continue;
-
-      final value = (item['value'] as num?)?.toDouble();
-      if (value == null) continue;
-
-      micronutrients[nutrientNames[id]!] = NutrientAmount(
-        value: value,
-        unit: (item['unitName'] ?? 'mg').toString(),
-      );
-    }
-
-    final kcal = getValue(1008);
-    final energy = kcal > 0 ? kcal : getValue(1062) / 4.184;
-
-    final rawPrediction = json['prediction'];
-    final prediction = rawPrediction is Map
-        ? Nutrition.fromPrediction(
-            Map<String, dynamic>.from(rawPrediction),
-          )
-        : null;
-
-    final rawFdcId = (json['fdcId'] as num?)?.toInt();
-
-    return FoodItem(
-      fdcId: rawFdcId != null && rawFdcId > 0 ? rawFdcId : null,
-      name: (json['displayName'] ?? json['description'] ?? 'Alimento')
-          .toString(),
-      dataType: (json['dataType'] ?? '').toString(),
-      nutrition: FoodNutrition(
-        calories: energy,
-        protein: getValue(1003),
-        carbohydrates: getValue(1005),
-        fat: getValue(1004),
-        micronutrients: micronutrients,
-      ),
-      prediction: prediction,
-    );
-  }
-}
+export '../domain/food_catalog.dart';
 
 class FoodRepository {
   static SupabaseClient get _client => Supabase.instance.client;
 
-  static Future<List<FoodItem>> search(String query) async {
+  static List<FoodItem>? _cachedLocalCatalog;
+
+  static List<FoodItem> get localCatalog {
+    return _cachedLocalCatalog ??= FoodSearchEngine.deduplicate(
+      legumesCatalogRaw.map(FoodItem.fromCatalogJson),
+    );
+  }
+
+  /// Búsqueda determinística en el catálogo verificado local (sin red).
+  static List<FoodItem> searchLocal(
+    String query, {
+    PreparationState? stateFilter,
+    int limit = 40,
+  }) {
+    return FoodSearchEngine.search(
+      localCatalog,
+      query,
+      stateFilter: stateFilter,
+      limit: limit,
+    );
+  }
+
+  /// Combina resultados locales y remotos evitando duplicados.
+  static List<FoodItem> mergeResults(
+    List<FoodItem> primary,
+    List<FoodItem> secondary, {
+    PreparationState? stateFilter,
+    int limit = 50,
+  }) {
+    final merged = <FoodItem>[];
+    final seenCanonical = <String>{};
+    final seenDedupe = <String>{};
+    final coveredFdcIds = <int>{};
+
+    void tryAdd(FoodItem item, {required bool isSecondary}) {
+      if (stateFilter != null && item.preparationState != stateFilter) {
+        return;
+      }
+      final canonical = item.canonicalKey;
+      if (canonical != null && canonical.isNotEmpty) {
+        if (!seenCanonical.add(canonical)) return;
+      } else if (isSecondary &&
+          item.fdcId != null &&
+          coveredFdcIds.contains(item.fdcId)) {
+        return;
+      }
+
+      if (!seenDedupe.add(item.deduplicationKey)) return;
+
+      if (item.fdcId != null && item.fdcId! > 0) {
+        coveredFdcIds.add(item.fdcId!);
+      }
+      merged.add(item);
+    }
+
+    for (final item in primary) {
+      tryAdd(item, isSecondary: false);
+    }
+    for (final item in secondary) {
+      tryAdd(item, isSecondary: true);
+    }
+
+    if (merged.length <= limit) return merged;
+    return merged.sublist(0, limit);
+  }
+
+  static Future<List<FoodItem>> search(
+    String query, {
+    PreparationState? stateFilter,
+  }) async {
     final cleanQuery = query.trim();
     if (cleanQuery.length < 2) return [];
 
-    final response = await _client.functions.invoke(
-      'buscar-alimentos',
-      body: {'query': cleanQuery},
+    final localMatches = searchLocal(
+      cleanQuery,
+      stateFilter: stateFilter,
     );
 
-    if (response.status != 200) {
-      throw Exception('No se pudieron buscar los alimentos.');
+    List<FoodItem> remoteMatches = const [];
+    Object? remoteError;
+
+    try {
+      remoteMatches = await _searchRemote(
+        cleanQuery,
+        stateFilter: stateFilter,
+      );
+    } catch (e) {
+      remoteError = e;
     }
 
-    final data = response.data;
-    if (data is! Map || data['foods'] is! List) {
-      throw Exception('Respuesta nutricional no válida.');
+    if (localMatches.isNotEmpty) {
+      return mergeResults(
+        localMatches,
+        remoteMatches,
+        stateFilter: stateFilter,
+      );
     }
 
-    return (data['foods'] as List)
-        .whereType<Map>()
-        .map(
-          (item) => FoodItem.fromUsda(
-            Map<String, dynamic>.from(item),
-          ),
-        )
-        .toList();
+    if (remoteError != null) {
+      throw remoteError;
+    }
+
+    return mergeResults(
+      const [],
+      remoteMatches,
+      stateFilter: stateFilter,
+    );
+  }
+
+  static Future<List<FoodItem>> _searchRemote(
+    String cleanQuery, {
+    PreparationState? stateFilter,
+  }) async {
+    try {
+      final response = await _client.functions.invoke(
+        'buscar-alimentos',
+        body: {
+          'query': cleanQuery,
+          if (stateFilter != null) 'state': stateFilter.code,
+        },
+      );
+
+      if (response.status == 200) {
+        final data = response.data;
+        if (data is Map && data['foods'] is List) {
+          return (data['foods'] as List)
+              .whereType<Map>()
+              .map((item) => FoodItem.fromUsda(Map<String, dynamic>.from(item)))
+              .toList();
+        }
+      }
+    } catch (_) {
+      // Si la Edge Function aún no está desplegada o falla, intenta RPC directa a public.foods.
+    }
+
+    final rpcRows = await _client.rpc(
+      'search_foods',
+      params: {
+        'p_query': cleanQuery,
+        if (stateFilter != null) 'p_state': stateFilter.code,
+        'p_limit': 40,
+      },
+    );
+
+    if (rpcRows is List) {
+      return rpcRows
+          .whereType<Map>()
+          .map((row) => FoodItem.fromCatalogJson(Map<String, dynamic>.from(row)))
+          .toList();
+    }
+
+    throw Exception('No se pudieron buscar los alimentos.');
   }
 
   static FoodNutrition calculate(FoodItem food, double grams) {
@@ -197,7 +181,7 @@ class FoodRepository {
     }
 
     final data = response.data;
-    if (data is! Map || data['foodNutrients'] is! List) {
+    if (data is! Map) {
       throw Exception('Los datos nutricionales no son válidos.');
     }
 
@@ -206,30 +190,39 @@ class FoodRepository {
 
   static Future<Nutrition> getNutrition(int fdcId) async {
     final details = await getDetails(fdcId);
+    if (details['nutrition'] is Map) {
+      return FoodItem.fromCatalogJson(details).fullNutrition!;
+    }
     return Nutrition.fromUsda(details);
   }
 
-  // Prioriza la predicción de Contalix si la búsqueda la proporciona.
-  // Si no existe, utiliza el detalle original de USDA.
-  
-static Future<Nutrition> getNutritionForFood(FoodItem food) async {
-  if (food.prediction != null) {
-    return food.prediction!;
+  // Prioriza datos completos del catálogo local/remoto, luego predicción y por último USDA detalle.
+  static Future<Nutrition> getNutritionForFood(FoodItem food) async {
+    if (food.fullNutrition != null) {
+      return food.fullNutrition!;
+    }
+
+    if (food.prediction != null) {
+      return food.prediction!;
+    }
+
+    if (food.fdcId == null) {
+      throw Exception('No hay información nutricional disponible.');
+    }
+
+    return getNutrition(food.fdcId!);
   }
-
-  if (food.fdcId == null) {
-    throw Exception('No hay información nutricional disponible.');
-  }
-
-  return getNutrition(food.fdcId!);
-}
-
 
   static Future<void> saveFoodEntry({
     required String foodName,
     required int? fdcId,
     required double quantityGrams,
     required Nutrition nutrition,
+    String? foodId,
+    String? preparationState,
+    String? variety,
+    String? sourceId,
+    String? sourceDescription,
   }) async {
     if (quantityGrams <= 0) {
       throw Exception('La cantidad debe ser mayor que cero.');
@@ -243,28 +236,28 @@ static Future<Nutrition> getNutritionForFood(FoodItem food) async {
     double? scale(double? value) =>
         value == null ? null : value * quantityGrams / 100;
 
+    final entrySource = nutrition.isEstimated
+        ? 'estimate'
+        : (nutrition.source?.toLowerCase().contains('ciqual') == true
+            ? 'ciqual'
+            : 'usda');
+
     await _client.from('food_entries').insert({
       'user_id': userId,
       'food_name': foodName,
-      'source': nutrition.isEstimated ? 'estimate' : 'usda',
+      'source': entrySource,
       'fdc_id': fdcId,
+      'food_id': foodId,
+      'preparation_state': preparationState,
+      'variety': variety,
+      'source_id': sourceId,
+      'source_description': sourceDescription,
       'quantity_grams': quantityGrams,
       'calories': scale(nutrition.calories),
       'protein': scale(nutrition.protein),
       'carbohydrates': scale(nutrition.carbohydrates),
       'fat': scale(nutrition.fat),
-      'micronutrients': {
-        'fiber': scale(nutrition.fiber),
-        'iron': scale(nutrition.iron),
-        'zinc': scale(nutrition.zinc),
-        'magnesium': scale(nutrition.magnesium),
-        'vitaminC': scale(nutrition.vitaminC),
-        'vitaminB12': scale(nutrition.vitaminB12),
-        'vitaminA': scale(nutrition.vitaminA),
-        'calcium': scale(nutrition.calcium),
-        'potassium': scale(nutrition.potassium),
-        'sodium': scale(nutrition.sodium),
-      },
+      'micronutrients': nutrition.toMicronutrientsMap(grams: quantityGrams),
       'consumed_at': DateTime.now().toUtc().toIso8601String(),
     });
   }
@@ -287,20 +280,82 @@ static Future<Nutrition> getNutritionForFood(FoodItem food) async {
         .gte('consumed_at', startOfDay.toUtc().toIso8601String())
         .lt('consumed_at', startOfTomorrow.toUtc().toIso8601String());
 
-    double sum(String column) {
-      return entries.fold<double>(
-        0,
-        (total, entry) =>
-            total + ((entry[column] as num?)?.toDouble() ?? 0),
-      );
+    final totals = <String, double>{
+      'entries_count': entries.length.toDouble(),
+    };
+
+    for (final column in ['calories', 'protein', 'carbohydrates', 'fat']) {
+      double total = 0;
+      var known = 0;
+
+      for (final entry in entries) {
+        final value = (entry[column] as num?)?.toDouble();
+        if (value == null || !value.isFinite) continue;
+        total += value;
+        known++;
+      }
+
+      totals[column] = total;
+      totals['${column}_coverage'] =
+          entries.isEmpty ? 0 : known / entries.length;
     }
 
-    return {
-      'calories': sum('calories'),
-      'protein': sum('protein'),
-      'carbohydrates': sum('carbohydrates'),
-      'fat': sum('fat'),
+    return totals;
+  }
+
+  static Future<Map<String, double>> getTodayMicronutrients() async {
+    final userId = _client.auth.currentUser?.id;
+
+    if (userId == null) {
+      throw Exception('Debes iniciar sesión.');
+    }
+
+    final now = DateTime.now();
+    final startOfDay = DateTime(now.year, now.month, now.day);
+    final startOfTomorrow = startOfDay.add(const Duration(days: 1));
+
+    final entries = await _client
+        .from('food_entries')
+        .select('micronutrients')
+        .eq('user_id', userId)
+        .gte('consumed_at', startOfDay.toUtc().toIso8601String())
+        .lt('consumed_at', startOfTomorrow.toUtc().toIso8601String());
+
+    final totals = <String, double>{
+      'entries_count': entries.length.toDouble(),
     };
+    final coverage = <String, int>{};
+
+    const trackedNutrients = [
+      'fiber', 'iron', 'zinc', 'magnesium', 'vitaminC',
+      'vitaminB12', 'vitaminA', 'calcium', 'potassium',
+      'sodium', 'vitaminB9', 'vitaminD',
+    ];
+
+    for (final entry in entries) {
+      final raw = entry['micronutrients'];
+      if (raw is! Map) continue;
+
+      for (final kv in raw.entries) {
+        final numVal = kv.value is num
+            ? (kv.value as num).toDouble()
+            : double.tryParse(kv.value?.toString() ?? '');
+
+        if (numVal == null || !numVal.isFinite) continue;
+
+        final key = kv.key.toString();
+        totals[key] = (totals[key] ?? 0) + numVal;
+        coverage[key] = (coverage[key] ?? 0) + 1;
+      }
+    }
+
+    for (final key in trackedNutrients) {
+      totals['${key}_coverage'] =
+          entries.isEmpty ? 0 : (coverage[key] ?? 0) / entries.length;
+      totals.putIfAbsent(key, () => 0);
+    }
+
+    return totals;
   }
 
   static Future<List<Map<String, dynamic>>> getTodayEntries() async {
