@@ -24,9 +24,19 @@ enum _StateFilter {
       case _StateFilter.all:
         return true;
       case _StateFilter.dryRaw:
-        return state == PreparationState.dryRaw;
+        return state == PreparationState.raw ||
+            state == PreparationState.dryRaw ||
+            state == PreparationState.dried;
       case _StateFilter.cooked:
-        return state == PreparationState.cooked;
+        return {
+          PreparationState.cooked,
+          PreparationState.boiled,
+          PreparationState.steamed,
+          PreparationState.baked,
+          PreparationState.grilled,
+          PreparationState.roasted,
+          PreparationState.fried,
+        }.contains(state);
       case _StateFilter.canned:
         return state == PreparationState.cannedDrained ||
             state == PreparationState.cannedLiquid;
@@ -35,7 +45,10 @@ enum _StateFilter {
       case _StateFilter.sprouted:
         return state == PreparationState.sproutedRaw;
       case _StateFilter.prepared:
-        return state == PreparationState.prepared;
+        return state == PreparationState.fermented ||
+            state == PreparationState.pickled ||
+            state == PreparationState.smoked ||
+            state == PreparationState.prepared;
     }
   }
 }
@@ -260,9 +273,17 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
 
   Color _stateBgColor(PreparationState state) {
     switch (state) {
+      case PreparationState.raw:
       case PreparationState.dryRaw:
+      case PreparationState.dried:
         return const Color(0xFFFFF3E0);
       case PreparationState.cooked:
+      case PreparationState.boiled:
+      case PreparationState.steamed:
+      case PreparationState.baked:
+      case PreparationState.grilled:
+      case PreparationState.roasted:
+      case PreparationState.fried:
         return const Color(0xFFE6F7F5);
       case PreparationState.cannedDrained:
       case PreparationState.cannedLiquid:
@@ -271,6 +292,9 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
         return const Color(0xFFE3F2FD);
       case PreparationState.sproutedRaw:
         return const Color(0xFFE8F5E9);
+      case PreparationState.fermented:
+      case PreparationState.pickled:
+      case PreparationState.smoked:
       case PreparationState.prepared:
         return const Color(0xFFFDF0F4);
       case PreparationState.unknown:

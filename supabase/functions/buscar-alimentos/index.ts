@@ -1,14 +1,22 @@
+
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers':
+    'authorization, x-client-info, apikey, content-type',
 };
 
 interface CatalogFoodRow {
   id: string;
   canonical_key: string;
   name: string;
+  name_es: string;
+  original_name: string;
+  original_language: string | null;
+  food_type: string;
+  popularity_score: number;
+  is_recipe: boolean;
   category: string;
   subcategory: string;
   variety: string;
@@ -42,10 +50,24 @@ interface CatalogFoodRow {
 
 function toLegacyUsdaNutrients(row: CatalogFoodRow) {
   const m = row.micronutrients ?? {};
-  const list: Array<{ nutrientId: number; value: number; unitName: string }> = [];
-  const push = (id: number, val: number | null | undefined, unit: string) => {
+
+  const list: Array<{
+    nutrientId: number;
+    value: number;
+    unitName: string;
+  }> = [];
+
+  const push = (
+    id: number,
+    val: number | null | undefined,
+    unit: string,
+  ) => {
     if (typeof val === 'number' && Number.isFinite(val)) {
-      list.push({ nutrientId: id, value: val, unitName: unit });
+      list.push({
+        nutrientId: id,
+        value: val,
+        unitName: unit,
+      });
     }
   };
 
@@ -54,6 +76,7 @@ function toLegacyUsdaNutrients(row: CatalogFoodRow) {
   push(1005, row.carbohydrates, 'g');
   push(1004, row.fat, 'g');
   push(1079, row.fiber, 'g');
+
   push(1087, m.calcium, 'mg');
   push(1089, m.iron, 'mg');
   push(1090, m.magnesium, 'mg');
@@ -64,10 +87,12 @@ function toLegacyUsdaNutrients(row: CatalogFoodRow) {
   push(1098, m.copper, 'mg');
   push(1101, m.manganese, 'mg');
   push(1103, m.selenium, 'µg');
+
   push(1106, m.vitaminA, 'µg');
   push(1162, m.vitaminC, 'mg');
   push(1109, m.vitaminE, 'mg');
   push(1185, m.vitaminK, 'µg');
+
   push(1165, m.vitaminB1, 'mg');
   push(1166, m.vitaminB2, 'mg');
   push(1167, m.vitaminB3, 'mg');
@@ -80,11 +105,15 @@ function toLegacyUsdaNutrients(row: CatalogFoodRow) {
 
 function mapCatalogRow(row: CatalogFoodRow) {
   const m = row.micronutrients ?? {};
+
   return {
     id: row.id,
     canonicalKey: row.canonical_key,
     fdcId: row.fdc_id,
-    displayName: row.name,
+
+    // El nombre visible siempre procede del campo español.
+    displayName: row.name_es,
+
     description: row.source_description,
     dataType: row.source,
     category: row.category,
@@ -94,16 +123,21 @@ function mapCatalogRow(row: CatalogFoodRow) {
     preparationLabel: row.preparation_label,
     brandName: row.brand_name,
     isBranded: row.is_branded,
+
     synonyms: row.synonyms ?? [],
     regionalNames: row.regional_names ?? [],
+
     source: row.source,
     sourceId: row.source_id,
     sourceDescription: row.source_description,
+
     referenceUnit: row.reference_unit,
     referenceAmount: row.reference_amount,
     portions: row.portions ?? [],
     notes: row.notes,
+
     updatedAt: row.updated_at ?? row.incorporated_at,
+
     nutrition: {
       calories: row.calories,
       protein: row.protein,
@@ -114,6 +148,7 @@ function mapCatalogRow(row: CatalogFoodRow) {
       polyunsaturatedFat: row.polyunsaturated_fat,
       fiber: row.fiber,
       sugars: row.sugars,
+
       sodium: m.sodium ?? null,
       potassium: m.potassium ?? null,
       calcium: m.calcium ?? null,
@@ -124,11 +159,13 @@ function mapCatalogRow(row: CatalogFoodRow) {
       copper: m.copper ?? null,
       manganese: m.manganese ?? null,
       selenium: m.selenium ?? null,
+
       vitaminA: m.vitaminA ?? null,
       vitaminC: m.vitaminC ?? null,
       vitaminD: m.vitaminD ?? null,
       vitaminE: m.vitaminE ?? null,
       vitaminK: m.vitaminK ?? null,
+
       vitaminB1: m.vitaminB1 ?? null,
       vitaminB2: m.vitaminB2 ?? null,
       vitaminB3: m.vitaminB3 ?? null,
@@ -137,90 +174,134 @@ function mapCatalogRow(row: CatalogFoodRow) {
       vitaminB9: m.vitaminB9 ?? null,
       vitaminB12: m.vitaminB12 ?? null,
     },
+
     foodNutrients: toLegacyUsdaNutrients(row),
   };
 }
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+    return new Response('ok', {
+      headers: corsHeaders,
+    });
   }
 
   try {
+    if (req.method !== 'POST') {
+      return new Response(
+        JSON.stringify({ error: 'Método no permitido' }),
+        {
+          status: 405,
+          headers: {
+            ...corsHeaders,
+            'Content-Type': 'application/json',
+          },
+        },
+      );
+    }
+
     const body = await req.json();
-    const query = typeof body?.query === 'string' ? body.query.trim() : '';
-    const category = typeof body?.category === 'string' ? body.category : null;
-    const state = typeof body?.state === 'string' ? body.state : null;
+
+    const query =
+      typeof body?.query === 'string'
+        ? body.query.trim()
+        : '';
+
+    const category =
+      typeof body?.category === 'string'
+        ? body.category
+        : null;
+
+    const state =
+      typeof body?.state === 'string'
+        ? body.state
+        : null;
 
     if (query.length < 2) {
-      return new Response(JSON.stringify({ foods: [] }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      return new Response(
+        JSON.stringify({ foods: [] }),
+        {
+          headers: {
+            ...corsHeaders,
+            'Content-Type': 'application/json',
+          },
+        },
+      );
     }
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
-    const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
-    const authHeader = req.headers.get('Authorization') ?? '';
+    const supabaseAnonKey =
+      Deno.env.get('SUPABASE_ANON_KEY') ?? '';
 
-    const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-      global: { headers: { Authorization: authHeader } },
-    });
+    if (!supabaseUrl || !supabaseAnonKey) {
+      throw new Error(
+        'Falta configurar SUPABASE_URL o SUPABASE_ANON_KEY',
+      );
+    }
 
-    const { data: catalogRows, error } = await supabase.rpc('search_foods', {
-      p_query: query,
-      p_category: category,
-      p_state: state,
-      p_limit: 40,
-    });
+    const authHeader =
+      req.headers.get('Authorization') ?? '';
+
+    const supabase = createClient(
+      supabaseUrl,
+      supabaseAnonKey,
+      {
+        global: {
+          headers: {
+            Authorization: authHeader,
+          },
+        },
+      },
+    );
+
+    const { data: catalogRows, error } =
+      await supabase.rpc('search_foods', {
+        p_query: query,
+        p_category: category,
+        p_state: state,
+        p_limit: 40,
+      });
 
     if (error) {
+      console.error('Error en search_foods:', error);
       throw error;
     }
 
-    const mapped = (catalogRows as CatalogFoodRow[] ?? []).map(mapCatalogRow);
-    const seenFdcIds = new Set<number>();
-    for (const item of mapped) {
-      if (typeof item.fdcId === 'number' && item.fdcId > 0) {
-        seenFdcIds.add(item.fdcId);
-      }
-    }
+    const rows = (catalogRows ?? []) as CatalogFoodRow[];
 
-    // Respaldo opcional en USDA FoodData Central si está configurada la clave y hay pocos resultados.
-    const usdaApiKey = Deno.env.get('USDA_API_KEY');
-    if (usdaApiKey && mapped.length < 15) {
-      const usdaRes = await fetch(
-        `https://api.nal.usda.gov/fdc/v1/foods/search?api_key=${encodeURIComponent(usdaApiKey)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            query,
-            dataType: ['Foundation', 'SR Legacy', 'Branded'],
-            pageSize: 15,
-          }),
-        },
-      );
+    // Protección adicional: nunca devolver recetas.
+    const mapped = rows
+      .filter((row) => row.is_recipe !== true)
+      .map(mapCatalogRow);
 
-      if (usdaRes.ok) {
-        const usdaData = await usdaRes.json();
-        for (const item of usdaData?.foods ?? []) {
-          if (typeof item?.fdcId === 'number' && seenFdcIds.has(item.fdcId)) {
-            continue;
-          }
-          mapped.push(item);
-        }
-      }
-    }
-
-    return new Response(JSON.stringify({ foods: mapped }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  } catch (err) {
     return new Response(
-      JSON.stringify({ error: err instanceof Error ? err.message : 'Search failed' }),
+      JSON.stringify({
+        foods: mapped,
+        total: mapped.length,
+      }),
+      {
+        headers: {
+          ...corsHeaders,
+          'Content-Type': 'application/json',
+        },
+      },
+    );
+  } catch (err) {
+    console.error('Error buscando alimentos:', err);
+
+    return new Response(
+      JSON.stringify({
+        error:
+          err instanceof Error
+            ? err.message
+            : 'Error al buscar alimentos',
+      }),
       {
         status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: {
+          ...corsHeaders,
+          'Content-Type': 'application/json',
+        },
       },
     );
   }

@@ -1,12 +1,23 @@
 import 'nutrition.dart';
 
 enum PreparationState {
+  raw('raw', 'Crudo'),
   dryRaw('dry_raw', 'Seco / Crudo'),
   cooked('cooked', 'Cocido'),
+  boiled('boiled', 'Hervido'),
+  steamed('steamed', 'Al vapor'),
+  baked('baked', 'Horneado'),
+  grilled('grilled', 'A la parrilla'),
+  roasted('roasted', 'Asado'),
+  fried('fried', 'Frito'),
+  dried('dried', 'Deshidratado'),
   cannedDrained('canned_drained', 'En conserva (escurrido)'),
   cannedLiquid('canned_liquid', 'En conserva'),
   frozen('frozen', 'Congelado'),
   sproutedRaw('sprouted_raw', 'Germinado / Crudo'),
+  fermented('fermented', 'Fermentado'),
+  pickled('pickled', 'Encurtido'),
+  smoked('smoked', 'Ahumado'),
   prepared('prepared', 'Preparado'),
   unknown('unknown', 'Sin especificar');
 
@@ -397,6 +408,7 @@ class FoodItem {
 
   static PreparationState _inferPreparationState(String text) {
     final normalized = FoodSearchEngine.normalizeText(text);
+
     if (normalized.contains('canned') && normalized.contains('drained') ||
         normalized.contains('escurrido')) {
       return PreparationState.cannedDrained;
@@ -410,17 +422,44 @@ class FoodItem {
     if (normalized.contains('sprouted') || normalized.contains('germinad')) {
       return PreparationState.sproutedRaw;
     }
-    if (normalized.contains('cooked') ||
-        normalized.contains('boiled') ||
-        normalized.contains('cocid') ||
-        normalized.contains('hervid')) {
+    if (normalized.contains('fermented') || normalized.contains('fermentad')) {
+      return PreparationState.fermented;
+    }
+    if (normalized.contains('pickled') || normalized.contains('encurtid')) {
+      return PreparationState.pickled;
+    }
+    if (normalized.contains('smoked') || normalized.contains('ahumad')) {
+      return PreparationState.smoked;
+    }
+    if (normalized.contains('steamed') || normalized.contains('al vapor')) {
+      return PreparationState.steamed;
+    }
+    if (normalized.contains('boiled') || normalized.contains('hervid')) {
+      return PreparationState.boiled;
+    }
+    if (normalized.contains('baked') || normalized.contains('hornead')) {
+      return PreparationState.baked;
+    }
+    if (normalized.contains('grilled') || normalized.contains('parrilla')) {
+      return PreparationState.grilled;
+    }
+    if (normalized.contains('roasted') || normalized.contains('asado')) {
+      return PreparationState.roasted;
+    }
+    if (normalized.contains('fried') || normalized.contains('frito')) {
+      return PreparationState.fried;
+    }
+    if (normalized.contains('dried') || normalized.contains('deshidratad')) {
+      return PreparationState.dried;
+    }
+    if (normalized.contains('cooked') || normalized.contains('cocid')) {
       return PreparationState.cooked;
     }
-    if (normalized.contains('raw') ||
-        normalized.contains('dry') ||
-        normalized.contains('sec') ||
-        normalized.contains('crud')) {
+    if (normalized.contains('dry') || normalized.contains('sec')) {
       return PreparationState.dryRaw;
+    }
+    if (normalized.contains('raw') || normalized.contains('crud')) {
+      return PreparationState.raw;
     }
     return PreparationState.unknown;
   }
