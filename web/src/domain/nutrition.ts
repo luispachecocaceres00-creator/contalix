@@ -22,6 +22,8 @@ export interface Nutrition {
   polyunsaturatedFat: number | null;
   fiber: number | null;
   sugars: number | null;
+  cholesterol: number | null;
+  salt: number | null;
 
   // Minerales.
   sodium: number | null;
@@ -82,6 +84,8 @@ export function createEmptyNutrition(overrides: Partial<Nutrition> = {}): Nutrit
     polyunsaturatedFat: null,
     fiber: null,
     sugars: null,
+    cholesterol: null,
+    salt: null,
     sodium: null,
     potassium: null,
     calcium: null,
@@ -142,6 +146,8 @@ export function scaleNutritionForGrams(n: Nutrition, grams: number): Nutrition {
     polyunsaturatedFat: scale(n.polyunsaturatedFat),
     fiber: scale(n.fiber),
     sugars: scale(n.sugars),
+    cholesterol: scale(n.cholesterol),
+    salt: scale(n.salt),
     sodium: scale(n.sodium),
     potassium: scale(n.potassium),
     calcium: scale(n.calcium),
@@ -202,6 +208,8 @@ export function toMicronutrientsMap(
     ['monounsaturatedFat', scale(n.monounsaturatedFat)],
     ['polyunsaturatedFat', scale(n.polyunsaturatedFat)],
     ['sugars', scale(n.sugars)],
+    ['cholesterol', scale(n.cholesterol)],
+    ['salt', scale(n.salt)],
     ['phosphorus', scale(n.phosphorus)],
     ['copper', scale(n.copper)],
     ['manganese', scale(n.manganese)],
@@ -254,6 +262,8 @@ export function nutritionFromCatalogMap(
     polyunsaturatedFat: parseNum(values.polyunsaturatedFat),
     fiber: parseNum(values.fiber),
     sugars: parseNum(values.sugars),
+    cholesterol: parseNum(values.cholesterol),
+    salt: parseNum(values.salt),
     sodium: parseNum(values.sodium),
     potassium: parseNum(values.potassium),
     calcium: parseNum(values.calcium),
@@ -316,6 +326,8 @@ export function nutritionFromPrediction(json: Record<string, unknown>): Nutritio
     polyunsaturatedFat: parseNum(values.polyunsaturatedFat),
     fiber: parseNum(values.fiber),
     sugars: parseNum(values.sugars),
+    cholesterol: parseNum(values.cholesterol),
+    salt: parseNum(values.salt),
     sodium: parseNum(values.sodium),
     potassium: parseNum(values.potassium),
     calcium: parseNum(values.calcium),
@@ -432,6 +444,7 @@ export function nutritionFromUsda(food: Record<string, unknown>): Nutrition {
     }),
     fiber: findByIdOrName({ ids: [1079], names: ['fiber'], targetUnit: 'g' }),
     sugars: findByIdOrName({ ids: [2000], names: ['sugars, total'], targetUnit: 'g' }),
+    cholesterol: findByIdOrName({ ids: [1253], names: ['cholesterol'], targetUnit: 'mg' }),
     sodium: findByIdOrName({ ids: [1093], names: ['sodium'], targetUnit: 'mg' }),
     potassium: findByIdOrName({ ids: [1092], names: ['potassium'], targetUnit: 'mg' }),
     calcium: findByIdOrName({ ids: [1087], names: ['calcium'], targetUnit: 'mg' }),

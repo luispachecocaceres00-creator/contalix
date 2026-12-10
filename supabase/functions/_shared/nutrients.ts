@@ -1,236 +1,377 @@
-// Extracción y normalización de nutrientes de USDA FoodData Central.
-//
-// Reglas:
-//  * Un nutriente AUSENTE se omite (undefined). Un 0 real se conserva como 0.
-//  * Se identifican por id o por número de nutriente (USDA usa ambos según el
-//    endpoint: «abridged» trae `number`, «full» trae `nutrient.id/number`).
-//  * Se convierten las unidades al destino (g, mg, µg, kcal).
-//  * Energía: kcal medidas (1008) > kJ convertidos (1062) > Atwater (2047/2048).
-//  * Sin dependencias de Deno: se prueba con Node.
-
-export type Unit = 'g' | 'mg' | 'ug' | 'kcal' | 'kj' | 'iu';
-
-export interface RawNutrient {
-  id?: number;
-  number?: string;
-  name?: string;
-  unit?: Unit;
-  amount: number;
+export interface NormalizedNutrition {
+  calories: number | null;
+  protein: number | null;
+  carbohydrates: number | null;
+  fat: number | null;
+  saturatedFat: number | null;
+  monounsaturatedFat: number | null;
+  polyunsaturatedFat: number | null;
+  fiber: number | null;
+  sugars: number | null;
+  cholesterol: number | null;
+  salt: number | null;
+  micronutrients: Record<string, number>;
 }
 
-export interface NutrientSpec {
-  key: string;
-  target: 'g' | 'mg' | 'ug' | 'kcal';
-  candidates: Array<{ ids?: number[]; numbers?: string[]; iuFactor?: number }>;
+export interface QualityAssessment {
+  valid: boolean;
+  discardReason?: string;
+  completenessScore: number;
+  completenessLevel: 'complete' | 'high' | 'medium' | 'basic' | 'minimal';
+  qualityScore: number;
+  qualityFlags: string[];
 }
 
-// Macronutrientes → columnas de public.foods.
-export const MACRO_SPECS: NutrientSpec[] = [
-  { key: 'protein', target: 'g', candidates: [{ ids: [1003], numbers: ['203'] }] },
-  { key: 'fat', target: 'g', candidates: [{ ids: [1004], numbers: ['204'] }] },
-  { key: 'carbohydrates', target: 'g', candidates: [{ ids: [1005], numbers: ['205'] }] },
-  { key: 'saturated_fat', target: 'g', candidates: [{ ids: [1258], numbers: ['606'] }] },
-  { key: 'monounsaturated_fat', target: 'g', candidates: [{ ids: [1292], numbers: ['645'] }] },
-  { key: 'polyunsaturated_fat', target: 'g', candidates: [{ ids: [1293], numbers: ['646'] }] },
-  { key: 'fiber', target: 'g', candidates: [{ ids: [1079], numbers: ['291'] }] },
-  {
-    key: 'sugars', target: 'g',
-    candidates: [{ ids: [2000], numbers: ['269.3'] }, { ids: [1063], numbers: ['269'] }],
-  },
+export const USDA_NUTRIENT_MAP: Array<{
+  key: keyof Omit<NormalizedNutrition, 'micronutrients'> | string;
+  target: 'macro' | 'micro';
+  ids: number[];
+  names: string[];
+  unit: 'kcal' | 'g' | 'mg' | 'ug';
+}> = [
+  { key: 'calories', target: 'macro', ids: [1008, 1062, 2047, 2048], names: ['energy'], unit: 'kcal' },
+  { key: 'protein', target: 'macro', ids: [1003], names: ['protein'], unit: 'g' },
+  { key: 'carbohydrates', target: 'macro', ids: [1005], names: ['carbohydrate, by difference'], unit: 'g' },
+  { key: 'fat', target: 'macro', ids: [1004], names: ['total lipid (fat)'], unit: 'g' },
+  { key: 'saturatedFat', target: 'macro', ids: [1258], names: ['fatty acids, total saturated'], unit: 'g' },
+  { key: 'monounsaturatedFat', target: 'macro', ids: [1292], names: ['fatty acids, total monounsaturated'], unit: 'g' },
+  { key: 'polyunsaturatedFat', target: 'macro', ids: [1293], names: ['fatty acids, total polyunsaturated'], unit: 'g' },
+  { key: 'fiber', target: 'macro', ids: [1079], names: ['fiber, total dietary'], unit: 'g' },
+  { key: 'sugars', target: 'macro', ids: [2000, 1063], names: ['sugars, total', 'total sugars'], unit: 'g' },
+  { key: 'cholesterol', target: 'macro', ids: [1253], names: ['cholesterol'], unit: 'mg' },
+
+  { key: 'sodium', target: 'micro', ids: [1093], names: ['sodium, na'], unit: 'mg' },
+  { key: 'potassium', target: 'micro', ids: [1092], names: ['potassium, k'], unit: 'mg' },
+  { key: 'calcium', target: 'micro', ids: [1087], names: ['calcium, ca'], unit: 'mg' },
+  { key: 'iron', target: 'micro', ids: [1089], names: ['iron, fe'], unit: 'mg' },
+  { key: 'magnesium', target: 'micro', ids: [1090], names: ['magnesium, mg'], unit: 'mg' },
+  { key: 'zinc', target: 'micro', ids: [1095], names: ['zinc, zn'], unit: 'mg' },
+  { key: 'phosphorus', target: 'micro', ids: [1091], names: ['phosphorus, p'], unit: 'mg' },
+  { key: 'copper', target: 'micro', ids: [1098], names: ['copper, cu'], unit: 'mg' },
+  { key: 'manganese', target: 'micro', ids: [1101], names: ['manganese, mn'], unit: 'mg' },
+  { key: 'selenium', target: 'micro', ids: [1103], names: ['selenium, se'], unit: 'ug' },
+
+  { key: 'vitaminA', target: 'micro', ids: [1106], names: ['vitamin a, rae'], unit: 'ug' },
+  { key: 'vitaminC', target: 'micro', ids: [1162], names: ['vitamin c, total ascorbic acid'], unit: 'mg' },
+  { key: 'vitaminD', target: 'micro', ids: [1114], names: ['vitamin d (d2 + d3)'], unit: 'ug' },
+  { key: 'vitaminE', target: 'micro', ids: [1109], names: ['vitamin e (alpha-tocopherol)'], unit: 'mg' },
+  { key: 'vitaminK', target: 'micro', ids: [1185], names: ['vitamin k (phylloquinone)'], unit: 'ug' },
+  { key: 'vitaminB1', target: 'micro', ids: [1165], names: ['thiamin'], unit: 'mg' },
+  { key: 'vitaminB2', target: 'micro', ids: [1166], names: ['riboflavin'], unit: 'mg' },
+  { key: 'vitaminB3', target: 'micro', ids: [1167], names: ['niacin'], unit: 'mg' },
+  { key: 'vitaminB5', target: 'micro', ids: [1170], names: ['pantothenic acid'], unit: 'mg' },
+  { key: 'vitaminB6', target: 'micro', ids: [1175], names: ['vitamin b-6'], unit: 'mg' },
+  { key: 'vitaminB9', target: 'micro', ids: [1190, 1177], names: ['folate, dfe', 'folate, total'], unit: 'ug' },
+  { key: 'vitaminB12', target: 'micro', ids: [1178], names: ['vitamin b-12'], unit: 'ug' },
+  { key: 'choline', target: 'micro', ids: [1180], names: ['choline, total'], unit: 'mg' },
 ];
 
-// Micronutrientes → claves camelCase de foods.micronutrients (las que ya
-// espera Flutter en Nutrition.fromCatalogMap).
-export const MICRO_SPECS: NutrientSpec[] = [
-  { key: 'sodium', target: 'mg', candidates: [{ ids: [1093], numbers: ['307'] }] },
-  { key: 'potassium', target: 'mg', candidates: [{ ids: [1092], numbers: ['306'] }] },
-  { key: 'calcium', target: 'mg', candidates: [{ ids: [1087], numbers: ['301'] }] },
-  { key: 'iron', target: 'mg', candidates: [{ ids: [1089], numbers: ['303'] }] },
-  { key: 'magnesium', target: 'mg', candidates: [{ ids: [1090], numbers: ['304'] }] },
-  { key: 'zinc', target: 'mg', candidates: [{ ids: [1095], numbers: ['309'] }] },
-  { key: 'phosphorus', target: 'mg', candidates: [{ ids: [1091], numbers: ['305'] }] },
-  { key: 'copper', target: 'mg', candidates: [{ ids: [1098], numbers: ['312'] }] },
-  { key: 'manganese', target: 'mg', candidates: [{ ids: [1101], numbers: ['315'] }] },
-  { key: 'selenium', target: 'ug', candidates: [{ ids: [1103], numbers: ['317'] }] },
-  { key: 'vitaminA', target: 'ug', candidates: [{ ids: [1106], numbers: ['320'] }] },
-  { key: 'vitaminC', target: 'mg', candidates: [{ ids: [1162], numbers: ['401'] }] },
-  {
-    key: 'vitaminD', target: 'ug',
-    candidates: [{ ids: [1114], numbers: ['328'] }, { ids: [1110], numbers: ['324'], iuFactor: 40 }],
-  },
-  { key: 'vitaminE', target: 'mg', candidates: [{ ids: [1109], numbers: ['323'] }] },
-  { key: 'vitaminK', target: 'ug', candidates: [{ ids: [1185], numbers: ['430'] }] },
-  { key: 'vitaminB1', target: 'mg', candidates: [{ ids: [1165], numbers: ['404'] }] },
-  { key: 'vitaminB2', target: 'mg', candidates: [{ ids: [1166], numbers: ['405'] }] },
-  { key: 'vitaminB3', target: 'mg', candidates: [{ ids: [1167], numbers: ['406'] }] },
-  { key: 'vitaminB5', target: 'mg', candidates: [{ ids: [1170], numbers: ['410'] }] },
-  { key: 'vitaminB6', target: 'mg', candidates: [{ ids: [1175], numbers: ['415'] }] },
-  // Folato: DFE (435) es el valor recomendado; si falta, folato total (417).
-  { key: 'vitaminB9', target: 'ug', candidates: [{ ids: [1190], numbers: ['435'] }, { ids: [1177], numbers: ['417'] }] },
-  { key: 'vitaminB12', target: 'ug', candidates: [{ ids: [1178], numbers: ['418'] }] },
-  // Otros nutrientes disponibles (se conservan; la app los muestra si existen).
-  { key: 'cholesterol', target: 'mg', candidates: [{ ids: [1253], numbers: ['601'] }] },
-  { key: 'transFat', target: 'g', candidates: [{ ids: [1257], numbers: ['605'] }] },
-  { key: 'water', target: 'g', candidates: [{ ids: [1051], numbers: ['255'] }] },
-  { key: 'alcohol', target: 'g', candidates: [{ ids: [1018], numbers: ['221'] }] },
-  { key: 'caffeine', target: 'mg', candidates: [{ ids: [1057], numbers: ['262'] }] },
-  { key: 'choline', target: 'mg', candidates: [{ ids: [1180], numbers: ['421'] }] },
-  { key: 'omega3Ala', target: 'g', candidates: [{ ids: [1404], numbers: ['851'] }] },
-  { key: 'omega3Epa', target: 'g', candidates: [{ ids: [1278], numbers: ['629'] }] },
-  { key: 'omega3Dha', target: 'g', candidates: [{ ids: [1272], numbers: ['621'] }] },
-];
-
-const KCAL_PER_KJ = 1 / 4.184;
-
-export function parseUnit(raw: unknown): Unit | undefined {
-  if (typeof raw !== 'string') return undefined;
-  const u = raw.trim().toLowerCase().replace('µ', 'u').replace('μ', 'u');
-  switch (u) {
-    case 'g': return 'g';
-    case 'mg': return 'mg';
-    case 'ug': case 'mcg': return 'ug';
-    case 'kcal': return 'kcal';
-    case 'kj': return 'kj';
-    case 'iu': return 'iu';
-    default: return undefined;
+function cleanNum(val: unknown): number | null {
+  if (typeof val === 'number') {
+    return Number.isFinite(val) && val >= 0 ? Math.round(val * 1000) / 1000 : null;
   }
+  if (val === null || val === undefined || val === '') return null;
+  const parsed = Number.parseFloat(String(val));
+  return Number.isFinite(parsed) && parsed >= 0 ? Math.round(parsed * 1000) / 1000 : null;
 }
 
-/** Convierte value de `from` a `to`. Devuelve undefined si no es convertible. */
-export function convert(value: number, from: Unit, to: 'g' | 'mg' | 'ug' | 'kcal', iuFactor?: number): number | undefined {
-  if (from === to) return value;
-  const mass: Record<string, number> = { g: 1, mg: 1e-3, ug: 1e-6 };
-  if (from in mass && to in mass) return (value * mass[from]) / mass[to];
-  if (from === 'kj' && to === 'kcal') return value * KCAL_PER_KJ;
-  if (from === 'iu' && to === 'ug' && iuFactor) return value / iuFactor;
-  return undefined;
+function convertUnit(value: number, fromUnit: string, targetUnit: 'kcal' | 'g' | 'mg' | 'ug'): number | null {
+  const u = fromUnit.trim().toLowerCase();
+  if (targetUnit === 'kcal') {
+    if (u === 'kcal' || u === '') return value;
+    if (u === 'kj') return Math.round((value / 4.184) * 100) / 100;
+    return null;
+  }
+  if (targetUnit === 'g') {
+    if (u === 'g' || u === '') return value;
+    if (u === 'mg') return value / 1000;
+    if (u === 'ug' || u === 'µg' || u === 'mcg') return value / 1_000_000;
+    return null;
+  }
+  if (targetUnit === 'mg') {
+    if (u === 'mg' || u === '') return value;
+    if (u === 'g') return value * 1000;
+    if (u === 'ug' || u === 'µg' || u === 'mcg') return value / 1000;
+    return null;
+  }
+  if (targetUnit === 'ug') {
+    if (u === 'ug' || u === 'µg' || u === 'mcg' || u === '') return value;
+    if (u === 'mg') return value * 1000;
+    if (u === 'g') return value * 1_000_000;
+    return null;
+  }
+  return null;
 }
 
-/**
- * Normaliza los dos formatos de USDA a una lista plana:
- *  - abridged/search/list: {nutrientId, nutrientNumber, nutrientName, unitName, value}
- *                          o {number, name, amount, unitName}
- *  - full: {nutrient:{id, number, name, unitName}, amount}
- */
-export function normalizeNutrients(foodNutrients: unknown): RawNutrient[] {
-  if (!Array.isArray(foodNutrients)) return [];
-  const out: RawNutrient[] = [];
-  for (const item of foodNutrients) {
-    if (!item || typeof item !== 'object') continue;
-    const it = item as Record<string, any>;
-    const nut = (it.nutrient && typeof it.nutrient === 'object') ? it.nutrient : undefined;
-    const amount = [it.amount, it.value].find((v) => typeof v === 'number' && Number.isFinite(v));
-    if (amount === undefined) continue; // ausente ≠ cero: no inventar
-    const id = [nut?.id, it.nutrientId, it.id].find((v) => typeof v === 'number');
-    const numRaw = nut?.number ?? it.nutrientNumber ?? it.number;
-    out.push({
-      id: id as number | undefined,
-      number: numRaw !== undefined ? String(numRaw) : undefined,
-      name: String(nut?.name ?? it.nutrientName ?? it.name ?? ''),
-      unit: parseUnit(nut?.unitName ?? it.unitName),
-      amount: amount as number,
-    });
-  }
-  return out;
-}
-
-function round(v: number, decimals = 4): number {
-  const f = 10 ** decimals;
-  return Math.round(v * f) / f;
-}
-
-function pick(list: RawNutrient[], spec: NutrientSpec): number | undefined {
-  for (const cand of spec.candidates) {
-    const hit = list.find((n) =>
-      (n.id !== undefined && cand.ids?.includes(n.id)) ||
-      (n.number !== undefined && cand.numbers?.includes(n.number))
-    );
-    if (!hit) continue;
-    const unit: Unit | undefined = hit.unit ?? (spec.target as Unit);
-    const converted = convert(hit.amount, unit, spec.target, cand.iuFactor);
-    if (converted === undefined || !Number.isFinite(converted) || converted < 0) continue;
-    return round(converted);
-  }
-  return undefined;
-}
-
-export interface ExtractedNutrition {
-  calories?: number;
-  energySource?: 'measured' | 'kj' | 'atwater';
-  macros: Record<string, number>;     // claves = columnas de foods
-  micronutrients: Record<string, number>; // claves camelCase
-  missing: string[];
-}
-
-export function extractNutrition(foodNutrients: unknown): ExtractedNutrition {
-  const list = normalizeNutrients(foodNutrients);
-  const macros: Record<string, number> = {};
-  const micronutrients: Record<string, number> = {};
-  const missing: string[] = [];
-
-  // Energía en kcal con jerarquía explícita.
-  let calories: number | undefined;
-  let energySource: ExtractedNutrition['energySource'];
-  const kcal = list.find((n) => n.id === 1008 || n.number === '208');
-  if (kcal) {
-    const c = convert(kcal.amount, kcal.unit ?? 'kcal', 'kcal');
-    if (c !== undefined && c >= 0) { calories = round(c, 2); energySource = 'measured'; }
-  }
-  if (calories === undefined) {
-    const kj = list.find((n) => n.id === 1062 || n.number === '268');
-    if (kj) {
-      const c = convert(kj.amount, kj.unit ?? 'kj', 'kcal');
-      if (c !== undefined && c >= 0) { calories = round(c, 2); energySource = 'kj'; }
-    }
-  }
-  if (calories === undefined) {
-    // Foundation Foods no trae 1008: usa factores Atwater (general, luego específico).
-    const at = list.find((n) => n.id === 2047 || n.number === '957') ??
-      list.find((n) => n.id === 2048 || n.number === '958');
-    if (at) {
-      const c = convert(at.amount, at.unit ?? 'kcal', 'kcal');
-      if (c !== undefined && c >= 0) { calories = round(c, 2); energySource = 'atwater'; }
-    }
-  }
-  if (calories === undefined) missing.push('calories');
-
-  for (const spec of MACRO_SPECS) {
-    const v = pick(list, spec);
-    if (v === undefined) missing.push(spec.key); else macros[spec.key] = v;
-  }
-  for (const spec of MICRO_SPECS) {
-    const v = pick(list, spec);
-    if (v === undefined) missing.push(spec.key); else micronutrients[spec.key] = v;
-  }
-
-  return { calories, energySource, macros, micronutrients, missing };
-}
-
-/** Lista legada {nutrientId, value, unitName} que aún consume Nutrition.fromUsda. */
-export function toLegacyUsdaNutrients(
-  calories: number | null,
-  macros: Record<string, number | null>,
-  micros: Record<string, number | null | undefined>,
-): Array<{ nutrientId: number; value: number; unitName: string }> {
-  const out: Array<{ nutrientId: number; value: number; unitName: string }> = [];
-  const push = (id: number, v: number | null | undefined, unitName: string) => {
-    if (typeof v === 'number' && Number.isFinite(v)) out.push({ nutrientId: id, value: v, unitName });
+export function extractUsdaNutrition(foodNutrients: unknown[]): NormalizedNutrition {
+  const result: NormalizedNutrition = {
+    calories: null,
+    protein: null,
+    carbohydrates: null,
+    fat: null,
+    saturatedFat: null,
+    monounsaturatedFat: null,
+    polyunsaturatedFat: null,
+    fiber: null,
+    sugars: null,
+    cholesterol: null,
+    salt: null,
+    micronutrients: {},
   };
-  push(1008, calories, 'kcal');
-  push(1003, macros.protein, 'g');
-  push(1005, macros.carbohydrates, 'g');
-  push(1004, macros.fat, 'g');
-  push(1258, macros.saturated_fat, 'g');
-  push(1292, macros.monounsaturated_fat, 'g');
-  push(1293, macros.polyunsaturated_fat, 'g');
-  push(1079, macros.fiber, 'g');
-  push(2000, macros.sugars, 'g');
-  for (const spec of MICRO_SPECS) {
-    const id = spec.candidates[0].ids?.[0];
-    if (id === undefined) continue;
-    const unit = spec.target === 'ug' ? 'µg' : spec.target;
-    // Folato: Flutter lee 1190 (DFE) primero.
-    push(id, micros[spec.key], unit);
+
+  if (!Array.isArray(foodNutrients)) return result;
+
+  // Prefer explicit kcal (1008) over kJ (1062) if both exist
+  for (const spec of USDA_NUTRIENT_MAP) {
+    let matchedValue: number | null = null;
+
+    for (const idCandidate of spec.ids) {
+      const hit = foodNutrients.find((raw) => {
+        if (!raw || typeof raw !== 'object') return false;
+        const rec = raw as Record<string, unknown>;
+        const nested = rec.nutrient && typeof rec.nutrient === 'object'
+          ? (rec.nutrient as Record<string, unknown>)
+          : null;
+        const nid = cleanNum(rec.nutrientId ?? nested?.id);
+        return nid !== null && Math.trunc(nid) === idCandidate;
+      }) as Record<string, unknown> | undefined;
+
+      if (hit) {
+        const nested = hit.nutrient && typeof hit.nutrient === 'object'
+          ? (hit.nutrient as Record<string, unknown>)
+          : null;
+        const val = cleanNum(hit.amount ?? hit.value);
+        const unit = String(hit.unitName ?? nested?.unitName ?? '');
+        if (val !== null) {
+          const converted = convertUnit(val, unit, spec.unit);
+          if (converted !== null) {
+            matchedValue = converted;
+            break;
+          }
+        }
+      }
+    }
+
+    if (matchedValue === null && spec.names.length > 0) {
+      for (const raw of foodNutrients) {
+        if (!raw || typeof raw !== 'object') continue;
+        const rec = raw as Record<string, unknown>;
+        const nested = rec.nutrient && typeof rec.nutrient === 'object'
+          ? (rec.nutrient as Record<string, unknown>)
+          : null;
+        const name = String(rec.nutrientName ?? nested?.name ?? '').toLowerCase();
+        if (!spec.names.some((n) => name === n || name.startsWith(n))) continue;
+        const val = cleanNum(rec.amount ?? rec.value);
+        const unit = String(rec.unitName ?? nested?.unitName ?? '');
+        if (val !== null) {
+          const converted = convertUnit(val, unit, spec.unit);
+          if (converted !== null) {
+            matchedValue = converted;
+            break;
+          }
+        }
+      }
+    }
+
+    if (matchedValue !== null) {
+      if (spec.target === 'macro') {
+        (result as unknown as Record<string, number | null>)[spec.key] = matchedValue;
+      } else {
+        result.micronutrients[spec.key] = matchedValue;
+      }
+    }
   }
-  return out;
+
+  return result;
+}
+
+export function extractOffNutrition(nutriments: Record<string, unknown> | null | undefined): NormalizedNutrition {
+  const result: NormalizedNutrition = {
+    calories: null,
+    protein: null,
+    carbohydrates: null,
+    fat: null,
+    saturatedFat: null,
+    monounsaturatedFat: null,
+    polyunsaturatedFat: null,
+    fiber: null,
+    sugars: null,
+    cholesterol: null,
+    salt: null,
+    micronutrients: {},
+  };
+  if (!nutriments || typeof nutriments !== 'object') return result;
+
+  const get100 = (key: string): number | null => cleanNum(nutriments[`${key}_100g`]);
+
+  const kcal = get100('energy-kcal');
+  const kj = get100('energy-kj') ?? get100('energy');
+  result.calories = kcal ?? (kj !== null ? Math.round((kj / 4.184) * 100) / 100 : null);
+  result.protein = get100('proteins');
+  result.carbohydrates = get100('carbohydrates');
+  result.fat = get100('fat');
+  result.saturatedFat = get100('saturated-fat');
+  result.monounsaturatedFat = get100('monounsaturated-fat');
+  result.polyunsaturatedFat = get100('polyunsaturated-fat');
+  result.fiber = get100('fiber');
+  result.sugars = get100('sugars');
+  result.salt = get100('salt');
+
+  const cholG = get100('cholesterol');
+  if (cholG !== null) {
+    // OFF stores *_100g in grams by convention unless unit indicates mg
+    const unit = String(nutriments['cholesterol_unit'] ?? 'g').toLowerCase();
+    result.cholesterol = unit === 'mg' ? cholG : Math.round(cholG * 1000 * 100) / 100;
+  }
+
+  const offMicroSpecs: Array<{ offKey: string; outKey: string; defaultUnit: 'mg' | 'ug' }> = [
+    { offKey: 'sodium', outKey: 'sodium', defaultUnit: 'mg' },
+    { offKey: 'potassium', outKey: 'potassium', defaultUnit: 'mg' },
+    { offKey: 'calcium', outKey: 'calcium', defaultUnit: 'mg' },
+    { offKey: 'iron', outKey: 'iron', defaultUnit: 'mg' },
+    { offKey: 'magnesium', outKey: 'magnesium', defaultUnit: 'mg' },
+    { offKey: 'zinc', outKey: 'zinc', defaultUnit: 'mg' },
+    { offKey: 'phosphorus', outKey: 'phosphorus', defaultUnit: 'mg' },
+    { offKey: 'copper', outKey: 'copper', defaultUnit: 'mg' },
+    { offKey: 'manganese', outKey: 'manganese', defaultUnit: 'mg' },
+    { offKey: 'selenium', outKey: 'selenium', defaultUnit: 'ug' },
+    { offKey: 'vitamin-a', outKey: 'vitaminA', defaultUnit: 'ug' },
+    { offKey: 'vitamin-c', outKey: 'vitaminC', defaultUnit: 'mg' },
+    { offKey: 'vitamin-d', outKey: 'vitaminD', defaultUnit: 'ug' },
+    { offKey: 'vitamin-e', outKey: 'vitaminE', defaultUnit: 'mg' },
+    { offKey: 'vitamin-k', outKey: 'vitaminK', defaultUnit: 'ug' },
+    { offKey: 'vitamin-b1', outKey: 'vitaminB1', defaultUnit: 'mg' },
+    { offKey: 'vitamin-b2', outKey: 'vitaminB2', defaultUnit: 'mg' },
+    { offKey: 'vitamin-pp', outKey: 'vitaminB3', defaultUnit: 'mg' },
+    { offKey: 'pantothenic-acid', outKey: 'vitaminB5', defaultUnit: 'mg' },
+    { offKey: 'vitamin-b6', outKey: 'vitaminB6', defaultUnit: 'mg' },
+    { offKey: 'vitamin-b9', outKey: 'vitaminB9', defaultUnit: 'ug' },
+    { offKey: 'vitamin-b12', outKey: 'vitaminB12', defaultUnit: 'ug' },
+  ];
+
+  for (const spec of offMicroSpecs) {
+    const valG = get100(spec.offKey);
+    if (valG === null) continue;
+    // In OFF JSON, *_100g values are normalized to SI grams (e.g. sodium_100g = 0.4 means 400 mg)
+    const converted = spec.defaultUnit === 'mg'
+      ? Math.round(valG * 1000 * 1000) / 1000
+      : Math.round(valG * 1_000_000 * 1000) / 1000;
+    result.micronutrients[spec.outKey] = converted;
+  }
+
+  return result;
+}
+
+export function assessNutritionQuality(
+  n: NormalizedNutrition,
+  dataset: string,
+): QualityAssessment {
+  const flags: string[] = [];
+
+  if (
+    n.calories === null &&
+    n.protein === null &&
+    n.carbohydrates === null &&
+    n.fat === null
+  ) {
+    return {
+      valid: false,
+      discardReason: 'missing_all_core_nutrients',
+      completenessScore: 0,
+      completenessLevel: 'minimal',
+      qualityScore: 0,
+      qualityFlags: ['empty_nutrition'],
+    };
+  }
+
+  // Rechazar valores corruptos imposibles por cada 100 g / 100 ml
+  if (n.calories !== null && n.calories > 950) {
+    return {
+      valid: false,
+      discardReason: 'implausible_calories_over_950',
+      completenessScore: 0,
+      completenessLevel: 'minimal',
+      qualityScore: 0,
+      qualityFlags: ['outlier_calories'],
+    };
+  }
+
+  for (const [k, v] of [
+    ['protein', n.protein],
+    ['carbohydrates', n.carbohydrates],
+    ['fat', n.fat],
+    ['fiber', n.fiber],
+    ['sugars', n.sugars],
+  ] as const) {
+    if (v !== null && v > 105) {
+      return {
+        valid: false,
+        discardReason: `implausible_${k}_over_105g`,
+        completenessScore: 0,
+        completenessLevel: 'minimal',
+        qualityScore: 0,
+        qualityFlags: [`outlier_${k}`],
+      };
+    }
+  }
+
+  const macroSum = (n.protein ?? 0) + (n.carbohydrates ?? 0) + (n.fat ?? 0);
+  if (macroSum > 110) {
+    return {
+      valid: false,
+      discardReason: 'implausible_macro_sum_over_110g',
+      completenessScore: 0,
+      completenessLevel: 'minimal',
+      qualityScore: 0,
+      qualityFlags: ['outlier_macro_sum'],
+    };
+  }
+
+  let score = 0;
+  if (n.calories !== null) score += 15;
+  else flags.push('missing_calories');
+  if (n.protein !== null) score += 10;
+  else flags.push('missing_protein');
+  if (n.carbohydrates !== null) score += 10;
+  else flags.push('missing_carbs');
+  if (n.fat !== null) score += 10;
+  else flags.push('missing_fat');
+
+  if (n.fiber !== null) score += 5;
+  if (n.sugars !== null) score += 5;
+  if (n.saturatedFat !== null) score += 5;
+
+  const microCount = Object.keys(n.micronutrients).length;
+  score += Math.min(40, microCount * 2);
+  score = Math.min(100, score);
+
+  const level: QualityAssessment['completenessLevel'] =
+    score >= 85
+      ? 'complete'
+      : score >= 65
+      ? 'high'
+      : score >= 45
+      ? 'medium'
+      : score >= 25
+      ? 'basic'
+      : 'minimal';
+
+  const sourceTrustBase: Record<string, number> = {
+    local_curated: 95,
+    foundation: 95,
+    sr_legacy: 92,
+    fndds: 88,
+    branded: 72,
+    openfoodfacts: 68,
+  };
+  const baseTrust = sourceTrustBase[dataset] ?? 70;
+  const qualityScore = Math.min(100, Math.round(baseTrust * 0.65 + score * 0.35));
+
+  return {
+    valid: true,
+    completenessScore: score,
+    completenessLevel: level,
+    qualityScore,
+    qualityFlags: flags,
+  };
 }

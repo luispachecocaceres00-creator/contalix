@@ -46,7 +46,4 @@ local.properties
 .DS_Store
 Thumbs.db
 *.zip
-
-# Configuración local y temporales de Supabase
-Supabase.instance.client
-supabase/.temp/
+.cache/

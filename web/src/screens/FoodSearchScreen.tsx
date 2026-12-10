@@ -7,6 +7,8 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import {
+  COMPLETENESS_LABELS,
+  FOOD_CATEGORIES,
   type FoodItem,
   type PreparationStateCode,
   getEffectivePreparationLabel,
@@ -121,6 +123,7 @@ export const FoodSearchScreen: React.FC<FoodSearchScreenProps> = ({
   const [selectedFood, setSelectedFood] = useState<FoodItem | null>(null);
   const [nutrition, setNutrition] = useState<Nutrition | null>(null);
   const [stateFilter, setStateFilter] = useState<StateFilterId>('all');
+  const [categoryFilter, setCategoryFilter] = useState<string>('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -143,10 +146,9 @@ export const FoodSearchScreen: React.FC<FoodSearchScreenProps> = ({
     return scaleNutritionForGrams(nutrition, activeGrams);
   }, [nutrition, activeGrams]);
 
-  const handleSearch = async (e?: React.FormEvent) => {
-    e?.preventDefault();
-    const clean = query.trim();
-    if (clean.length < 2) return;
+  const runSearch = async (searchQuery: string, nextCategory = categoryFilter) => {
+    const clean = searchQuery.trim();
+    if (clean.length < 2 && !nextCategory) return;
 
     setLoading(true);
     setError(null);
@@ -155,7 +157,9 @@ export const FoodSearchScreen: React.FC<FoodSearchScreenProps> = ({
     setAllFoods([]);
 
     try {
-      const results = await FoodRepository.search(clean);
+      const results = await FoodRepository.search(clean, {
+        ...(nextCategory ? { categoryFilter: nextCategory } : {}),
+      });
       setAllFoods(results);
       if (results.length === 0) {
         setError('No se encontraron alimentos adecuados.');
@@ -165,6 +169,11 @@ export const FoodSearchScreen: React.FC<FoodSearchScreenProps> = ({
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSearch = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    await runSearch(query, categoryFilter);
   };
 
   const handleSelectFood = async (food: FoodItem) => {
@@ -247,8 +256,8 @@ export const FoodSearchScreen: React.FC<FoodSearchScreenProps> = ({
       </header>
 
       <main className="mx-auto max-w-4xl px-4 sm:px-6 py-5 pb-16">
-        <form onSubmit={handleSearch} className="flex gap-2">
-          <div className="flex-1">
+        <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-2">
+          <div className="flex-1 flex gap-2">
             <label htmlFor="food-search-input" className="sr-only">
               Alimento, variedad, sinónimo o estado
             </label>
@@ -257,19 +266,43 @@ export const FoodSearchScreen: React.FC<FoodSearchScreenProps> = ({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Ej. lentejas pardinas, porotos negros, garbanzos cocidos"
+              placeholder="Ej. leche entera, pechuga de pollo, lentejas cocidas, pan integral"
               className="w-full rounded-xl border border-[#DCE5E6] bg-white px-4 py-3 text-sm text-[#263B42] placeholder:text-[#879397] focus:border-[#20A99B] focus:outline-none"
             />
+            <button
+              type="submit"
+              disabled={loading}
+              aria-label="Buscar"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#83D5CF] px-4 py-3 text-sm font-bold text-[#263B42] hover:bg-[#72C8C2] disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Search size={18} />
+              <span className="hidden sm:inline">Buscar</span>
+            </button>
           </div>
-          <button
-            type="submit"
-            disabled={loading}
-            aria-label="Buscar"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#83D5CF] px-4 py-3 text-sm font-bold text-[#263B42] hover:bg-[#72C8C2] disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <Search size={18} />
-            <span className="hidden sm:inline">Buscar</span>
-          </button>
+          <div className="sm:w-56">
+            <label htmlFor="food-category-select" className="sr-only">
+              Categoría alimentaria
+            </label>
+            <select
+              id="food-category-select"
+              value={categoryFilter}
+              onChange={(e) => {
+                const next = e.target.value;
+                setCategoryFilter(next);
+                if (query.trim().length >= 2 || next) {
+                  void runSearch(query, next);
+                }
+              }}
+              className="w-full rounded-xl border border-[#DCE5E6] bg-white px-3 py-3 text-sm text-[#263B42] focus:border-[#20A99B] focus:outline-none"
+            >
+              <option value="">Todas las categorías (25)</option>
+              {FOOD_CATEGORIES.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </form>
 
         {!selectedFood && allFoods.length > 0 && (
@@ -361,6 +394,16 @@ export const FoodSearchScreen: React.FC<FoodSearchScreenProps> = ({
                           {food.brandName}
                         </span>
                       )}
+                      {food.category && (
+                        <span className="text-[11px] text-[#5B6B70]">
+                          {FOOD_CATEGORIES.find((c) => c.id === food.category)?.label ?? food.category}
+                        </span>
+                      )}
+                      {food.completenessLevel && (
+                        <span className="text-[11px] text-[#20A99B] font-medium">
+                          {COMPLETENESS_LABELS[food.completenessLevel] ?? food.completenessLevel}
+                        </span>
+                      )}
                     </div>
                     <div className="mt-1.5 text-xs text-[#263B42] tabular-nums">
                       {kcal} kcal · P {p} g · C {c} g · G {f} g (por 100 g)
@@ -369,7 +412,11 @@ export const FoodSearchScreen: React.FC<FoodSearchScreenProps> = ({
                       {food.prediction
                         ? 'Estimación nutricional'
                         : `${getEffectiveSource(food)}${
-                            food.fdcId !== null ? ` · FDC ${food.fdcId}` : ''
+                            food.fdcId !== null
+                              ? ` · FDC ${food.fdcId}`
+                              : food.barcode
+                                ? ` · EAN ${food.barcode}`
+                                : ''
                           }`}
                     </div>
                   </div>
@@ -599,6 +646,26 @@ export const FoodSearchScreen: React.FC<FoodSearchScreenProps> = ({
                         2,
                       )}
                       hasValue={displayedNutrition.polyunsaturatedFat !== null}
+                    />
+                    <NutrientRow
+                      label="Colesterol"
+                      text={formatNutrient(
+                        'cholesterol',
+                        displayedNutrition.cholesterol,
+                        'mg',
+                      )}
+                      hasValue={displayedNutrition.cholesterol !== null}
+                    />
+                    <NutrientRow
+                      label="Sal"
+                      text={formatNutrient(
+                        'salt',
+                        displayedNutrition.salt,
+                        'g',
+                        {},
+                        2,
+                      )}
+                      hasValue={displayedNutrition.salt !== null}
                     />
                   </NutrientSection>
 

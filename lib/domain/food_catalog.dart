@@ -19,7 +19,6 @@ enum PreparationState {
   pickled('pickled', 'Encurtido'),
   smoked('smoked', 'Ahumado'),
   prepared('prepared', 'Preparado'),
-  asSold('as_sold', 'Tal como se vende'),
   unknown('unknown', 'Sin especificar');
 
   const PreparationState(this.code, this.label);
@@ -35,6 +34,40 @@ enum PreparationState {
     return PreparationState.unknown;
   }
 }
+
+class FoodCategoryOption {
+  const FoodCategoryOption({required this.id, required this.label});
+  final String id;
+  final String label;
+}
+
+const List<FoodCategoryOption> foodCategories = <FoodCategoryOption>[
+  FoodCategoryOption(id: 'lacteos', label: 'Lácteos y yogures'),
+  FoodCategoryOption(id: 'quesos', label: 'Quesos'),
+  FoodCategoryOption(id: 'panes', label: 'Panes'),
+  FoodCategoryOption(id: 'harinas_panaderia', label: 'Harinas y panadería'),
+  FoodCategoryOption(id: 'cereales_granos', label: 'Arroces, avenas y granos'),
+  FoodCategoryOption(id: 'pastas', label: 'Pastas'),
+  FoodCategoryOption(id: 'carnes', label: 'Carnes'),
+  FoodCategoryOption(id: 'aves', label: 'Pollo y aves'),
+  FoodCategoryOption(id: 'embutidos', label: 'Embutidos y fiambres'),
+  FoodCategoryOption(id: 'pescados_mariscos', label: 'Pescados y mariscos'),
+  FoodCategoryOption(id: 'huevos', label: 'Huevos y derivados'),
+  FoodCategoryOption(id: 'legumbres', label: 'Legumbres'),
+  FoodCategoryOption(id: 'frutas', label: 'Frutas'),
+  FoodCategoryOption(id: 'verduras', label: 'Verduras y hortalizas'),
+  FoodCategoryOption(id: 'frutos_secos_semillas', label: 'Frutos secos y semillas'),
+  FoodCategoryOption(id: 'aceites_grasas', label: 'Aceites y grasas'),
+  FoodCategoryOption(id: 'jugos', label: 'Jugos'),
+  FoodCategoryOption(id: 'refrescos', label: 'Refrescos y gaseosas'),
+  FoodCategoryOption(id: 'bebidas_sin_azucar', label: 'Bebidas Zero y sin azúcar'),
+  FoodCategoryOption(id: 'cafe_te_vegetales', label: 'Café, té y bebidas vegetales'),
+  FoodCategoryOption(id: 'dulces_snacks', label: 'Dulces, galletas y snacks'),
+  FoodCategoryOption(id: 'comidas_preparadas', label: 'Comidas preparadas'),
+  FoodCategoryOption(id: 'salsas_condimentos', label: 'Salsas y condimentos'),
+  FoodCategoryOption(id: 'congelados_conservas', label: 'Congelados y conservas'),
+  FoodCategoryOption(id: 'suplementos', label: 'Suplementos'),
+];
 
 class FoodPortion {
   const FoodPortion({
@@ -110,6 +143,8 @@ class FoodItem {
     this.prediction,
     this.id,
     this.canonicalKey,
+    this.barcode,
+    this.dataset,
     this.category,
     this.subcategory,
     this.variety,
@@ -117,6 +152,11 @@ class FoodItem {
     this.preparationLabel,
     this.brandName,
     this.isBranded = false,
+    this.isRecipe = false,
+    this.translationStatus = 'verified',
+    this.completenessScore = 0,
+    this.completenessLevel,
+    this.qualityScore = 0,
     this.synonyms = const [],
     this.regionalNames = const [],
     this.source,
@@ -128,13 +168,13 @@ class FoodItem {
     this.notes,
     this.portions = const [],
     this.fullNutrition,
-    this.isProxyData = false,
-    this.verificationLevel,
   });
 
   final String? id;
   final String? canonicalKey;
   final int? fdcId;
+  final String? barcode;
+  final String? dataset;
   final String name;
   final String dataType;
   final FoodNutrition nutrition;
@@ -145,6 +185,11 @@ class FoodItem {
   final String? preparationLabel;
   final String? brandName;
   final bool isBranded;
+  final bool isRecipe;
+  final String translationStatus;
+  final int completenessScore;
+  final String? completenessLevel;
+  final int qualityScore;
   final List<String> synonyms;
   final List<String> regionalNames;
   final String? source;
@@ -156,13 +201,6 @@ class FoodItem {
   final String? notes;
   final List<FoodPortion> portions;
   final Nutrition? fullNutrition;
-
-  /// true si los valores proceden de un alimento equivalente (p. ej. la misma
-  /// lenteja «Lentils, raw» de USDA usada para varias variedades).
-  final bool isProxyData;
-
-  /// 'curated' | 'auto_rules' | 'unverified' (null si la fuente no lo informa).
-  final String? verificationLevel;
 
   // Si existe, esta predicción tiene prioridad sobre la consulta USDA.
   final Nutrition? prediction;
@@ -182,55 +220,32 @@ class FoodItem {
     if (fdcId != null && fdcId! > 0) {
       return 'fdc:$fdcId|${preparationState.code}|$normalizedName';
     }
+    if (barcode != null && barcode!.isNotEmpty) {
+      return 'ean:$barcode|${preparationState.code}';
+    }
     return 'name:$normalizedName|${preparationState.code}|${brandName ?? ''}';
   }
 
-  static double? _toDouble(dynamic v) {
-    if (v == null) return null;
-    if (v is num) return v.toDouble();
-    return double.tryParse(v.toString());
-  }
-
-  /// Convierte una fila PLANA de public.foods (calories, saturated_fat,
-  /// micronutrients{...}) al mapa `nutrition` que entiende Nutrition.
-  /// Un valor null se queda null: nunca se convierte en 0.
-  static Map<String, dynamic> nutritionFromRow(Map<String, dynamic> row) {
-    const columns = <String, String>{
-      'calories': 'calories',
-      'protein': 'protein',
-      'carbohydrates': 'carbohydrates',
-      'fat': 'fat',
-      'saturated_fat': 'saturatedFat',
-      'monounsaturated_fat': 'monounsaturatedFat',
-      'polyunsaturated_fat': 'polyunsaturatedFat',
-      'fiber': 'fiber',
-      'sugars': 'sugars',
-    };
-    final out = <String, dynamic>{};
-    columns.forEach((column, key) {
-      final v = _toDouble(row[column]);
-      if (v != null) out[key] = v;
-    });
-    final micros = row['micronutrients'];
-    if (micros is Map) {
-      final extra = <String, dynamic>{};
-      micros.forEach((k, v) {
-        final d = _toDouble(v);
-        if (d == null) return;
-        out.putIfAbsent(k.toString(), () => d);
-        extra[k.toString()] = d;
-      });
-      out['extra'] = extra;
-    }
-    return out;
-  }
-
   factory FoodItem.fromCatalogJson(Map<String, dynamic> json) {
-    // Dos formatos: respuesta de la Edge Function (`nutrition`) o fila plana
-    // de public.foods devuelta por la RPC de respaldo.
+    final nestedMicros = json['micronutrients'] is Map
+        ? Map<String, dynamic>.from(json['micronutrients'])
+        : <String, dynamic>{};
     final rawNutrition = json['nutrition'] is Map
         ? Map<String, dynamic>.from(json['nutrition'])
-        : nutritionFromRow(json);
+        : <String, dynamic>{
+            'calories': json['calories'],
+            'protein': json['protein'],
+            'carbohydrates': json['carbohydrates'],
+            'fat': json['fat'],
+            'saturatedFat': json['saturated_fat'],
+            'monounsaturatedFat': json['monounsaturated_fat'],
+            'polyunsaturatedFat': json['polyunsaturated_fat'],
+            'fiber': json['fiber'],
+            'sugars': json['sugars'],
+            'cholesterol': json['cholesterol'],
+            'salt': json['salt'],
+            ...nestedMicros,
+          };
 
     final state = PreparationState.fromCode(
       json['preparationState']?.toString() ??
@@ -251,8 +266,8 @@ class FoodItem {
             json['name'] ??
             '')
         .toString();
-    final refAmount = _toDouble(json['referenceAmount']) ??
-        _toDouble(json['reference_amount']) ??
+    final refAmount = (json['referenceAmount'] as num?)?.toDouble() ??
+        (json['reference_amount'] as num?)?.toDouble() ??
         100.0;
     final refUnit =
         (json['referenceUnit'] ?? json['reference_unit'] ?? 'g').toString();
@@ -279,6 +294,8 @@ class FoodItem {
 
     addMicro('Fibra', full.fiber, 'g');
     addMicro('Azúcares', full.sugars, 'g');
+    addMicro('Colesterol', full.cholesterol, 'mg');
+    addMicro('Sal', full.salt, 'g');
     addMicro('Grasas saturadas', full.saturatedFat, 'g');
     addMicro('Grasas monoinsaturadas', full.monounsaturatedFat, 'g');
     addMicro('Grasas poliinsaturadas', full.polyunsaturatedFat, 'g');
@@ -319,12 +336,22 @@ class FoodItem {
       id: json['id']?.toString(),
       canonicalKey: (json['canonicalKey'] ?? json['canonical_key'])?.toString(),
       fdcId: fdcIdInt != null && fdcIdInt > 0 ? fdcIdInt : null,
-      name: (json['displayName'] ?? json['name_es'] ?? json['name'] ?? 'Alimento')
-          .toString(),
+      barcode: json['barcode']?.toString(),
+      dataset: json['dataset']?.toString(),
+      name: (json['displayName'] ?? json['name_es'] ?? json['name'] ?? 'Alimento').toString(),
       dataType: sourceStr,
       category: json['category']?.toString(),
       subcategory: json['subcategory']?.toString(),
       variety: json['variety']?.toString(),
+      isRecipe: json['is_recipe'] == true || json['isRecipe'] == true,
+      translationStatus:
+          (json['translationStatus'] ?? json['translation_status'] ?? 'verified').toString(),
+      completenessScore:
+          ((json['completenessScore'] ?? json['completeness_score']) as num?)?.toInt() ?? 0,
+      completenessLevel:
+          (json['completenessLevel'] ?? json['completeness_level'])?.toString(),
+      qualityScore:
+          ((json['qualityScore'] ?? json['quality_score']) as num?)?.toInt() ?? 0,
       preparationState: state,
       preparationLabel:
           (json['preparationLabel'] ?? json['preparation_label'])?.toString() ??
@@ -347,10 +374,6 @@ class FoodItem {
       notes: json['notes']?.toString(),
       portions: rawPortions,
       fullNutrition: full,
-      isProxyData:
-          (json['isProxyData'] ?? json['is_proxy_data']) == true,
-      verificationLevel:
-          (json['verificationLevel'] ?? json['verification_level'])?.toString(),
       nutrition: FoodNutrition(
         calories: full.calories,
         protein: full.protein,
@@ -631,23 +654,37 @@ class FoodSearchEngine {
     List<FoodItem> catalog,
     String query, {
     PreparationState? stateFilter,
+    String? categoryFilter,
     int limit = 40,
   }) {
     final normalizedQuery = normalizeText(query);
-    if (normalizedQuery.length < 2) return const [];
+    if (normalizedQuery.length < 2 &&
+        (categoryFilter == null || categoryFilter.isEmpty)) {
+      return const [];
+    }
 
-    final tokens = normalizedQuery
-        .split(' ')
-        .where((t) => t.isNotEmpty)
-        .toList();
+    final tokens = normalizedQuery.isEmpty
+        ? const <String>[]
+        : normalizedQuery
+            .split(' ')
+            .where((t) => t.isNotEmpty)
+            .toList();
 
     final scored = <({FoodItem item, int score})>[];
 
     for (final item in catalog) {
+      if (item.isRecipe || item.translationStatus == 'untranslated') continue;
+      if (categoryFilter != null &&
+          categoryFilter.isNotEmpty &&
+          item.category != categoryFilter) {
+        continue;
+      }
       if (stateFilter != null && item.preparationState != stateFilter) {
         continue;
       }
-      final score = _scoreItem(item, normalizedQuery, tokens);
+      final score = tokens.isEmpty
+          ? 10 + item.completenessScore
+          : _scoreItem(item, normalizedQuery, tokens);
       if (score >= 0) {
         scored.add((item: item, score: score));
       }

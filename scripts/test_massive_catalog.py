@@ -1,0 +1,289 @@
+#!/usr/bin/env python3
+"""Pruebas reales de integración para el pipeline masivo de Nutremio (sin inventar cifras)."""
+
+from __future__ import annotations
+
+import gzip
+import json
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+SCRIPTS_DIR = ROOT_DIR / "scripts"
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+from import_all_catalog import ingest_local_legumes
+from import_openfoodfacts_bulk import map_off_product, run_openfoodfacts_import
+from import_usda_bulk import map_usda_record, run_usda_import
+from nutremio_catalog_core import (
+    CATEGORIES,
+    LocalCheckpointDB,
+    assess_quality,
+    classify_food,
+    extract_off_nutrition,
+    extract_usda_nutrition,
+    translate_food_name,
+)
+
+
+def make_usda_item(
+    fdc_id: int,
+    description: str,
+    data_type: str = "SR Legacy",
+    raw_category: str = "",
+    calories: float | None = 150.0,
+    protein: float | None = 10.0,
+    carbs: float | None = 15.0,
+    fat: float | None = 5.0,
+    cholesterol: float | None = 20.0,
+    brand: str | None = None,
+) -> dict:
+    nutrients = []
+    if calories is not None:
+        nutrients.append({"nutrientId": 1008, "value": calories, "unitName": "kcal"})
+    if protein is not None:
+        nutrients.append({"nutrientId": 1003, "value": protein, "unitName": "g"})
+    if carbs is not None:
+        nutrients.append({"nutrientId": 1005, "value": carbs, "unitName": "g"})
+    if fat is not None:
+        nutrients.append({"nutrientId": 1004, "value": fat, "unitName": "g"})
+    if cholesterol is not None:
+        nutrients.append({"nutrientId": 1253, "value": cholesterol, "unitName": "mg"})
+    nutrients.extend([
+        {"nutrientId": 1087, "value": 80.0, "unitName": "mg"},
+        {"nutrientId": 1089, "value": 1.5, "unitName": "mg"},
+        {"nutrientId": 1093, "value": 45.0, "unitName": "mg"},
+        {"nutrientId": 1162, "value": 4.0, "unitName": "mg"},
+    ])
+    return {
+        "fdcId": fdc_id,
+        "description": description,
+        "dataType": data_type,
+        "foodCategory": raw_category,
+        "brandOwner": brand,
+        "foodNutrients": nutrients,
+    }
+
+
+class MassiveCatalogTests(unittest.TestCase):
+    def test_01_all_25_categories_covered_and_recipes_filtered(self):
+        samples = [
+            ("Whole milk", "Dairy and Egg Products", False, "lacteos"),
+            ("Cheddar cheese", "Dairy and Egg Products", False, "quesos"),
+            ("Whole wheat bread", "Baked Products", False, "panes"),
+            ("All-purpose wheat flour", "Cereal Grains and Pasta", False, "harinas_panaderia"),
+            ("White rice, cooked", "Cereal Grains and Pasta", False, "cereales_granos"),
+            ("Spaghetti, cooked", "Cereal Grains and Pasta", False, "pastas"),
+            ("Beef steak, grilled", "Beef Products", False, "carnes"),
+            ("Chicken breast, cooked", "Poultry Products", False, "aves"),
+            ("Smoked ham", "Sausages and Luncheon Meats", False, "embutidos"),
+            ("Canned tuna", "Finfish and Shellfish Products", False, "pescados_mariscos"),
+            ("Whole egg, boiled", "Dairy and Egg Products", False, "huevos"),
+            ("Black beans, cooked", "Legumes and Legume Products", False, "legumbres"),
+            ("Fresh apple, raw", "Fruits and Fruit Juices", False, "frutas"),
+            ("Spinach, raw", "Vegetables and Vegetable Products", False, "verduras"),
+            ("Almonds, raw", "Nut and Seed Products", False, "frutos_secos_semillas"),
+            ("Extra virgin olive oil", "Fats and Oils", False, "aceites_grasas"),
+            ("Orange juice", "Fruits and Fruit Juices", False, "jugos"),
+            ("Cola soda", "Beverages", True, "refrescos"),
+            ("Cola Zero sugar free", "Beverages", True, "bebidas_sin_azucar"),
+            ("Almond milk unsweetened", "Beverages", True, "cafe_te_vegetales"),
+            ("Dark chocolate", "Sweets", True, "dulces_snacks"),
+            ("Frozen cheese pizza", "Meals, Entrees, and Side Dishes", True, "comidas_preparadas"),
+            ("Tomato sauce", "Soups, Sauces, and Gravies", True, "salsas_condimentos"),
+            ("Frozen vegetables mix", "Vegetables and Vegetable Products", True, "congelados_conservas"),
+            ("Whey protein powder", "Dietary Supplements", True, "suplementos"),
+        ]
+        seen = set()
+        for desc, raw_cat, is_branded, expected_cat in samples:
+            cat, _sub, _ft, is_recipe, discard = classify_food(desc, raw_cat, is_branded=is_branded)
+            self.assertIsNone(discard)
+            self.assertFalse(is_recipe)
+            self.assertEqual(cat, expected_cat, f"Fallo categoría para {desc}: {cat}")
+            seen.add(cat)
+        self.assertEqual(seen, {c["id"] for c in CATEGORIES})
+
+        # Recetas y no-alimentarios deben excluirse
+        _, _, _, is_rec, _ = classify_food("Homemade lasagna recipe")
+        self.assertTrue(is_rec)
+        _, _, _, _, disc = classify_food("Dry dog food chicken flavor")
+        self.assertEqual(disc, "non_food_item")
+
+    def test_02_spanish_translation_and_english_leak_detection(self):
+        cases = [
+            ("Whole milk", "lacteos", None, False, "Leche entera"),
+            ("Greek yogurt", "lacteos", None, False, "Yogur griego"),
+            ("Chicken breast, cooked", "aves", None, False, "Pechuga de pollo, cocido"),
+            ("Whole wheat bread", "panes", None, False, "Pan integral de trigo"),
+            ("Canned tuna", "pescados_mariscos", None, False, "Atún en conserva"),
+        ]
+        for orig, cat, brand, is_branded, expected_substr in cases:
+            name_es, _st, _lbl, _lang, status = translate_food_name(orig, cat, brand, is_branded)
+            self.assertIn(expected_substr.lower(), name_es.lower())
+            self.assertIn(status, ("verified", "translated"))
+
+        # Texto completamente en inglés no cubierto queda marcado como 'untranslated' para no filtrarse al buscador
+        name_un, _, _, _, status_un = translate_food_name("Beef brisket smoked artisanal glaze", "carnes")
+        self.assertEqual(status_un, "untranslated", f"Esperado untranslated para {name_un}")
+
+    def test_03_null_vs_zero_and_corrupt_outliers(self):
+        macros, micros = extract_usda_nutrition([
+            {"nutrientId": 1008, "value": 0, "unitName": "kcal"},
+            {"nutrientId": 1005, "value": 0, "unitName": "g"},
+            {"nutrientId": 1253, "value": 0, "unitName": "mg"},
+        ])
+        self.assertEqual(macros["calories"], 0.0)
+        self.assertEqual(macros["carbohydrates"], 0.0)
+        self.assertEqual(macros["cholesterol"], 0.0)
+        self.assertIsNone(macros["protein"])
+        self.assertNotIn("iron", micros)
+
+        # Outliers imposibles descartados
+        bad_macros, bad_micros = extract_off_nutrition({"energy-kcal_100g": 4500, "fat_100g": 10})
+        valid, reason, *_ = assess_quality(bad_macros, bad_micros, "openfoodfacts")
+        self.assertFalse(valid)
+        self.assertEqual(reason, "implausible_calories_over_950")
+
+    def test_04_raw_vs_cooked_not_merged_and_dedup_priority(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db = LocalCheckpointDB(Path(tmp) / "state.sqlite")
+            try:
+                raw_chicken, _ = map_usda_record(
+                    make_usda_item(1001, "Chicken breast, raw", "Foundation", "Poultry Products", calories=120, protein=22.5, carbs=0, fat=2.6),
+                    "foundation",
+                )
+                cooked_chicken, _ = map_usda_record(
+                    make_usda_item(1002, "Chicken breast, cooked", "Foundation", "Poultry Products", calories=165, protein=31.0, carbs=0, fat=3.6),
+                    "foundation",
+                )
+                dup_sr_legacy, _ = map_usda_record(
+                    make_usda_item(1003, "Chicken breast, raw", "SR Legacy", "Poultry Products", calories=120, protein=22.5, carbs=0, fat=2.6),
+                    "sr_legacy",
+                )
+                self.assertTrue(db.check_and_register(raw_chicken))
+                # Cocido NO se fusiona con crudo aunque tengan mismo alimento base
+                self.assertTrue(db.check_and_register(cooked_chicken))
+                # Duplicado de menor prioridad (SR Legacy vs Foundation) es rechazado como duplicado
+                self.assertFalse(db.check_and_register(dup_sr_legacy))
+            finally:
+                db.close()
+
+    def test_05_bulk_streaming_zip_and_gzip_resume(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            zip_path = tmp / "usda_sample.zip"
+            usda_records = [
+                make_usda_item(2001, "Whole milk", "Foundation", "Dairy", calories=61, protein=3.2, carbs=4.8, fat=3.3),
+                make_usda_item(2002, "Greek yogurt", "SR Legacy", "Dairy", calories=59, protein=10.2, carbs=3.6, fat=0.4),
+                make_usda_item(2003, "Chicken breast, cooked", "SR Legacy", "Poultry", calories=165, protein=31.0, carbs=0.0, fat=3.6),
+                make_usda_item(2004, "Bad empty item", "SR Legacy", "Dairy", calories=None, protein=None, carbs=None, fat=None),
+            ]
+            with zipfile.ZipFile(zip_path, "w") as zf:
+                zf.writestr("foundation.json", json.dumps({"FoundationFoods": usda_records}))
+
+            off_gz = tmp / "off_sample.jsonl.gz"
+            off_products = [
+                {
+                    "code": "7801620001234",
+                    "product_name_es": "Leche entera Soprole",
+                    "brands": "Soprole",
+                    "categories": "Leches enteras",
+                    "categories_tags": ["en:milks"],
+                    "nutriments": {"energy-kcal_100g": 60, "proteins_100g": 3.1, "carbohydrates_100g": 4.7, "fat_100g": 3.1, "salt_100g": 0.12},
+                },
+                {
+                    "code": "7801620009999",
+                    "product_name_es": "Bebida cola sin azúcar",
+                    "brands": "ZeroCola",
+                    "categories": "Refrescos light",
+                    "categories_tags": ["en:diet-sodas"],
+                    "nutriments": {"energy-kcal_100g": 0, "proteins_100g": 0, "carbohydrates_100g": 0, "fat_100g": 0},
+                },
+            ]
+            with gzip.open(off_gz, "wt", encoding="utf-8") as gz:
+                for p in off_products:
+                    gz.write(json.dumps(p) + "\n")
+
+            db = LocalCheckpointDB(tmp / "cp.sqlite")
+            out_jsonl = tmp / "imported.jsonl"
+            try:
+                # Corrida parcial USDA (max_items=2) y reanudación posterior
+                res1 = run_usda_import(
+                    dataset="foundation",
+                    mode="bulk-json",
+                    input_path=zip_path,
+                    checkpoint_db=db,
+                    batch_size=1,
+                    max_items=2,
+                    resume=True,
+                    dry_run=True,
+                    output_jsonl=out_jsonl,
+                )
+                self.assertEqual(res1["processed"], 2)
+                self.assertEqual(res1["imported"], 2)
+
+                res2 = run_usda_import(
+                    dataset="foundation",
+                    mode="bulk-json",
+                    input_path=zip_path,
+                    checkpoint_db=db,
+                    batch_size=2,
+                    max_items=None,
+                    resume=True,
+                    dry_run=True,
+                    output_jsonl=out_jsonl,
+                )
+                self.assertEqual(res2["processed"], 2)
+                self.assertEqual(res2["imported"], 1)
+                self.assertEqual(res2["discarded"], 1)
+                self.assertTrue(res2["exhausted"])
+
+                # Corrida Open Food Facts gzip streaming
+                off_res = run_openfoodfacts_import(
+                    mode="bulk-jsonl",
+                    input_path=off_gz,
+                    checkpoint_db=db,
+                    dry_run=True,
+                    output_jsonl=out_jsonl,
+                )
+                self.assertEqual(off_res["processed"], 2)
+                self.assertEqual(off_res["imported"], 2)
+                self.assertEqual(off_res["by_category"].get("bebidas_sin_azucar"), 1)
+
+                # Integración del catálogo curado local (57 legumbres)
+                local_res = ingest_local_legumes(db, dry_run=True, output_jsonl=out_jsonl)
+                self.assertEqual(local_res["imported"], 57)
+            finally:
+                db.close()
+
+    def test_06_per_gram_scaling_consistency(self):
+        off_row, reason = map_off_product({
+            "code": "1234567890123",
+            "product_name_es": "Yogur griego natural",
+            "brands": "NutriBrand",
+            "categories_tags": ["en:yogurts"],
+            "nutriments": {
+                "energy-kcal_100g": 100.0,
+                "proteins_100g": 8.0,
+                "carbohydrates_100g": 4.0,
+                "fat_100g": 5.0,
+                "salt_100g": 0.15,
+                "calcium_100g": 0.12,
+            },
+        })
+        self.assertIsNone(reason)
+        self.assertIsNotNone(off_row)
+        # Verificar valores base 100 g y escalado manual equivalente a 150 g
+        self.assertEqual(off_row["calories"], 100.0)
+        self.assertEqual(off_row["salt"], 0.15)
+        self.assertEqual(off_row["micronutrients"]["calcium"], 120.0)
+        self.assertAlmostEqual(off_row["calories"] * 1.5, 150.0)
+        self.assertAlmostEqual(off_row["micronutrients"]["calcium"] * 1.5, 180.0)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

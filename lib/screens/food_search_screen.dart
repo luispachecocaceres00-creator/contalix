@@ -19,12 +19,6 @@ enum _StateFilter {
   const _StateFilter(this.label);
   final String label;
 
-  /// Estados que se piden al servidor (null = todos). Así el filtro actúa sobre
-  /// TODO el catálogo y no solo sobre los primeros resultados.
-  Set<PreparationState>? get serverStates => this == _StateFilter.all
-      ? null
-      : PreparationState.values.where(matches).toSet();
-
   bool matches(PreparationState state) {
     switch (this) {
       case _StateFilter.all:
@@ -52,7 +46,6 @@ enum _StateFilter {
         return state == PreparationState.sproutedRaw;
       case _StateFilter.prepared:
         return state == PreparationState.fermented ||
-            state == PreparationState.asSold ||
             state == PreparationState.pickled ||
             state == PreparationState.smoked ||
             state == PreparationState.prepared;
@@ -75,6 +68,7 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
   FoodItem? _selectedFood;
   Nutrition? _nutrition;
   _StateFilter _stateFilter = _StateFilter.all;
+  String? _categoryFilter;
 
   bool _loading = false;
   String? _error;
@@ -94,7 +88,9 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
 
   Future<void> _search() async {
     final query = _searchController.text.trim();
-    if (query.length < 2) return;
+    if (query.length < 2 && (_categoryFilter == null || _categoryFilter!.isEmpty)) {
+      return;
+    }
 
     setState(() {
       _loading = true;
@@ -107,7 +103,7 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
     try {
       final results = await FoodRepository.search(
         query,
-        statesFilter: _stateFilter.serverStates,
+        categoryFilter: _categoryFilter,
       );
       if (!mounted) return;
 
@@ -306,7 +302,6 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
       case PreparationState.pickled:
       case PreparationState.smoked:
       case PreparationState.prepared:
-      case PreparationState.asSold:
         return const Color(0xFFFDF0F4);
       case PreparationState.unknown:
         return const Color(0xFFF1F3F4);
@@ -364,7 +359,7 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
             onSubmitted: (_) => _search(),
             decoration: InputDecoration(
               labelText: 'Alimento, variedad, sinónimo o estado',
-              hintText: 'Ej. lentejas pardinas, porotos negros, garbanzos cocidos',
+              hintText: 'Ej. leche entera, pechuga de pollo, lentejas cocidas',
               suffixIcon: IconButton(
                 icon: const Icon(Icons.search),
                 onPressed: _loading ? null : _search,
@@ -372,10 +367,39 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
               border: const OutlineInputBorder(),
             ),
           ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String?>(
+            value: _categoryFilter,
+            isExpanded: true,
+            decoration: const InputDecoration(
+              labelText: 'Categoría alimentaria',
+              border: OutlineInputBorder(),
+              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            ),
+            items: [
+              const DropdownMenuItem<String?>(
+                value: null,
+                child: Text('Todas las categorías (25)'),
+              ),
+              for (final cat in foodCategories)
+                DropdownMenuItem<String?>(
+                  value: cat.id,
+                  child: Text(cat.label),
+                ),
+            ],
+            onChanged: _loading
+                ? null
+                : (value) {
+                    setState(() => _categoryFilter = value);
+                    if (_searchController.text.trim().length >= 2 ||
+                        (value != null && value.isNotEmpty)) {
+                      _search();
+                    }
+                  },
+          ),
           const SizedBox(height: 12),
 
-          if (_selectedFood == null &&
-              (_allFoods.isNotEmpty || _stateFilter != _StateFilter.all)) ...[
+          if (_selectedFood == null && _allFoods.isNotEmpty) ...[
             SizedBox(
               height: 40,
               child: ListView.separated(
@@ -391,9 +415,6 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
                     selectedColor: _turquoise.withValues(alpha: 0.35),
                     onSelected: (_) {
                       setState(() => _stateFilter = filter);
-                      if (_searchController.text.trim().length >= 2) {
-                        _search();
-                      }
                     },
                   );
                 },
@@ -492,7 +513,7 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
                           food.hasPrediction
                               ? 'Estimación nutricional'
                               : '${food.effectiveSource}'
-                                  '${food.fdcId != null ? ' · FDC ${food.fdcId}' : ''}',
+                                  '${food.fdcId != null ? ' · FDC ${food.fdcId}' : (food.barcode != null ? ' · EAN ${food.barcode}' : '')}',
                           style: const TextStyle(fontSize: 11, color: _muted),
                         ),
                       ],
@@ -713,6 +734,19 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
                 'Grasas poliinsaturadas',
                 'polyunsaturatedFat',
                 displayedNutrition.polyunsaturatedFat,
+                'g',
+                decimals: 2,
+              ),
+              _nutrientRow(
+                'Colesterol',
+                'cholesterol',
+                displayedNutrition.cholesterol,
+                'mg',
+              ),
+              _nutrientRow(
+                'Sal',
+                'salt',
+                displayedNutrition.salt,
                 'g',
                 decimals: 2,
               ),

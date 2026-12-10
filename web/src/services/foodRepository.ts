@@ -104,7 +104,7 @@ export class FoodRepository {
   /** Búsqueda determinística en el catálogo verificado local (sin red). */
   static searchLocal(
     query: string,
-    options: { stateFilter?: PreparationStateCode; limit?: number } = {},
+    options: { stateFilter?: PreparationStateCode; categoryFilter?: string; limit?: number } = {},
   ): FoodItem[] {
     return FoodSearchEngine.search(FoodRepository.localCatalog, query, options);
   }
@@ -113,7 +113,7 @@ export class FoodRepository {
   static mergeResults(
     primary: FoodItem[],
     secondary: FoodItem[],
-    options: { stateFilter?: PreparationStateCode; limit?: number } = {},
+    options: { stateFilter?: PreparationStateCode; categoryFilter?: string; limit?: number } = {},
   ): FoodItem[] {
     const limit = options.limit ?? 50;
     const merged: FoodItem[] = [];
@@ -122,6 +122,12 @@ export class FoodRepository {
     const coveredFdcIds = new Set<number>();
 
     const tryAdd = (item: FoodItem, isSecondary: boolean) => {
+      if (item.isRecipe || item.translationStatus === 'untranslated') {
+        return;
+      }
+      if (options.categoryFilter && item.category !== options.categoryFilter) {
+        return;
+      }
       if (options.stateFilter && item.preparationState !== options.stateFilter) {
         return;
       }
@@ -154,10 +160,10 @@ export class FoodRepository {
 
   static async search(
     query: string,
-    options: { stateFilter?: PreparationStateCode } = {},
+    options: { stateFilter?: PreparationStateCode; categoryFilter?: string } = {},
   ): Promise<FoodItem[]> {
     const cleanQuery = query.trim();
-    if (cleanQuery.length < 2) return [];
+    if (cleanQuery.length < 2 && !options.categoryFilter) return [];
 
     const localMatches = FoodRepository.searchLocal(cleanQuery, options);
 
@@ -188,7 +194,7 @@ export class FoodRepository {
 
   private static async searchRemote(
     cleanQuery: string,
-    options: { stateFilter?: PreparationStateCode },
+    options: { stateFilter?: PreparationStateCode; categoryFilter?: string },
   ): Promise<FoodItem[]> {
     const client = getSupabaseClient();
     if (!client) return [];
@@ -197,6 +203,7 @@ export class FoodRepository {
       const { data, error } = await client.functions.invoke('buscar-alimentos', {
         body: {
           query: cleanQuery,
+          ...(options.categoryFilter ? { category: options.categoryFilter } : {}),
           ...(options.stateFilter ? { state: options.stateFilter } : {}),
         },
       });
@@ -211,6 +218,7 @@ export class FoodRepository {
 
     const { data: rpcRows, error: rpcError } = await client.rpc('search_foods', {
       p_query: cleanQuery,
+      ...(options.categoryFilter ? { p_category: options.categoryFilter } : {}),
       ...(options.stateFilter ? { p_state: options.stateFilter } : {}),
       p_limit: 40,
     });
@@ -228,22 +236,32 @@ export class FoodRepository {
     return scaleFoodNutritionForGrams(food.nutrition, grams);
   }
 
-  static async getDetails(fdcId: number): Promise<Record<string, unknown>> {
+  static async getDetails(
+    fdcIdOrLookup: number | { id?: string | null; fdcId?: number | null; barcode?: string | null },
+  ): Promise<Record<string, unknown>> {
     const client = getSupabaseClient();
     if (!client) {
       throw new Error('Detalle remoto no disponible sin Supabase.');
     }
-    const { data, error } = await client.functions.invoke('detalle-alimento', {
-      body: { fdcId },
-    });
+    const body =
+      typeof fdcIdOrLookup === 'number'
+        ? { fdcId: fdcIdOrLookup }
+        : {
+            ...(fdcIdOrLookup.id ? { id: fdcIdOrLookup.id } : {}),
+            ...(fdcIdOrLookup.fdcId ? { fdcId: fdcIdOrLookup.fdcId } : {}),
+            ...(fdcIdOrLookup.barcode ? { barcode: fdcIdOrLookup.barcode } : {}),
+          };
+    const { data, error } = await client.functions.invoke('detalle-alimento', { body });
     if (error || !data || typeof data !== 'object') {
       throw new Error('No se pudo obtener el detalle del alimento.');
     }
     return data as Record<string, unknown>;
   }
 
-  static async getNutrition(fdcId: number): Promise<Nutrition> {
-    const details = await FoodRepository.getDetails(fdcId);
+  static async getNutrition(
+    lookup: number | { id?: string | null; fdcId?: number | null; barcode?: string | null },
+  ): Promise<Nutrition> {
+    const details = await FoodRepository.getDetails(lookup);
     if (details.nutrition && typeof details.nutrition === 'object') {
       const item = foodItemFromCatalogJson(details);
       if (item.fullNutrition) return item.fullNutrition;
@@ -254,10 +272,14 @@ export class FoodRepository {
   static async getNutritionForFood(food: FoodItem): Promise<Nutrition> {
     if (food.fullNutrition) return food.fullNutrition;
     if (food.prediction) return food.prediction;
-    if (food.fdcId === null) {
+    if (food.fdcId === null && !food.id && !food.barcode) {
       throw new Error('No hay información nutricional disponible.');
     }
-    return FoodRepository.getNutrition(food.fdcId);
+    return FoodRepository.getNutrition({
+      id: food.id,
+      fdcId: food.fdcId,
+      barcode: food.barcode,
+    });
   }
 
   static async saveFoodEntry(params: {
@@ -354,7 +376,12 @@ export class FoodRepository {
       let known = 0;
       for (const entry of entries) {
         const raw = entry[column];
-        const value = typeof raw === 'number' ? raw : Number.NaN;
+        const value =
+          typeof raw === 'number'
+            ? raw
+            : raw !== null && raw !== undefined
+              ? Number.parseFloat(String(raw))
+              : Number.NaN;
         if (!Number.isFinite(value)) continue;
         total += value;
         known++;

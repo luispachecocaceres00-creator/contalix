@@ -83,6 +83,47 @@ export function preparationStateLabel(state: PreparationStateCode): string {
   return PREPARATION_STATE_LABELS[state] ?? 'Sin especificar';
 }
 
+export interface FoodCategoryOption {
+  id: string;
+  label: string;
+}
+
+export const FOOD_CATEGORIES: readonly FoodCategoryOption[] = [
+  { id: 'lacteos', label: 'Lácteos y yogures' },
+  { id: 'quesos', label: 'Quesos' },
+  { id: 'panes', label: 'Panes' },
+  { id: 'harinas_panaderia', label: 'Harinas y panadería' },
+  { id: 'cereales_granos', label: 'Arroces, avenas y granos' },
+  { id: 'pastas', label: 'Pastas' },
+  { id: 'carnes', label: 'Carnes' },
+  { id: 'aves', label: 'Pollo y aves' },
+  { id: 'embutidos', label: 'Embutidos y fiambres' },
+  { id: 'pescados_mariscos', label: 'Pescados y mariscos' },
+  { id: 'huevos', label: 'Huevos y derivados' },
+  { id: 'legumbres', label: 'Legumbres' },
+  { id: 'frutas', label: 'Frutas' },
+  { id: 'verduras', label: 'Verduras y hortalizas' },
+  { id: 'frutos_secos_semillas', label: 'Frutos secos y semillas' },
+  { id: 'aceites_grasas', label: 'Aceites y grasas' },
+  { id: 'jugos', label: 'Jugos' },
+  { id: 'refrescos', label: 'Refrescos y gaseosas' },
+  { id: 'bebidas_sin_azucar', label: 'Bebidas Zero y sin azúcar' },
+  { id: 'cafe_te_vegetales', label: 'Café, té y bebidas vegetales' },
+  { id: 'dulces_snacks', label: 'Dulces, galletas y snacks' },
+  { id: 'comidas_preparadas', label: 'Comidas preparadas' },
+  { id: 'salsas_condimentos', label: 'Salsas y condimentos' },
+  { id: 'congelados_conservas', label: 'Congelados y conservas' },
+  { id: 'suplementos', label: 'Suplementos' },
+] as const;
+
+export const COMPLETENESS_LABELS: Record<string, string> = {
+  complete: 'Perfil completo',
+  high: 'Alta completitud',
+  medium: 'Completitud media',
+  basic: 'Datos básicos',
+  minimal: 'Datos mínimos',
+};
+
 export interface FoodPortion {
   label: string;
   grams: number;
@@ -126,6 +167,8 @@ export interface FoodItem {
   id?: string | null;
   canonicalKey?: string | null;
   fdcId: number | null;
+  barcode?: string | null;
+  dataset?: string | null;
   name: string;
   dataType: string;
   nutrition: FoodNutrition;
@@ -136,6 +179,11 @@ export interface FoodItem {
   preparationLabel?: string | null;
   brandName?: string | null;
   isBranded: boolean;
+  isRecipe?: boolean;
+  translationStatus?: string | null;
+  completenessScore?: number;
+  completenessLevel?: string | null;
+  qualityScore?: number;
   synonyms: string[];
   regionalNames: string[];
   source?: string | null;
@@ -165,6 +213,9 @@ export function getDeduplicationKey(item: FoodItem): string {
   const normalizedName = FoodSearchEngine.normalizeText(item.name);
   if (item.fdcId !== null && item.fdcId > 0) {
     return `fdc:${item.fdcId}|${item.preparationState}|${normalizedName}`;
+  }
+  if (item.barcode && item.barcode.length > 0) {
+    return `ean:${item.barcode}|${item.preparationState}`;
   }
   return `name:${normalizedName}|${item.preparationState}|${item.brandName ?? ''}`;
 }
@@ -230,10 +281,27 @@ export function inferPreparationState(text: string): PreparationStateCode {
 }
 
 export function foodItemFromCatalogJson(json: Record<string, unknown>): FoodItem {
+  const nestedMicros =
+    json.micronutrients && typeof json.micronutrients === 'object'
+      ? (json.micronutrients as Record<string, unknown>)
+      : {};
   const rawNutrition =
     json.nutrition && typeof json.nutrition === 'object'
       ? (json.nutrition as Record<string, unknown>)
-      : {};
+      : {
+          calories: json.calories,
+          protein: json.protein,
+          carbohydrates: json.carbohydrates,
+          fat: json.fat,
+          saturatedFat: json.saturated_fat,
+          monounsaturatedFat: json.monounsaturated_fat,
+          polyunsaturatedFat: json.polyunsaturated_fat,
+          fiber: json.fiber,
+          sugars: json.sugars,
+          cholesterol: json.cholesterol,
+          salt: json.salt,
+          ...nestedMicros,
+        };
 
   const state = preparationStateFromCode(
     (json.preparationState ?? json.preparation_state) as string | undefined,
@@ -279,6 +347,8 @@ export function foodItemFromCatalogJson(json: Record<string, unknown>): FoodItem
 
   addMicro('Fibra', full.fiber, 'g');
   addMicro('Azúcares', full.sugars, 'g');
+  addMicro('Colesterol', full.cholesterol, 'mg');
+  addMicro('Sal', full.salt, 'g');
   addMicro('Grasas saturadas', full.saturatedFat, 'g');
   addMicro('Grasas monoinsaturadas', full.monounsaturatedFat, 'g');
   addMicro('Grasas poliinsaturadas', full.polyunsaturatedFat, 'g');
@@ -327,11 +397,26 @@ export function foodItemFromCatalogJson(json: Record<string, unknown>): FoodItem
       ? String(json.canonicalKey ?? json.canonical_key)
       : null,
     fdcId,
-    name: String(json.displayName ?? json.name ?? 'Alimento'),
+    barcode: json.barcode ? String(json.barcode) : null,
+    dataset: json.dataset ? String(json.dataset) : null,
+    name: String(json.displayName ?? json.name_es ?? json.name ?? 'Alimento'),
     dataType: sourceStr,
     category: json.category ? String(json.category) : null,
     subcategory: json.subcategory ? String(json.subcategory) : null,
     variety: json.variety ? String(json.variety) : null,
+    isRecipe: json.is_recipe === true || json.isRecipe === true,
+    translationStatus: (json.translationStatus ?? json.translation_status)
+      ? String(json.translationStatus ?? json.translation_status)
+      : 'verified',
+    completenessScore: typeof (json.completenessScore ?? json.completeness_score) === 'number'
+      ? Number(json.completenessScore ?? json.completeness_score)
+      : 0,
+    completenessLevel: (json.completenessLevel ?? json.completeness_level)
+      ? String(json.completenessLevel ?? json.completeness_level)
+      : null,
+    qualityScore: typeof (json.qualityScore ?? json.quality_score) === 'number'
+      ? Number(json.qualityScore ?? json.quality_score)
+      : 0,
     preparationState: state,
     preparationLabel:
       (json.preparationLabel ?? json.preparation_label)
@@ -582,20 +667,34 @@ export class FoodSearchEngine {
   static search(
     catalog: FoodItem[],
     query: string,
-    options: { stateFilter?: PreparationStateCode; limit?: number } = {},
+    options: {
+      stateFilter?: PreparationStateCode;
+      categoryFilter?: string;
+      limit?: number;
+    } = {},
   ): FoodItem[] {
     const limit = options.limit ?? 40;
     const normalizedQuery = FoodSearchEngine.normalizeText(query);
-    if (normalizedQuery.length < 2) return [];
+    if (normalizedQuery.length < 2 && !options.categoryFilter) return [];
 
-    const tokens = normalizedQuery.split(' ').filter((t) => t.length > 0);
+    const tokens = normalizedQuery
+      ? normalizedQuery.split(' ').filter((t) => t.length > 0)
+      : [];
     const scored: Array<{ item: FoodItem; score: number }> = [];
 
     for (const item of catalog) {
+      if (item.isRecipe) continue;
+      if (item.translationStatus === 'untranslated') continue;
+      if (options.categoryFilter && item.category !== options.categoryFilter) {
+        continue;
+      }
       if (options.stateFilter && item.preparationState !== options.stateFilter) {
         continue;
       }
-      const score = FoodSearchEngine.scoreItem(item, normalizedQuery, tokens);
+      const score =
+        tokens.length === 0
+          ? 10 + (item.completenessScore ?? 0)
+          : FoodSearchEngine.scoreItem(item, normalizedQuery, tokens);
       if (score >= 0) {
         scored.push({ item, score });
       }
