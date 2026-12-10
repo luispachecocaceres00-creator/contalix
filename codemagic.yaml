@@ -95,6 +95,14 @@ workflows:
 
           echo "Archivo principal Flutter encontrado."
 
+      - name: Analizar código Flutter
+        script: |
+          flutter analyze
+
+      - name: Ejecutar pruebas Flutter
+        script: |
+          flutter test
+
       - name: Compilar APK
         script: |
           flutter build apk --release \
@@ -105,12 +113,11 @@ workflows:
       - build/app/outputs/flutter-apk/*.apk
 
   web-chrome:
-    name: Contalix - Versión web
+    name: Nutremio - Versión web React
     instance_type: mac_mini_m2
     max_build_duration: 30
 
     environment:
-      flutter: stable
       groups:
         - Supabase
 
@@ -122,15 +129,14 @@ workflows:
             exit 1
           fi
 
-      - name: Generar plataforma web
+      - name: Instalar dependencias y compilar React
         script: |
-          flutter create --platforms=web --org com.contalix --project-name contalix .
+          export VITE_SUPABASE_URL="$SUPABASE_URL"
+          export VITE_SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
 
-      - name: Compilar versión web
-        script: |
-          flutter build web --release \
-            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
-            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+          cd web
+          npm ci
+          npm run build
 
     artifacts:
-      - build/web/**
+      - web/dist/**

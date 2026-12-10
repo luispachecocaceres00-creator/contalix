@@ -219,6 +219,16 @@ class Nutrition {
     return double.tryParse(value?.toString() ?? '');
   }
 
+  static Map<String, double> _parseExtra(dynamic raw) {
+    if (raw is! Map) return const {};
+    final out = <String, double>{};
+    raw.forEach((k, v) {
+      final d = _parseNum(v);
+      if (d != null && d.isFinite) out[k.toString()] = d;
+    });
+    return out;
+  }
+
   factory Nutrition.fromCatalogMap(
     Map<String, dynamic> values, {
     String? source,
@@ -260,6 +270,7 @@ class Nutrition {
       vitaminB6: _parseNum(values['vitaminB6']),
       vitaminB9: _parseNum(values['vitaminB9'] ?? values['folate']),
       vitaminB12: _parseNum(values['vitaminB12']),
+      extraNutrients: _parseExtra(values['extra']),
       isEstimated: false,
       source: source,
       sourceId: sourceId,

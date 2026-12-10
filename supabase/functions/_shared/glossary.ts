@@ -1,0 +1,618 @@
+// Glosario inglés → español para alimentos de USDA FoodData Central.
+//
+// PRINCIPIO: solo se traduce lo que está aquí. Un término ausente NO se
+// adivina: el alimento queda en `pending_review` y el término se registra
+// en food_import_log.unknown_terms para ampliar este archivo.
+// Los nombres siguen el uso del proyecto (chileno/neutro) y guardan los
+// regionalismos en `syn` / `reg` para que el buscador los reconozca.
+
+export type Gender = 'm' | 'f';
+export type Num = 's' | 'p';
+
+export type StateCode =
+  | 'raw' | 'dry_raw' | 'cooked' | 'boiled' | 'steamed' | 'baked' | 'grilled'
+  | 'roasted' | 'fried' | 'dried' | 'canned_drained' | 'canned_liquid'
+  | 'frozen' | 'sprouted_raw' | 'fermented' | 'pickled' | 'smoked'
+  | 'prepared' | 'as_sold';
+
+export const STATE_LABEL_ES: Record<StateCode, string> = {
+  raw: 'Crudo', dry_raw: 'Seco / Crudo', cooked: 'Cocido', boiled: 'Hervido',
+  steamed: 'Al vapor', baked: 'Horneado', grilled: 'A la parrilla', roasted: 'Asado',
+  fried: 'Frito', dried: 'Deshidratado', canned_drained: 'En conserva (escurrido)',
+  canned_liquid: 'En conserva', frozen: 'Congelado', sprouted_raw: 'Germinado / Crudo',
+  fermented: 'Fermentado', pickled: 'Encurtido', smoked: 'Ahumado',
+  prepared: 'Preparado', as_sold: 'Tal como se vende',
+};
+
+// Adjetivo (masc. sing.) con que se nombra el estado en el nombre del alimento.
+export const STATE_ADJ_ES: Record<StateCode, string> = {
+  raw: 'crudo', dry_raw: 'seco', cooked: 'cocido', boiled: 'hervido',
+  steamed: 'al vapor', baked: 'horneado', grilled: 'a la parrilla', roasted: 'asado',
+  fried: 'frito', dried: 'deshidratado', canned_drained: 'en conserva (escurrido)',
+  canned_liquid: 'en conserva', frozen: 'congelado', sprouted_raw: 'germinado',
+  fermented: 'fermentado', pickled: 'encurtido', smoked: 'ahumado',
+  prepared: '', as_sold: '',
+};
+
+export interface SubDef {
+  /** false: aunque la cabeza sea «seca» (porotos), esta variedad es fresca (ejotes). */
+  rawIsDry?: boolean;
+  es: string; g?: Gender; n?: Num; syn?: string[]; reg?: string[]; sub?: string;
+}
+export interface CutDef {
+  es: string; g: Gender; n: Num; syn?: string[]; reg?: string[];
+}
+export interface HeadDef {
+  keys: string[];
+  es: string; g: Gender; n: Num;
+  cat: string; sub: string;
+  type?: 'generic' | 'ingredient' | 'prepared_food';
+  syn?: string[]; reg?: string[];
+  rawIsDry?: boolean;
+  defaultState?: StateCode;
+  subs?: Record<string, SubDef>;
+  /** noun: el sub reemplaza el nombre; adj: se añade como adjetivo; of: «<es> de <sub>» */
+  subMode?: 'noun' | 'adj' | 'of';
+  /** El sub es obligatorio (p. ej. «Fish» sin especie no es identificable). */
+  subRequired?: boolean;
+  cuts?: Record<string, CutDef>;
+  /** Registra cada sub también como cabeza (FNDDS omite el grupo: «Almonds»). */
+  promoteSubs?: boolean;
+}
+
+const H = (d: HeadDef): HeadDef => d;
+const keys = (...k: string[]) => k;
+
+// ------------------------------------------------------------------
+// Cabezas (primer segmento de la descripción)
+// ------------------------------------------------------------------
+export const HEADS: HeadDef[] = [
+  // ---------------- Carnes y aves ----------------
+  H({
+    keys: keys('chicken', 'chicken, broilers or fryers', 'chicken, broiler or fryers', 'chicken, broilers or fryers, meat only'),
+    es: 'Pollo', g: 'm', n: 's', cat: 'carnes', sub: 'pollo', syn: ['ave'],
+    cuts: {
+      'breast': { es: 'Pechuga de pollo', g: 'f', n: 's', syn: ['pechuga de ave', 'pechuga'] },
+      'thigh': { es: 'Contramuslo de pollo', g: 'm', n: 's', syn: ['muslo de pollo', 'trutro de pollo'] },
+      'drumstick': { es: 'Muslo de pollo', g: 'm', n: 's', syn: ['pierna de pollo', 'trutro de pollo'] },
+      'leg': { es: 'Pierna de pollo (muslo y contramuslo)', g: 'f', n: 's', syn: ['trutro de pollo'] },
+      'wing': { es: 'Ala de pollo', g: 'f', n: 's', syn: ['alitas de pollo'] },
+      'wings': { es: 'Ala de pollo', g: 'f', n: 's', syn: ['alitas de pollo'] },
+      'liver': { es: 'Hígado de pollo', g: 'm', n: 's' },
+      'livers': { es: 'Hígado de pollo', g: 'm', n: 's' },
+      'heart': { es: 'Corazón de pollo', g: 'm', n: 's' },
+      'hearts': { es: 'Corazón de pollo', g: 'm', n: 's' },
+      'gizzard': { es: 'Molleja de pollo', g: 'f', n: 's', syn: ['mollejas de pollo'] },
+      'gizzards': { es: 'Molleja de pollo', g: 'f', n: 's', syn: ['mollejas de pollo'] },
+      'neck': { es: 'Cuello de pollo', g: 'm', n: 's' },
+      'skin': { es: 'Piel de pollo', g: 'f', n: 's' },
+      'ground': { es: 'Pollo molido', g: 'm', n: 's', syn: ['carne molida de pollo'] },
+      'giblets': { es: 'Menudencias de pollo', g: 'f', n: 'p' },
+    },
+  }),
+  H({
+    keys: keys('turkey'), es: 'Pavo', g: 'm', n: 's', cat: 'carnes', sub: 'pavo',
+    cuts: {
+      'breast': { es: 'Pechuga de pavo', g: 'f', n: 's' },
+      'thigh': { es: 'Contramuslo de pavo', g: 'm', n: 's' },
+      'wing': { es: 'Ala de pavo', g: 'f', n: 's' },
+      'drumstick': { es: 'Muslo de pavo', g: 'm', n: 's' },
+      'liver': { es: 'Hígado de pavo', g: 'm', n: 's' },
+      'heart': { es: 'Corazón de pavo', g: 'm', n: 's' },
+      'gizzard': { es: 'Molleja de pavo', g: 'f', n: 's' },
+      'ground': { es: 'Pavo molido', g: 'm', n: 's', syn: ['carne molida de pavo'] },
+    },
+  }),
+  H({
+    keys: keys('beef'), es: 'Vacuno', g: 'm', n: 's', cat: 'carnes', sub: 'vacuno',
+    syn: ['carne de res', 'carne de vacuno', 'carne de vaca', 'res', 'buey'],
+    cuts: {
+      'shank crosscuts': { es: 'Osobuco de vacuno', g: 'm', n: 's', syn: ['osobuco', 'ossobuco'] },
+      'shank': { es: 'Jarrete de vacuno', g: 'm', n: 's', syn: ['jarrete'] },
+      'tenderloin': { es: 'Filete de vacuno (lomo fino)', g: 'm', n: 's', syn: ['lomo fino', 'solomillo de vacuno'] },
+      'ground': { es: 'Carne molida de vacuno', g: 'f', n: 's', syn: ['carne picada de vacuno', 'molida de vacuno'] },
+      'liver': { es: 'Hígado de vacuno', g: 'm', n: 's' },
+      'heart': { es: 'Corazón de vacuno', g: 'm', n: 's' },
+      'kidneys': { es: 'Riñones de vacuno', g: 'm', n: 'p' },
+      'tongue': { es: 'Lengua de vacuno', g: 'f', n: 's' },
+      'tripe': { es: 'Guatitas de vacuno (callos)', g: 'f', n: 'p', syn: ['callos', 'tripas'] },
+      'brain': { es: 'Sesos de vacuno', g: 'm', n: 'p' },
+      'brains': { es: 'Sesos de vacuno', g: 'm', n: 'p' },
+      'oxtail': { es: 'Rabo de vacuno', g: 'm', n: 's', syn: ['cola de buey', 'rabo de toro'] },
+      'short ribs': { es: 'Costillas cortas de vacuno', g: 'f', n: 'p' },
+    },
+  }),
+  H({
+    keys: keys('pork', 'pork, fresh'), es: 'Cerdo', g: 'm', n: 's', cat: 'carnes', sub: 'cerdo',
+    syn: ['carne de cerdo', 'chancho', 'puerco'],
+    cuts: {
+      'loin': { es: 'Lomo de cerdo', g: 'm', n: 's' },
+      'loin|center rib (chops or roasts)': { es: 'Chuleta de cerdo (centro de costillar)', g: 'f', n: 's', syn: ['chuleta de cerdo', 'chuleta'] },
+      'loin|center rib (chops)': { es: 'Chuleta de cerdo (centro de costillar)', g: 'f', n: 's', syn: ['chuleta de cerdo', 'chuleta'] },
+      'loin|center loin (chops)': { es: 'Chuleta de cerdo (lomo central)', g: 'f', n: 's', syn: ['chuleta de cerdo', 'chuleta'] },
+      'tenderloin': { es: 'Filete de cerdo (solomillo)', g: 'm', n: 's', syn: ['solomillo de cerdo'] },
+      'ground': { es: 'Cerdo molido', g: 'm', n: 's', syn: ['carne molida de cerdo'] },
+      'liver': { es: 'Hígado de cerdo', g: 'm', n: 's' },
+      'heart': { es: 'Corazón de cerdo', g: 'm', n: 's' },
+      'kidneys': { es: 'Riñones de cerdo', g: 'm', n: 'p' },
+      'shoulder': { es: 'Paleta de cerdo', g: 'f', n: 's' },
+      'spareribs': { es: 'Costillas de cerdo', g: 'f', n: 'p', syn: ['costillar de cerdo'] },
+      'leg (ham)': { es: 'Pierna de cerdo (jamón fresco)', g: 'f', n: 's' },
+      'bacon': { es: 'Tocino (bacon) de cerdo', g: 'm', n: 's', syn: ['panceta ahumada', 'beicon'] },
+    },
+  }),
+  H({
+    keys: keys('lamb', 'lamb, domestic', 'lamb, domestic, composite of trimmed retail cuts'),
+    es: 'Cordero', g: 'm', n: 's', cat: 'carnes', sub: 'cordero',
+    cuts: {
+      'leg': { es: 'Pierna de cordero', g: 'f', n: 's' },
+      'loin': { es: 'Lomo de cordero', g: 'm', n: 's' },
+      'shoulder': { es: 'Paleta de cordero', g: 'f', n: 's' },
+      'shank': { es: 'Jarrete de cordero', g: 'm', n: 's' },
+      'rib': { es: 'Costillar de cordero', g: 'm', n: 's' },
+      'ground': { es: 'Cordero molido', g: 'm', n: 's' },
+      'liver': { es: 'Hígado de cordero', g: 'm', n: 's' },
+    },
+  }),
+  H({ keys: keys('veal'), es: 'Ternera', g: 'f', n: 's', cat: 'carnes', sub: 'ternera', syn: ['vacuno joven', 'ternero'],
+    cuts: { 'liver': { es: 'Hígado de ternera', g: 'm', n: 's' }, 'ground': { es: 'Ternera molida', g: 'f', n: 's' } } }),
+  H({ keys: keys('duck', 'duck, domesticated'), es: 'Pato', g: 'm', n: 's', cat: 'carnes', sub: 'pato' }),
+  H({ keys: keys('goose', 'goose, domesticated'), es: 'Ganso', g: 'm', n: 's', cat: 'carnes', sub: 'ganso' }),
+  H({ keys: keys('rabbit', 'game meat, rabbit', 'rabbit, domesticated'), es: 'Conejo', g: 'm', n: 's', cat: 'carnes', sub: 'conejo' }),
+  H({ keys: keys('quail', 'quail, cooked, total edible'), es: 'Codorniz', g: 'f', n: 's', cat: 'carnes', sub: 'codorniz' }),
+  H({ keys: keys('goat'), es: 'Cabra', g: 'f', n: 's', cat: 'carnes', sub: 'cabra', syn: ['cabrito'] }),
+  H({ keys: keys('frankfurter', 'frankfurters', 'hot dog'), es: 'Vienesas', g: 'f', n: 'p', cat: 'carnes', sub: 'embutidos',
+    type: 'prepared_food', syn: ['salchichas', 'frankfurt', 'hot dog', 'completo'], defaultState: 'as_sold' }),
+  H({ keys: keys('bacon'), es: 'Tocino (bacon)', g: 'm', n: 's', cat: 'carnes', sub: 'embutidos', type: 'prepared_food',
+    syn: ['panceta ahumada', 'beicon'], defaultState: 'as_sold' }),
+  H({ keys: keys('ham', 'ham, sliced'), es: 'Jamón', g: 'm', n: 's', cat: 'carnes', sub: 'embutidos', type: 'prepared_food',
+    defaultState: 'as_sold' }),
+
+  // ---------------- Huevos y lácteos ----------------
+  H({
+    keys: keys('egg', 'eggs'), es: 'Huevo de gallina', g: 'm', n: 's', cat: 'huevos', sub: 'huevo', syn: ['huevo', 'huevos'],
+    cuts: {
+      'whole': { es: 'Huevo de gallina entero', g: 'm', n: 's', syn: ['huevo', 'huevos'] },
+      'yolk': { es: 'Yema de huevo', g: 'f', n: 's', syn: ['yema'] },
+      'white': { es: 'Clara de huevo', g: 'f', n: 's', syn: ['clara'] },
+    },
+  }),
+  H({ keys: keys('yogurt', 'yoghurt'), es: 'Yogur', g: 'm', n: 's', cat: 'lacteos', sub: 'yogur', syn: ['yogurt', 'yoghurt'], defaultState: 'as_sold' }),
+  H({ keys: keys('butter'), es: 'Mantequilla', g: 'f', n: 's', cat: 'lacteos', sub: 'mantequilla', type: 'ingredient', syn: ['manteca'], defaultState: 'as_sold' }),
+  H({
+    keys: keys('cheese'), es: 'Queso', g: 'm', n: 's', cat: 'lacteos', sub: 'queso', defaultState: 'as_sold',
+    subMode: 'noun', subRequired: true, promoteSubs: true,
+    subs: {
+      'cheddar': { es: 'Queso cheddar' }, 'mozzarella': { es: 'Queso mozzarella', syn: ['mozarela'] },
+      'parmesan': { es: 'Queso parmesano', syn: ['parmesano'] }, 'swiss': { es: 'Queso suizo (tipo emmental)', syn: ['emmental'] },
+      'feta': { es: 'Queso feta' }, 'ricotta': { es: 'Queso ricota', syn: ['ricotta', 'requesón'] },
+      'cottage': { es: 'Queso cottage', syn: ['requesón'] }, 'cream': { es: 'Queso crema', syn: ['queso filadelfia'] },
+      'blue': { es: 'Queso azul', syn: ['roquefort'] }, 'brie': { es: 'Queso brie' }, 'camembert': { es: 'Queso camembert' },
+      'provolone': { es: 'Queso provolone' }, 'gouda': { es: 'Queso gouda' }, 'edam': { es: 'Queso edam' },
+      'gruyere': { es: 'Queso gruyère' }, 'muenster': { es: 'Queso muenster' }, 'goat': { es: 'Queso de cabra' },
+      'monterey': { es: 'Queso Monterey Jack' }, 'colby': { es: 'Queso colby' }, 'havarti': { es: 'Queso havarti' },
+    },
+  }),
+  H({
+    keys: keys('milk'), es: 'Leche', g: 'f', n: 's', cat: 'lacteos', sub: 'leche', defaultState: 'as_sold', syn: ['leche de vaca'],
+  }),
+
+  // ---------------- Cereales, granos y pseudocereales ----------------
+  H({ keys: keys('rice'), es: 'Arroz', g: 'm', n: 's', cat: 'cereales', sub: 'arroz', rawIsDry: true }),
+  H({ keys: keys('oats'), es: 'Avena', g: 'f', n: 's', cat: 'cereales', sub: 'avena', rawIsDry: true, defaultState: 'dry_raw' }),
+  H({ keys: keys('quinoa'), es: 'Quinoa', g: 'f', n: 's', cat: 'cereales', sub: 'quinoa', rawIsDry: true, syn: ['quinua'] }),
+  H({ keys: keys('amaranth grain', 'amaranth'), es: 'Amaranto', g: 'm', n: 's', cat: 'cereales', sub: 'amaranto', rawIsDry: true }),
+  H({ keys: keys('buckwheat'), es: 'Trigo sarraceno', g: 'm', n: 's', cat: 'cereales', sub: 'trigo sarraceno', rawIsDry: true, syn: ['alforfón'] }),
+  H({ keys: keys('millet'), es: 'Mijo', g: 'm', n: 's', cat: 'cereales', sub: 'mijo', rawIsDry: true }),
+  H({ keys: keys('sorghum'), es: 'Sorgo', g: 'm', n: 's', cat: 'cereales', sub: 'sorgo', rawIsDry: true }),
+  H({ keys: keys('barley', 'barley, pearled'), es: 'Cebada', g: 'f', n: 's', cat: 'cereales', sub: 'cebada', rawIsDry: true }),
+  H({ keys: keys('rye'), es: 'Centeno', g: 'm', n: 's', cat: 'cereales', sub: 'centeno', rawIsDry: true }),
+  H({ keys: keys('bulgur'), es: 'Bulgur', g: 'm', n: 's', cat: 'cereales', sub: 'bulgur', rawIsDry: true }),
+  H({ keys: keys('couscous'), es: 'Cuscús', g: 'm', n: 's', cat: 'cereales', sub: 'cuscús', rawIsDry: true, syn: ['cous cous', 'couscous'] }),
+  H({ keys: keys('spelt'), es: 'Espelta', g: 'f', n: 's', cat: 'cereales', sub: 'espelta', rawIsDry: true }),
+  H({ keys: keys('teff'), es: 'Teff', g: 'm', n: 's', cat: 'cereales', sub: 'teff', rawIsDry: true }),
+  H({ keys: keys('wheat flour'), es: 'Harina de trigo', g: 'f', n: 's', cat: 'cereales', sub: 'harinas', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('wheat germ', 'wheat germ, crude'), es: 'Germen de trigo', g: 'm', n: 's', cat: 'cereales', sub: 'trigo', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('wheat bran', 'wheat bran, crude'), es: 'Salvado de trigo', g: 'm', n: 's', cat: 'cereales', sub: 'trigo', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('oat bran'), es: 'Salvado de avena', g: 'm', n: 's', cat: 'cereales', sub: 'avena', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('cornmeal'), es: 'Harina de maíz', g: 'f', n: 's', cat: 'cereales', sub: 'maíz', type: 'ingredient', defaultState: 'as_sold', syn: ['polenta'] }),
+  H({ keys: keys('pasta'), es: 'Fideos', g: 'm', n: 'p', cat: 'cereales', sub: 'pasta', rawIsDry: true, syn: ['pasta', 'tallarines', 'espaguetis', 'macarrones'] }),
+  H({ keys: keys('bread'), es: 'Pan', g: 'm', n: 's', cat: 'cereales', sub: 'pan', defaultState: 'as_sold' }),
+
+  // ---------------- Legumbres ----------------
+  H({ keys: keys('lentils'), es: 'Lentejas', g: 'f', n: 'p', cat: 'legumbres', sub: 'lentejas', rawIsDry: true, syn: ['lenteja'] }),
+  H({
+    keys: keys('chickpeas', 'chickpeas (garbanzo beans, bengal gram)'),
+    es: 'Garbanzos', g: 'm', n: 'p', cat: 'legumbres', sub: 'garbanzos', rawIsDry: true, syn: ['garbanzo'],
+  }),
+  H({
+    keys: keys('beans'), es: 'Porotos', g: 'm', n: 'p', cat: 'legumbres', sub: 'porotos', rawIsDry: true,
+    syn: ['frijoles', 'judías', 'alubias', 'habichuelas', 'poroto'], reg: ['frijol', 'judía', 'alubia', 'caraotas'],
+    subMode: 'adj', subRequired: true,
+    subs: {
+      'black': { es: 'negro' }, 'white': { es: 'blanco' }, 'small white': { es: 'blanco pequeño' },
+      'navy': { es: 'blanco pequeño (navy)' }, 'great northern': { es: 'blanco Great Northern' },
+      'kidney': { es: 'kidney (rojo)' }, 'red kidney': { es: 'kidney (rojo)' }, 'pinto': { es: 'pinto' },
+      'pink': { es: 'rosado' }, 'yellow': { es: 'amarillo' }, 'adzuki': { es: 'aduki (adzuki)' },
+      'mung': { es: 'mungo (mung)' }, 'lima': { es: 'lima (pallar)', syn: ['pallares'] },
+      'cranberry (roman)': { es: 'cranberry (borlotti)' }, 'french': { es: 'francés' },
+      'snap, green': { rawIsDry: false, es: 'verde (ejotes / judías verdes)', syn: ['ejotes', 'judías verdes', 'vainitas', 'chauchas'] },
+      'snap, yellow': { rawIsDry: false, es: 'amarillo (vainitas amarillas)' },
+    },
+  }),
+  H({
+    keys: keys('peas'), es: 'Arvejas', g: 'f', n: 'p', cat: 'legumbres', sub: 'arvejas', rawIsDry: false,
+    syn: ['guisantes', 'chícharos'], reg: ['arveja', 'guisante', 'chícharo'],
+    subMode: 'adj', subRequired: true,
+    subs: {
+      'green': { es: 'verde' }, 'split': { es: 'partido', rawIsDry: true },
+      'edible-podded': { es: 'con vaina comestible (tirabeques)' },
+    },
+  }),
+  H({ keys: keys('cowpeas'), es: 'Caupí (frijol de ojo negro)', g: 'm', n: 's', cat: 'legumbres', sub: 'caupí', rawIsDry: true }),
+  H({ keys: keys('pigeon peas'), es: 'Gandules (guandú)', g: 'm', n: 'p', cat: 'legumbres', sub: 'gandules', rawIsDry: true }),
+  H({ keys: keys('lupins'), es: 'Lupinos (altramuces)', g: 'm', n: 'p', cat: 'legumbres', sub: 'lupinos', rawIsDry: true, syn: ['altramuces', 'chochos', 'tarwi'] }),
+  H({ keys: keys('broadbeans (fava beans)', 'broadbeans', 'fava beans'), es: 'Habas', g: 'f', n: 'p', cat: 'legumbres', sub: 'habas', rawIsDry: true, syn: ['haba'] }),
+  H({ keys: keys('soybeans'), es: 'Soya (soja)', g: 'f', n: 's', cat: 'legumbres', sub: 'soya', rawIsDry: true, syn: ['soja'] }),
+  H({ keys: keys('tofu'), es: 'Tofu', g: 'm', n: 's', cat: 'legumbres', sub: 'derivados de soya', defaultState: 'as_sold' }),
+  H({ keys: keys('tempeh'), es: 'Tempeh', g: 'm', n: 's', cat: 'legumbres', sub: 'derivados de soya', defaultState: 'as_sold' }),
+  H({ keys: keys('natto'), es: 'Natto', g: 'm', n: 's', cat: 'legumbres', sub: 'derivados de soya', defaultState: 'fermented' }),
+  H({ keys: keys('miso'), es: 'Miso', g: 'm', n: 's', cat: 'legumbres', sub: 'derivados de soya', defaultState: 'fermented', type: 'ingredient' }),
+  H({ keys: keys('hummus', 'hummus, commercial'), es: 'Hummus de garbanzos', g: 'm', n: 's', cat: 'legumbres', sub: 'hummus', type: 'prepared_food', defaultState: 'prepared', syn: ['humus'] }),
+
+  // ---------------- Frutas ----------------
+  ...fruit(['apple', 'apples'], 'Manzana', 'f', 'manzana'),
+  ...fruit(['apricot', 'apricots'], 'Damasco', 'm', 'damasco', ['albaricoque', 'chabacano']),
+  ...fruit(['avocado', 'avocados'], 'Palta', 'f', 'palta', ['aguacate']),
+  ...fruit(['banana', 'bananas'], 'Plátano (banana)', 'm', 'plátano', ['banana', 'banano', 'guineo']),
+  ...fruit(['plantain', 'plantains'], 'Plátano macho', 'm', 'plátano macho', ['plátano para cocinar']),
+  ...fruit(['blackberries', 'blackberry'], 'Mora', 'f', 'mora', ['zarzamora']),
+  ...fruit(['blueberries', 'blueberry'], 'Arándano', 'm', 'arándano', ['mirtilo']),
+  ...fruit(['raspberries', 'raspberry'], 'Frambuesa', 'f', 'frambuesa'),
+  ...fruit(['strawberries', 'strawberry'], 'Frutilla', 'f', 'frutilla', ['fresa']),
+  ...fruit(['cranberries', 'cranberry'], 'Arándano rojo (cranberry)', 'm', 'arándano rojo'),
+  ...fruit(['cherries', 'cherry'], 'Cereza', 'f', 'cereza'),
+  ...fruit(['dates'], 'Dátil', 'm', 'dátil', ['datil']),
+  ...fruit(['figs', 'fig'], 'Higo', 'm', 'higo'),
+  ...fruit(['grapes', 'grape'], 'Uva', 'f', 'uva'),
+  ...fruit(['grapefruit'], 'Pomelo', 'm', 'pomelo', ['toronja']),
+  ...fruit(['guavas', 'guava'], 'Guayaba', 'f', 'guayaba'),
+  ...fruit(['kiwifruit', 'kiwi'], 'Kiwi', 'm', 'kiwi'),
+  ...fruit(['lemons', 'lemon'], 'Limón', 'm', 'limón'),
+  ...fruit(['limes', 'lime'], 'Lima (limón de pica)', 'f', 'lima', ['limón de pica']),
+  ...fruit(['mangos', 'mango'], 'Mango', 'm', 'mango'),
+  ...fruit(['nectarines', 'nectarine'], 'Nectarina', 'f', 'nectarina', ['nectarín']),
+  ...fruit(['oranges', 'orange'], 'Naranja', 'f', 'naranja'),
+  ...fruit(['papayas', 'papaya'], 'Papaya', 'f', 'papaya'),
+  ...fruit(['passion-fruit', 'passion fruit'], 'Maracuyá', 'm', 'maracuyá', ['parchita', 'fruta de la pasión']),
+  ...fruit(['peaches', 'peach'], 'Durazno', 'm', 'durazno', ['melocotón']),
+  ...fruit(['pears', 'pear'], 'Pera', 'f', 'pera'),
+  ...fruit(['pineapple'], 'Piña', 'f', 'piña', ['ananá', 'ananás']),
+  ...fruit(['plums', 'plum'], 'Ciruela', 'f', 'ciruela'),
+  ...fruit(['pomegranates', 'pomegranate'], 'Granada', 'f', 'granada'),
+  ...fruit(['persimmons, japanese', 'persimmons'], 'Caqui', 'm', 'caqui', ['kaki']),
+  ...fruit(['tangerines', 'tangerine', 'mandarin oranges'], 'Mandarina', 'f', 'mandarina'),
+  ...fruit(['clementines'], 'Clementina', 'f', 'clementina'),
+  ...fruit(['litchis', 'lychee'], 'Lichi', 'm', 'lichi', ['lychee']),
+  ...fruit(['watermelon'], 'Sandía', 'f', 'sandía'),
+  ...fruit(['melons, cantaloupe', 'cantaloupe'], 'Melón cantalupo', 'm', 'melón'),
+  ...fruit(['melons, honeydew', 'honeydew'], 'Melón verde (honeydew)', 'm', 'melón'),
+  ...fruit(['raisins'], 'Pasas de uva', 'f', 'pasas', ['uvas pasas', 'pasas']),
+  ...fruit(['prunes', 'prunes, dried'], 'Ciruelas pasas', 'f', 'ciruela', ['ciruelas secas']),
+
+  // ---------------- Verduras, tubérculos y hongos ----------------
+  ...veg(['artichokes', 'artichoke'], 'Alcachofa', 'f', 'alcachofa'),
+  ...veg(['arugula'], 'Rúcula', 'f', 'rúcula', ['arúgula']),
+  ...veg(['asparagus'], 'Espárragos', 'm', 'espárragos', [], 'p'),
+  ...veg(['beets', 'beet'], 'Betarraga', 'f', 'betarraga', ['remolacha', 'betabel']),
+  ...veg(['broccoli'], 'Brócoli', 'm', 'brócoli', ['brécol']),
+  ...veg(['brussels sprouts'], 'Repollitos de Bruselas', 'm', 'repollitos de Bruselas', ['coles de Bruselas'], 'p'),
+  ...veg(['cabbage'], 'Repollo', 'm', 'repollo', ['col']),
+  ...veg(['carrots', 'carrot'], 'Zanahoria', 'f', 'zanahoria'),
+  ...veg(['cauliflower'], 'Coliflor', 'f', 'coliflor'),
+  ...veg(['celery'], 'Apio', 'm', 'apio'),
+  ...veg(['swiss chard', 'chard'], 'Acelga', 'f', 'acelga'),
+  ...veg(['collards'], 'Berza (col verde)', 'f', 'berza'),
+  ...veg(['kale'], 'Kale (col rizada)', 'f', 'kale', ['col rizada', 'berza rizada']),
+  ...veg(['cucumber', 'cucumbers'], 'Pepino', 'm', 'pepino'),
+  ...veg(['eggplant'], 'Berenjena', 'f', 'berenjena'),
+  ...veg(['garlic'], 'Ajo', 'm', 'ajo'),
+  ...veg(['leeks', 'leek'], 'Puerro', 'm', 'puerro', ['poro']),
+  ...veg(['okra'], 'Okra (quingombó)', 'f', 'okra', ['quimbombó', 'gombo']),
+  ...veg(['onions'], 'Cebolla', 'f', 'cebolla'),
+  ...veg(['spinach'], 'Espinaca', 'f', 'espinaca'),
+  ...veg(['tomatoes', 'tomato'], 'Tomate', 'm', 'tomate'),
+  ...veg(['radishes'], 'Rábano', 'm', 'rábano'),
+  ...veg(['turnips'], 'Nabo', 'm', 'nabo'),
+  ...veg(['parsnips'], 'Chirivía', 'f', 'chirivía'),
+  ...veg(['pumpkin'], 'Zapallo (calabaza)', 'm', 'zapallo', ['calabaza']),
+  ...veg(['corn, sweet, yellow', 'corn, sweet, white', 'corn, sweet'], 'Choclo (maíz dulce)', 'm', 'choclo', ['maíz dulce', 'elote', 'mazorca']),
+  ...veg(['lettuce, cos or romaine', 'lettuce, romaine'], 'Lechuga romana', 'f', 'lechuga'),
+  ...veg(['lettuce, iceberg (includes crisphead types)', 'lettuce, iceberg'], 'Lechuga americana (iceberg)', 'f', 'lechuga'),
+  ...veg(['lettuce, green leaf'], 'Lechuga de hoja verde', 'f', 'lechuga'),
+  ...veg(['lettuce, red leaf'], 'Lechuga de hoja roja', 'f', 'lechuga'),
+  ...veg(['squash, summer, zucchini, includes skin', 'squash, summer, zucchini'], 'Zapallo italiano (zucchini)', 'm', 'zapallo italiano', ['calabacín', 'zucchini', 'zapallito']),
+  ...veg(['squash, winter, butternut'], 'Zapallo butternut', 'm', 'zapallo', ['calabaza butternut']),
+  ...veg(['peppers, sweet, red'], 'Pimentón rojo', 'm', 'pimentón', ['pimiento rojo', 'morrón rojo']),
+  ...veg(['peppers, sweet, green'], 'Pimentón verde', 'm', 'pimentón', ['pimiento verde', 'morrón verde']),
+  ...veg(['peppers, sweet, yellow'], 'Pimentón amarillo', 'm', 'pimentón', ['pimiento amarillo']),
+  ...veg(['peppers, jalapeno'], 'Jalapeño', 'm', 'ají', ['chile jalapeño']),
+  ...tuber(['potatoes', 'potato'], 'Papa', 'f', 'papa', ['patata']),
+  ...tuber(['sweet potato', 'sweet potatoes'], 'Camote (batata)', 'm', 'camote', ['boniato', 'batata']),
+  ...tuber(['cassava'], 'Yuca (mandioca)', 'f', 'yuca', ['mandioca']),
+  ...tuber(['yam'], 'Ñame', 'm', 'ñame'),
+  ...tuber(['taro'], 'Taro', 'm', 'taro'),
+  ...tuber(['yautia (tannier)', 'yautia'], 'Malanga (yautía)', 'f', 'malanga'),
+  ...tuber(['jicama', 'yambean (jicama)'], 'Jícama', 'f', 'jícama'),
+  ...tuber(['celeriac'], 'Apio nabo', 'm', 'apio nabo'),
+  ...tuber(['rutabagas'], 'Colinabo (rutabaga)', 'm', 'colinabo'),
+  H({
+    keys: keys('mushrooms'), es: 'Champiñones', g: 'm', n: 'p', cat: 'hongos', sub: 'hongos',
+    syn: ['hongos', 'setas', 'champiñón'], subMode: 'adj', subRequired: true,
+    subs: {
+      'white': { es: 'blanco' }, 'brown, italian, or crimini': { es: 'marrón (cremini)' },
+      'portabella': { es: 'portobello' }, 'shiitake': { es: 'shiitake' }, 'oyster': { es: 'ostra (orellana)' },
+      'enoki': { es: 'enoki' }, 'maitake': { es: 'maitake' }, 'morel': { es: 'morilla' }, 'chanterelle': { es: 'rebozuelo (chanterelle)' },
+    },
+  }),
+
+  // ---------------- Frutos secos y semillas ----------------
+  H({
+    keys: keys('nuts'), es: 'Frutos secos', g: 'm', n: 'p', cat: 'frutos_secos_semillas', sub: 'frutos secos',
+    defaultState: 'raw', subMode: 'noun', subRequired: true, promoteSubs: true,
+    subs: {
+      'almonds': { es: 'Almendras', g: 'f', n: 'p' }, 'walnuts, english': { es: 'Nueces', g: 'f', n: 'p', syn: ['nuez', 'nueces inglesas'] },
+      'walnuts, black, dried': { es: 'Nueces negras', g: 'f', n: 'p' },
+      'cashew nuts': { es: 'Castañas de cajú (anacardos)', g: 'f', n: 'p', syn: ['anacardos', 'marañón', 'nuez de cajú'] },
+      'hazelnuts or filberts': { es: 'Avellanas', g: 'f', n: 'p' }, 'pecans': { es: 'Nueces pecanas', g: 'f', n: 'p', syn: ['pecanas'] },
+      'pistachio nuts': { es: 'Pistachos', g: 'm', n: 'p' }, 'macadamia nuts': { es: 'Nueces de macadamia', g: 'f', n: 'p', syn: ['macadamias'] },
+      'brazilnuts, dried, unblanched': { es: 'Nueces de Brasil', g: 'f', n: 'p', syn: ['castañas de Pará'] },
+      'pine nuts, dried': { es: 'Piñones', g: 'm', n: 'p' },
+      'chestnuts, european, raw, unpeeled': { es: 'Castañas europeas', g: 'f', n: 'p' },
+      'coconut meat, raw': { es: 'Coco (pulpa fresca)', g: 'm', n: 's', syn: ['coco'] },
+    },
+  }),
+  H({ keys: keys('peanuts', 'peanuts, all types'), es: 'Maní', g: 'm', n: 's', cat: 'frutos_secos_semillas', sub: 'maní', defaultState: 'raw', syn: ['cacahuate', 'cacahuete'] }),
+  H({
+    keys: keys('seeds'), es: 'Semillas', g: 'f', n: 'p', cat: 'frutos_secos_semillas', sub: 'semillas',
+    defaultState: 'raw', subMode: 'noun', subRequired: true, promoteSubs: true,
+    subs: {
+      'sunflower seed kernels': { es: 'Semillas de girasol', g: 'f', n: 'p', syn: ['pepitas de girasol', 'maravilla'] },
+      'pumpkin and squash seed kernels': { es: 'Semillas de zapallo (pepitas)', g: 'f', n: 'p', syn: ['pepas de zapallo', 'pepitas de calabaza'] },
+      'sesame seeds': { es: 'Semillas de sésamo (ajonjolí)', g: 'f', n: 'p', syn: ['ajonjolí', 'sésamo'] },
+      'flaxseed': { es: 'Semillas de linaza (lino)', g: 'f', n: 'p', syn: ['linaza', 'lino'] },
+      'chia seeds': { es: 'Semillas de chía', g: 'f', n: 'p', syn: ['chía'] },
+      'hemp seed': { es: 'Semillas de cáñamo', g: 'f', n: 'p' },
+      'poppy seeds': { es: 'Semillas de amapola', g: 'f', n: 'p' },
+      'sesame butter, tahini': { es: 'Tahini (pasta de sésamo)', g: 'm', n: 's', syn: ['tahina'] },
+    },
+  }),
+
+  // ---------------- Aceites y grasas ----------------
+  H({
+    keys: keys('oil'), es: 'Aceite', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'aceites', type: 'ingredient',
+    defaultState: 'as_sold', subMode: 'of', subRequired: true, promoteSubs: false,
+    subs: {
+      'olive': { es: 'oliva' }, 'olive, salad or cooking': { es: 'oliva' }, 'canola': { es: 'canola' },
+      'corn': { es: 'maíz' }, 'corn, industrial and retail, all purpose salad or cooking': { es: 'maíz' },
+      'soybean': { es: 'soya' }, 'soybean, salad or cooking': { es: 'soya' }, 'coconut': { es: 'coco' },
+      'palm': { es: 'palma' }, 'peanut': { es: 'maní' }, 'peanut, salad or cooking': { es: 'maní' },
+      'sesame, salad or cooking': { es: 'sésamo' }, 'safflower, salad or cooking, high oleic (primary safflower oil of commerce)': { es: 'cártamo alto oleico' },
+      'cottonseed, salad or cooking': { es: 'semilla de algodón' }, 'walnut': { es: 'nuez' }, 'avocado': { es: 'palta' },
+      'grapeseed': { es: 'semilla de uva' }, 'rice bran': { es: 'salvado de arroz' }, 'almond': { es: 'almendra' },
+      'flaxseed, cold pressed': { es: 'linaza (prensado en frío)' },
+    },
+  }),
+  H({ keys: keys('lard'), es: 'Manteca de cerdo', g: 'f', n: 's', cat: 'aceites_grasas', sub: 'grasas animales', type: 'ingredient', defaultState: 'as_sold', syn: ['grasa de cerdo'] }),
+
+  // ---------------- Pescados y mariscos ----------------
+  H({
+    keys: keys('fish'), es: 'Pescado', g: 'm', n: 's', cat: 'pescados_mariscos', sub: 'pescados',
+    subMode: 'noun', subRequired: true, promoteSubs: true,
+    subs: {
+      'salmon': { es: 'Salmón', g: 'm', n: 's' }, 'tuna': { es: 'Atún', g: 'm', n: 's' },
+      'sardine': { es: 'Sardinas', g: 'f', n: 'p', syn: ['sardina'] }, 'mackerel': { es: 'Caballa (macarela)', g: 'f', n: 's' },
+      'herring': { es: 'Arenque', g: 'm', n: 's' }, 'anchovy': { es: 'Anchoas', g: 'f', n: 'p', syn: ['anchoa', 'boquerones'] },
+      'cod': { es: 'Bacalao', g: 'm', n: 's' }, 'haddock': { es: 'Eglefino (haddock)', g: 'm', n: 's' },
+      'tilapia': { es: 'Tilapia', g: 'f', n: 's' }, 'trout': { es: 'Trucha', g: 'f', n: 's' },
+      'catfish': { es: 'Bagre', g: 'm', n: 's' }, 'halibut': { es: 'Halibut (fletán)', g: 'm', n: 's' },
+      'swordfish': { es: 'Pez espada', g: 'm', n: 's' }, 'carp': { es: 'Carpa', g: 'f', n: 's' },
+      'perch': { es: 'Perca', g: 'f', n: 's' }, 'pollock': { es: 'Abadejo de Alaska (pollock)', g: 'm', n: 's' },
+      'snapper': { es: 'Pargo', g: 'm', n: 's' }, 'eel': { es: 'Anguila', g: 'f', n: 's' },
+      'flatfish (flounder and sole species)': { es: 'Lenguado', g: 'm', n: 's' },
+    },
+  }),
+  H({
+    keys: keys('crustaceans'), es: 'Crustáceos', g: 'm', n: 'p', cat: 'pescados_mariscos', sub: 'crustáceos',
+    subMode: 'noun', subRequired: true, promoteSubs: true,
+    subs: {
+      'shrimp': { es: 'Camarones (gambas)', g: 'm', n: 'p', syn: ['gambas', 'langostinos', 'camarón'] },
+      'shrimp, mixed species': { es: 'Camarones (gambas)', g: 'm', n: 'p', syn: ['gambas', 'camarón'] },
+      'crab, blue': { es: 'Jaiba azul (cangrejo azul)', g: 'f', n: 's', syn: ['cangrejo'] },
+      'crab, alaska king': { es: 'Cangrejo real de Alaska', g: 'm', n: 's' },
+      'lobster, northern': { es: 'Langosta del norte (bogavante)', g: 'f', n: 's', syn: ['bogavante'] },
+      'crayfish, mixed species, wild': { es: 'Cangrejo de río', g: 'm', n: 's' },
+    },
+  }),
+  H({
+    keys: keys('mollusks'), es: 'Moluscos', g: 'm', n: 'p', cat: 'pescados_mariscos', sub: 'moluscos',
+    subMode: 'noun', subRequired: true, promoteSubs: true,
+    subs: {
+      'clam, mixed species': { es: 'Almejas', g: 'f', n: 'p' }, 'mussel, blue': { es: 'Choritos (mejillones)', g: 'm', n: 'p', syn: ['mejillones'] },
+      'oyster, eastern, wild': { es: 'Ostras', g: 'f', n: 'p' }, 'oyster, pacific': { es: 'Ostras del Pacífico', g: 'f', n: 'p' },
+      'scallop, mixed species': { es: 'Vieiras (ostiones)', g: 'f', n: 'p', syn: ['ostiones'] },
+      'squid, mixed species': { es: 'Calamar', g: 'm', n: 's', syn: ['calamares'] }, 'octopus, common': { es: 'Pulpo', g: 'm', n: 's' },
+    },
+  }),
+
+  // ---------------- Hierbas y especias ----------------
+  H({
+    keys: keys('spices'), es: 'Especias', g: 'f', n: 'p', cat: 'hierbas_especias', sub: 'especias', type: 'ingredient',
+    defaultState: 'as_sold', subMode: 'noun', subRequired: true, promoteSubs: false,
+    subs: {
+      'pepper, black': { es: 'Pimienta negra', g: 'f', n: 's' }, 'cinnamon': { es: 'Canela', g: 'f', n: 's' },
+      'turmeric': { es: 'Cúrcuma', g: 'f', n: 's' }, 'cumin seed': { es: 'Comino (semillas)', g: 'm', n: 's' },
+      'paprika': { es: 'Pimentón (paprika)', g: 'm', n: 's' }, 'oregano': { es: 'Orégano', g: 'm', n: 's' },
+      'garlic powder': { es: 'Ajo en polvo', g: 'm', n: 's' }, 'onion powder': { es: 'Cebolla en polvo', g: 'f', n: 's' },
+      'ginger': { es: 'Jengibre', g: 'm', n: 's', syn: ['kion'] }, 'cloves': { es: 'Clavo de olor', g: 'm', n: 's' },
+      'nutmeg': { es: 'Nuez moscada', g: 'f', n: 's' }, 'chili powder': { es: 'Chile en polvo', g: 'm', n: 's', syn: ['ají en polvo'] },
+      'pepper, red or cayenne': { es: 'Pimienta de cayena', g: 'f', n: 's' }, 'coriander seed': { es: 'Cilantro (semillas)', g: 'm', n: 's' },
+      'curry powder': { es: 'Curry en polvo', g: 'm', n: 's' }, 'mustard seed, ground': { es: 'Mostaza (semilla molida)', g: 'f', n: 's' },
+      'thyme': { es: 'Tomillo', g: 'm', n: 's' }, 'rosemary': { es: 'Romero', g: 'm', n: 's' }, 'basil': { es: 'Albahaca', g: 'f', n: 's' },
+      'bay leaf': { es: 'Laurel (hoja)', g: 'm', n: 's' }, 'saffron': { es: 'Azafrán', g: 'm', n: 's' },
+      'cardamom': { es: 'Cardamomo', g: 'm', n: 's' }, 'fennel seed': { es: 'Hinojo (semillas)', g: 'm', n: 's' },
+      'sage': { es: 'Salvia', g: 'f', n: 's' }, 'parsley': { es: 'Perejil', g: 'm', n: 's' }, 'dill weed': { es: 'Eneldo', g: 'm', n: 's' },
+    },
+  }),
+  H({ keys: keys('salt, table', 'salt'), es: 'Sal de mesa', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'sal', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('parsley, fresh'), es: 'Perejil fresco', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('coriander (cilantro) leaves, raw', 'cilantro, raw'), es: 'Cilantro fresco', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw', syn: ['culantro'] }),
+  H({ keys: keys('basil, fresh'), es: 'Albahaca fresca', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('peppermint, fresh', 'spearmint, fresh'), es: 'Menta fresca', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw', syn: ['hierbabuena'] }),
+  H({ keys: keys('chives, raw'), es: 'Cebollín (cebollino)', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+
+  // ---------------- Bebidas ----------------
+  H({
+    keys: keys('beverages'), es: 'Bebida', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas', defaultState: 'as_sold',
+    subMode: 'noun', subRequired: true,
+    subs: {
+      'coffee, brewed, prepared with tap water': { es: 'Café preparado (infusión)', g: 'm', n: 's', syn: ['café'] },
+      'tea, black, brewed, prepared with tap water': { es: 'Té negro preparado', g: 'm', n: 's', syn: ['té'] },
+      'tea, green, brewed, regular': { es: 'Té verde preparado', g: 'm', n: 's', syn: ['té'] },
+      'carbonated, cola, contains caffeine': { es: 'Bebida gaseosa tipo cola', g: 'f', n: 's', syn: ['cola', 'gaseosa', 'refresco', 'bebida'] },
+      'water, tap, drinking': { es: 'Agua potable', g: 'f', n: 's', syn: ['agua'] },
+      'water, bottled, generic': { es: 'Agua embotellada', g: 'f', n: 's', syn: ['agua'] },
+      'almond milk, unsweetened, shelf stable': { es: 'Leche de almendras sin azúcar', g: 'f', n: 's', syn: ['bebida de almendras'] },
+    },
+  }),
+  H({ keys: keys('orange juice'), es: 'Jugo de naranja', g: 'm', n: 's', cat: 'bebidas', sub: 'jugos', syn: ['zumo de naranja'], defaultState: 'as_sold' }),
+  H({ keys: keys('apple juice'), es: 'Jugo de manzana', g: 'm', n: 's', cat: 'bebidas', sub: 'jugos', syn: ['zumo de manzana'], defaultState: 'as_sold' }),
+  H({ keys: keys('grape juice'), es: 'Jugo de uva', g: 'm', n: 's', cat: 'bebidas', sub: 'jugos', syn: ['zumo de uva'], defaultState: 'as_sold' }),
+  H({ keys: keys('lemon juice'), es: 'Jugo de limón', g: 'm', n: 's', cat: 'bebidas', sub: 'jugos', syn: ['zumo de limón'], defaultState: 'as_sold' }),
+  H({ keys: keys('coconut water'), es: 'Agua de coco', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas vegetales', defaultState: 'as_sold' }),
+  H({ keys: keys('alcoholic beverage, beer, regular, all'), es: 'Cerveza', g: 'f', n: 's', cat: 'bebidas', sub: 'alcohólicas', defaultState: 'as_sold' }),
+  H({ keys: keys('alcoholic beverage, wine, table, red'), es: 'Vino tinto', g: 'm', n: 's', cat: 'bebidas', sub: 'alcohólicas', defaultState: 'as_sold' }),
+  H({ keys: keys('alcoholic beverage, wine, table, white'), es: 'Vino blanco', g: 'm', n: 's', cat: 'bebidas', sub: 'alcohólicas', defaultState: 'as_sold' }),
+
+  // ---------------- Otros ingredientes ----------------
+  H({ keys: keys('honey'), es: 'Miel', g: 'f', n: 's', cat: 'otros_ingredientes', sub: 'endulzantes', type: 'ingredient', defaultState: 'as_sold', syn: ['miel de abeja'] }),
+  H({ keys: keys('sugars, granulated', 'sugar, granulated'), es: 'Azúcar blanca', g: 'm', n: 's', cat: 'otros_ingredientes', sub: 'endulzantes', type: 'ingredient', defaultState: 'as_sold', syn: ['azúcar', 'azúcar granulada'] }),
+  H({ keys: keys('sugars, brown'), es: 'Azúcar morena', g: 'm', n: 's', cat: 'otros_ingredientes', sub: 'endulzantes', type: 'ingredient', defaultState: 'as_sold', syn: ['azúcar'] }),
+  H({ keys: keys('molasses'), es: 'Melaza', g: 'f', n: 's', cat: 'otros_ingredientes', sub: 'endulzantes', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('syrups, maple'), es: 'Jarabe de arce', g: 'm', n: 's', cat: 'otros_ingredientes', sub: 'endulzantes', type: 'ingredient', defaultState: 'as_sold', syn: ['miel de maple'] }),
+  H({ keys: keys('cocoa, dry powder, unsweetened'), es: 'Cacao en polvo sin azúcar', g: 'm', n: 's', cat: 'otros_ingredientes', sub: 'cacao', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('seaweed, kelp', 'seaweed, kelp, raw'), es: 'Alga kelp', g: 'f', n: 's', cat: 'verduras', sub: 'algas', defaultState: 'raw', syn: ['cochayuyo', 'algas'] }),
+  H({ keys: keys('seaweed, spirulina', 'seaweed, spirulina, dried'), es: 'Espirulina', g: 'f', n: 's', cat: 'verduras', sub: 'algas', defaultState: 'dried' }),
+];
+
+function fruit(k: string[], es: string, g: Gender, sub: string, syn: string[] = []): HeadDef[] {
+  return [H({ keys: k, es, g, n: 's', cat: 'frutas', sub, syn })];
+}
+function veg(k: string[], es: string, g: Gender, sub: string, syn: string[] = [], n: Num = 's'): HeadDef[] {
+  return [H({ keys: k, es, g, n, cat: 'verduras', sub, syn })];
+}
+function tuber(k: string[], es: string, g: Gender, sub: string, syn: string[] = []): HeadDef[] {
+  return [H({ keys: k, es, g, n: 's', cat: 'tuberculos_raices', sub, syn })];
+}
+
+// ------------------------------------------------------------------
+// Modificadores (segmentos posteriores al primero)
+// ------------------------------------------------------------------
+export type ModKind = 'state' | 'variety' | 'note' | 'part' | 'ignore' | 'flag';
+
+export interface ModDef {
+  kind: ModKind;
+  /** Texto en español. Se flexiona en género/número si termina en -o. */
+  es?: string;
+  inv?: boolean;
+  state?: StateCode;
+  /** Adjetivo propio del estado cuando difiere del estándar (p. ej. «tostado»). */
+  adj?: string;
+  flags?: Array<'canned' | 'drained' | 'cooked' | 'boiled' | 'dry' | 'unsalted'>;
+}
+
+const S = (state: StateCode, adj?: string): ModDef => ({ kind: 'state', state, adj });
+const V = (es: string, inv = false): ModDef => ({ kind: 'variety', es, inv });
+const N = (es: string, flags?: ModDef['flags']): ModDef => ({ kind: 'note', es, flags });
+const P = (es: string): ModDef => ({ kind: 'part', es });
+const IGN: ModDef = { kind: 'ignore' };
+
+export const MODS: Record<string, ModDef> = {
+  // Estado
+  'raw': S('raw'), 'uncooked': S('raw'), 'fresh': IGN, 'dry': { kind: 'flag', flags: ['dry'] }, 'dried': S('dried'),
+  'dehydrated': S('dried'), 'cooked': { kind: 'flag', flags: ['cooked'] }, 'boiled': { kind: 'flag', flags: ['boiled'] },
+  'steamed': S('steamed'), 'baked': S('baked'), 'roasted': S('roasted'), 'oven-roasted': S('roasted'),
+  'fried': S('fried'), 'pan-fried': S('fried'), 'deep-fried': S('fried'), 'stir-fried': S('fried'),
+  'broiled': S('grilled'), 'grilled': S('grilled'), 'frozen': S('frozen'), 'sprouted': S('sprouted_raw'),
+  'fermented': S('fermented'), 'pickled': S('pickled'), 'smoked': S('smoked'),
+  'braised': S('cooked'), 'stewed': S('cooked'), 'simmered': S('cooked'), 'microwaved': S('cooked'),
+  'hard-boiled': S('boiled'), 'scrambled': S('fried'), 'poached': S('cooked'), 'heated': S('cooked'), 'unheated': S('as_sold'),
+  'dry roasted': S('roasted', 'tostado'), 'oil roasted': S('roasted', 'tostado en aceite'),
+  'toasted': S('baked', 'tostado'),
+  'canned': { kind: 'flag', flags: ['canned'] }, 'drained': { kind: 'flag', flags: ['drained'] },
+  'drained solids': { kind: 'flag', flags: ['drained'] }, 'solids and liquids': { kind: 'flag', flags: ['canned'] },
+  'canned, drained solids': { kind: 'flag', flags: ['canned', 'drained'] },
+  'canned in oil': N('en aceite', ['canned']), 'canned in water': N('en agua', ['canned']),
+  'canned in oil, drained solids': N('en aceite', ['canned', 'drained']), 'canned in water, drained solids': N('en agua', ['canned', 'drained']),
+  'drained solids with bone': N('con hueso', ['drained']), 'drained solids without bone': N('sin hueso', ['drained']),
+  'packed in water': N('en agua', ['canned']), 'packed in oil': N('en aceite', ['canned']),
+  'without added salt': N('sin sal agregada'), 'all classes': IGN,
+  // Neutros (no cambian la identidad del alimento)
+  'mature seeds': IGN, 'broilers or fryers': IGN, 'domestic': IGN, 'all types': IGN, 'all varieties': IGN,
+  'all commercial varieties': IGN, 'year round average': IGN, 'includes skin': IGN, 'regular': IGN,
+  'commercially prepared': N('comercial'), 'variety meats and by-products': IGN, 'fluid': IGN, 'composite of trimmed retail cuts': IGN,
+  'salad or cooking': IGN, 'total edible': IGN, 'edible portion': IGN, 'mixed species': IGN, 'wild': V('silvestre'),
+  // Partes / cortes
+  'with skin': P('con piel'), 'without skin': P('sin piel'), 'skinless': P('sin piel'), 'skin only': P('solo piel'),
+  'meat only': P('solo carne'), 'meat and skin': P('con piel'), 'bone-in': P('con hueso'), 'boneless': P('sin hueso'),
+  'separable lean only': P('solo magro'), 'separable lean and fat': P('magro con grasa'), 'separable fat': P('solo grasa'),
+  'lean only': P('solo magro'), 'lean and fat': P('magro con grasa'), 'with bone': P('con hueso'), 'without bone': P('sin hueso'),
+  'flesh and skin': P('con piel'), 'flesh only': P('sin piel'), 'without peel': P('sin cáscara'), 'with peel': P('con cáscara'),
+  'whole': V('entero'), 'whole grain': V('integral', true), 'sliced': P('en rebanadas'), 'chopped': P('picado'),
+  'unpeeled': P('sin pelar'), 'peeled': P('pelado'), 'blanched': V('blanqueado'), 'unblanched': V('sin blanquear', true),
+  // Calidad / grado (cambia la composición: se conserva en el nombre)
+  'select': N('calidad select'), 'choice': N('calidad choice'), 'prime': N('calidad prime'), 'all grades': N('todos los grados'),
+  'grass-fed': N('alimentado con pasto'),
+  // Sal, azúcar, enriquecimiento
+  'without salt': { kind: 'note', es: 'sin sal', inv: true, flags: ['unsalted'] }, 'no salt added': N('sin sal agregada'),
+  'without salt added': N('sin sal agregada'), 'with salt': N('con sal'), 'salted': N('con sal'), 'unsalted': N('sin sal'),
+  'with salt added': N('con sal agregada'), 'low sodium': N('bajo en sodio'), 'unsweetened': N('sin azúcar'),
+  'sweetened': N('endulzado'), 'enriched': N('enriquecido'), 'unenriched': N('sin enriquecer'), 'unbleached': N('sin blanquear'),
+  'bleached': N('blanqueado'), 'fortified': N('fortificado'), 'not fortified': N('sin fortificar'),
+  'with added vitamin d': N('con vitamina D agregada'), 'without added vitamin a and vitamin d': N('sin vitaminas A y D agregadas'),
+  'with added vitamin a and vitamin d': N('con vitaminas A y D agregadas'),
+  // Variedades de uso común (adjetivos)
+  'white': V('blanco'), 'brown': V('integral'), 'red': V('rojo'), 'green': V('verde'), 'yellow': V('amarillo'),
+  'black': V('negro'), 'pink or red': V('rojo'), 'long-grain': V('de grano largo', true), 'medium-grain': V('de grano medio', true),
+  'short-grain': V('de grano corto', true), 'parboiled': V('parbolizado'), 'glutinous': V('glutinoso'),
+  'instant': V('instantáneo'), 'sweet': V('dulce'), 'tart': V('ácido'), 'plain': V('natural', true),
+  'greek': V('griego'), 'low fat': V('bajo en grasa', true), 'lowfat': V('bajo en grasa', true), 'nonfat': V('sin grasa', true),
+  'fat free': V('sin grasa', true), 'skim': V('descremado'), 'reduced fat': V('reducido en grasa', true), 'whole milk': V('de leche entera', true),
+  'part skim': V('parcialmente descremado'), 'low moisture': V('de baja humedad', true),
+  'all-purpose': V('todo uso', true), 'whole-wheat': V('integral', true), 'whole-grain': V('integral', true), 'rye': V('de centeno', true),
+  'multigrain': V('multigrano', true), 'rolled': V('en hojuelas', true), 'old fashioned': V('tradicional', true), 'pearled': V('perlado'),
+  'farmed': V('de cultivo', true), 'atlantic': V('del Atlántico', true), 'pacific': V('del Pacífico', true), 'light': V('light', true),
+  'rainbow': V('arcoíris', true), 'english': V('inglés'), 'italian': V('italiano'),
+  'fuji': V('Fuji', true), 'gala': V('Gala', true), 'granny smith': V('Granny Smith', true), 'golden delicious': V('Golden Delicious', true),
+  'red delicious': V('Red Delicious', true), 'honeycrisp': V('Honeycrisp', true), 'basmati': V('basmati', true), 'jasmine': V('jazmín', true),
+  'wild rice': V('salvaje', true),
+  'beef': V('de vacuno', true), 'pork': V('de cerdo', true), 'chicken': V('de pollo', true), 'turkey': V('de pavo', true),
+};
+
+// Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
+
+// Categorías de SR Legacy que corresponden a platos/productos preparados.
+export const REJECT_SOURCE_CATEGORIES = new Set([
+  'baby foods', 'fast foods', 'meals, entrees, and side dishes', 'restaurant foods',
+  'soups, sauces, and gravies', 'snacks', 'sweets', 'american indian/alaska native foods',
+  'breakfast cereals', 'beverages, alcoholic',
+]);
+
+// Patrones que delatan recetas / platos / productos compuestos.
+export const DISH_PATTERNS: RegExp[] = [
+  /\b(soup|stew|casserole|salad|sandwich|burger|hamburger|pizza|lasagna|burrito|taco|enchilada|quesadilla|nachos|sushi|stir-fry|pot pie|meatloaf|meatball|dumpling|noodle soup)\b/,
+  /\b(cake|cookie|cookies|brownie|muffin|pancake|waffle|pie|pastry|donut|doughnut|candy|candies|dessert|pudding|ice cream|cracker|chips|pretzel)\b/,
+  /\b(entree|dinner|meal|kit|combination|mixed dish|prepared dish|with sauce|in sauce|gravy|dressing)\b/,
+  /\b(infant formula|baby food|babyfood|toddler|supplement|protein powder|meal replacement|nutrition bar|snack bar)\b/,
+  /\b(fast foods?|restaurant|school lunch|mcdonald|burger king|wendy|kfc|domino|pizza hut|taco bell|subway|starbucks)\b/,
+];

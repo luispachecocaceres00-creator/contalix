@@ -19,6 +19,7 @@ enum PreparationState {
   pickled('pickled', 'Encurtido'),
   smoked('smoked', 'Ahumado'),
   prepared('prepared', 'Preparado'),
+  asSold('as_sold', 'Tal como se vende'),
   unknown('unknown', 'Sin especificar');
 
   const PreparationState(this.code, this.label);
@@ -127,6 +128,8 @@ class FoodItem {
     this.notes,
     this.portions = const [],
     this.fullNutrition,
+    this.isProxyData = false,
+    this.verificationLevel,
   });
 
   final String? id;
@@ -154,6 +157,13 @@ class FoodItem {
   final List<FoodPortion> portions;
   final Nutrition? fullNutrition;
 
+  /// true si los valores proceden de un alimento equivalente (p. ej. la misma
+  /// lenteja «Lentils, raw» de USDA usada para varias variedades).
+  final bool isProxyData;
+
+  /// 'curated' | 'auto_rules' | 'unverified' (null si la fuente no lo informa).
+  final String? verificationLevel;
+
   // Si existe, esta predicción tiene prioridad sobre la consulta USDA.
   final Nutrition? prediction;
 
@@ -175,10 +185,52 @@ class FoodItem {
     return 'name:$normalizedName|${preparationState.code}|${brandName ?? ''}';
   }
 
+  static double? _toDouble(dynamic v) {
+    if (v == null) return null;
+    if (v is num) return v.toDouble();
+    return double.tryParse(v.toString());
+  }
+
+  /// Convierte una fila PLANA de public.foods (calories, saturated_fat,
+  /// micronutrients{...}) al mapa `nutrition` que entiende Nutrition.
+  /// Un valor null se queda null: nunca se convierte en 0.
+  static Map<String, dynamic> nutritionFromRow(Map<String, dynamic> row) {
+    const columns = <String, String>{
+      'calories': 'calories',
+      'protein': 'protein',
+      'carbohydrates': 'carbohydrates',
+      'fat': 'fat',
+      'saturated_fat': 'saturatedFat',
+      'monounsaturated_fat': 'monounsaturatedFat',
+      'polyunsaturated_fat': 'polyunsaturatedFat',
+      'fiber': 'fiber',
+      'sugars': 'sugars',
+    };
+    final out = <String, dynamic>{};
+    columns.forEach((column, key) {
+      final v = _toDouble(row[column]);
+      if (v != null) out[key] = v;
+    });
+    final micros = row['micronutrients'];
+    if (micros is Map) {
+      final extra = <String, dynamic>{};
+      micros.forEach((k, v) {
+        final d = _toDouble(v);
+        if (d == null) return;
+        out.putIfAbsent(k.toString(), () => d);
+        extra[k.toString()] = d;
+      });
+      out['extra'] = extra;
+    }
+    return out;
+  }
+
   factory FoodItem.fromCatalogJson(Map<String, dynamic> json) {
+    // Dos formatos: respuesta de la Edge Function (`nutrition`) o fila plana
+    // de public.foods devuelta por la RPC de respaldo.
     final rawNutrition = json['nutrition'] is Map
         ? Map<String, dynamic>.from(json['nutrition'])
-        : <String, dynamic>{};
+        : nutritionFromRow(json);
 
     final state = PreparationState.fromCode(
       json['preparationState']?.toString() ??
@@ -199,8 +251,8 @@ class FoodItem {
             json['name'] ??
             '')
         .toString();
-    final refAmount = (json['referenceAmount'] as num?)?.toDouble() ??
-        (json['reference_amount'] as num?)?.toDouble() ??
+    final refAmount = _toDouble(json['referenceAmount']) ??
+        _toDouble(json['reference_amount']) ??
         100.0;
     final refUnit =
         (json['referenceUnit'] ?? json['reference_unit'] ?? 'g').toString();
@@ -267,7 +319,8 @@ class FoodItem {
       id: json['id']?.toString(),
       canonicalKey: (json['canonicalKey'] ?? json['canonical_key'])?.toString(),
       fdcId: fdcIdInt != null && fdcIdInt > 0 ? fdcIdInt : null,
-      name: (json['displayName'] ?? json['name'] ?? 'Alimento').toString(),
+      name: (json['displayName'] ?? json['name_es'] ?? json['name'] ?? 'Alimento')
+          .toString(),
       dataType: sourceStr,
       category: json['category']?.toString(),
       subcategory: json['subcategory']?.toString(),
@@ -294,6 +347,10 @@ class FoodItem {
       notes: json['notes']?.toString(),
       portions: rawPortions,
       fullNutrition: full,
+      isProxyData:
+          (json['isProxyData'] ?? json['is_proxy_data']) == true,
+      verificationLevel:
+          (json['verificationLevel'] ?? json['verification_level'])?.toString(),
       nutrition: FoodNutrition(
         calories: full.calories,
         protein: full.protein,

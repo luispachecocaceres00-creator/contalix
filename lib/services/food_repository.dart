@@ -39,6 +39,7 @@ class FoodRepository {
     int limit = 50,
   }) {
     final merged = <FoodItem>[];
+    final seenIds = <String>{};
     final seenCanonical = <String>{};
     final seenDedupe = <String>{};
     final coveredFdcIds = <int>{};
@@ -47,6 +48,8 @@ class FoodRepository {
       if (stateFilter != null && item.preparationState != stateFilter) {
         return;
       }
+      final itemId = item.id;
+      if (itemId != null && itemId.isNotEmpty && !seenIds.add(itemId)) return;
       final canonical = item.canonicalKey;
       if (canonical != null && canonical.isNotEmpty) {
         if (!seenCanonical.add(canonical)) return;
@@ -75,80 +78,72 @@ class FoodRepository {
     return merged.sublist(0, limit);
   }
 
+  /// Busca en el catálogo. El servidor (search_foods_v2) manda: ordena,
+  /// deduplica y filtra por estado. El catálogo local de legumbres solo
+  /// complementa o sirve de respaldo sin conexión.
   static Future<List<FoodItem>> search(
     String query, {
     PreparationState? stateFilter,
+    Set<PreparationState>? statesFilter,
   }) async {
     final cleanQuery = query.trim();
     if (cleanQuery.length < 2) return [];
 
-    final localMatches = searchLocal(
-      cleanQuery,
-      stateFilter: stateFilter,
-    );
+    final states = <PreparationState>{
+      if (stateFilter != null) stateFilter,
+      if (statesFilter != null) ...statesFilter,
+    };
 
-    List<FoodItem> remoteMatches = const [];
-    Object? remoteError;
+    bool allowed(FoodItem f) =>
+        states.isEmpty || states.contains(f.preparationState);
+
+    final localMatches = searchLocal(cleanQuery)
+        .where(allowed)
+        .toList();
 
     try {
-      remoteMatches = await _searchRemote(
-        cleanQuery,
-        stateFilter: stateFilter,
-      );
+      final remote = await _searchRemote(cleanQuery, states: states);
+      // Remoto primero (mejor orden y cobertura); el local solo añade lo que falte.
+      return mergeResults(remote, localMatches);
     } catch (e) {
-      remoteError = e;
+      // Sin conexión o servicio caído: se usa lo local si hay algo.
+      if (localMatches.isNotEmpty) return localMatches;
+      rethrow;
     }
-
-    if (localMatches.isNotEmpty) {
-      return mergeResults(
-        localMatches,
-        remoteMatches,
-        stateFilter: stateFilter,
-      );
-    }
-
-    if (remoteError != null) {
-      throw remoteError;
-    }
-
-    return mergeResults(
-      const [],
-      remoteMatches,
-      stateFilter: stateFilter,
-    );
   }
 
   static Future<List<FoodItem>> _searchRemote(
     String cleanQuery, {
-    PreparationState? stateFilter,
+    Set<PreparationState> states = const {},
   }) async {
+    final stateCodes = states.map((s) => s.code).toList();
+
     try {
       final response = await _client.functions.invoke(
         'buscar-alimentos',
         body: {
           'query': cleanQuery,
-          if (stateFilter != null) 'state': stateFilter.code,
+          if (stateCodes.isNotEmpty) 'states': stateCodes,
         },
       );
 
-      if (response.status == 200) {
-        final data = response.data;
-        if (data is Map && data['foods'] is List) {
-          return (data['foods'] as List)
-              .whereType<Map>()
-              .map((item) => FoodItem.fromUsda(Map<String, dynamic>.from(item)))
-              .toList();
-        }
+      final data = response.data;
+      if (response.status == 200 && data is Map && data['foods'] is List) {
+        return (data['foods'] as List)
+            .whereType<Map>()
+            .map((item) => FoodItem.fromUsda(Map<String, dynamic>.from(item)))
+            .toList();
       }
     } catch (_) {
-      // Si la Edge Function aún no está desplegada o falla, intenta RPC directa a public.foods.
+      // Edge Function no desplegada o con error: se intenta la RPC directa.
     }
 
+    // Respaldo: filas planas de public.foods (ahora se interpretan completas).
     final rpcRows = await _client.rpc(
-      'search_foods',
+      'search_foods_v2',
       params: {
         'p_query': cleanQuery,
-        if (stateFilter != null) 'p_state': stateFilter.code,
+        if (stateCodes.isNotEmpty) 'p_states': stateCodes,
         'p_limit': 40,
       },
     );
@@ -236,11 +231,14 @@ class FoodRepository {
     double? scale(double? value) =>
         value == null ? null : value * quantityGrams / 100;
 
+    final srcLower = nutrition.source?.toLowerCase() ?? '';
     final entrySource = nutrition.isEstimated
         ? 'estimate'
-        : (nutrition.source?.toLowerCase().contains('ciqual') == true
+        : srcLower.contains('ciqual')
             ? 'ciqual'
-            : 'usda');
+            : srcLower.contains('open food facts')
+                ? 'openfoodfacts'
+                : 'usda';
 
     await _client.from('food_entries').insert({
       'user_id': userId,

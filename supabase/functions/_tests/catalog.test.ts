@@ -1,0 +1,228 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { extractNutrition, convert } from '../_shared/nutrients.ts';
+import { classifyUsda } from '../_shared/classify.ts';
+import { checkQuality } from '../_shared/quality.ts';
+import { mapUsdaFood } from '../_shared/mapper.ts';
+import { buildPortions } from '../_shared/portions.ts';
+import { mapOffProduct } from '../_shared/off.ts';
+import { mapCatalogRow, parseSearchBody } from '../_shared/catalog_api.ts';
+
+// ---------- fixtures con la forma real de USDA (formato "full") ----------
+const nut = (id: number, number: string, unitName: string, amount: number) =>
+  ({ nutrient: { id, number, name: 'x', unitName }, amount });
+
+const chickenBreast = {
+  fdcId: 171477, description: 'Chicken, broilers or fryers, breast, meat only, raw', dataType: 'SR Legacy',
+  publicationDate: '4/1/2019', foodCategory: { description: 'Poultry Products' },
+  foodNutrients: [
+    nut(1008, '208', 'kcal', 120), nut(1003, '203', 'g', 22.5), nut(1004, '204', 'g', 2.62), nut(1005, '205', 'g', 0),
+    nut(1087, '301', 'mg', 5), nut(1089, '303', 'mg', 0.37), nut(1093, '307', 'mg', 45), nut(1178, '418', 'µg', 0.21),
+    nut(1114, '328', 'µg', 0.1), nut(1190, '435', 'µg', 4),
+  ],
+  foodPortions: [{ gramWeight: 174, amount: 1, measureUnit: { name: 'breast' }, modifier: 'bone and skin removed' }],
+};
+
+// ===================== 9/11. Nutrientes =====================
+test('nutrientes: 0 real se conserva y ausente NO se vuelve 0', () => {
+  const r = extractNutrition(chickenBreast.foodNutrients);
+  assert.equal(r.macros.carbohydrates, 0);           // cero real
+  assert.equal('fiber' in r.macros, false);          // ausente: no existe la clave
+  assert.equal('vitaminC' in r.micronutrients, false);
+  assert.ok(r.missing.includes('fiber'));
+});
+
+test('nutrientes: conversión de unidades', () => {
+  assert.equal(convert(1000, 'mg', 'g'), 1);
+  assert.equal(convert(2, 'g', 'mg'), 2000);
+  assert.equal(convert(500, 'ug', 'mg'), 0.5);
+  assert.ok(Math.abs(convert(418.4, 'kj', 'kcal')! - 100) < 1e-9);
+  assert.equal(convert(80, 'iu', 'ug', 40), 2);
+  assert.equal(convert(5, 'g', 'kcal'), undefined);   // no convertible: no inventa
+});
+
+test('nutrientes: energía kcal > kJ > Atwater', () => {
+  const kj = extractNutrition([nut(1062, '268', 'kJ', 418.4)]);
+  assert.equal(kj.energySource, 'kj'); assert.ok(Math.abs(kj.calories! - 100) < 0.01);
+  const at = extractNutrition([nut(2047, '957', 'kcal', 77.5)]);
+  assert.equal(at.energySource, 'atwater'); assert.equal(at.calories, 77.5);
+  const both = extractNutrition([nut(1008, '208', 'kcal', 50), nut(1062, '268', 'kJ', 999)]);
+  assert.equal(both.calories, 50); assert.equal(both.energySource, 'measured');
+  assert.equal(extractNutrition([]).calories, undefined);
+});
+
+test('nutrientes: folato prefiere DFE y respalda con total; vitamina D en UI se convierte', () => {
+  assert.equal(extractNutrition([nut(1190, '435', 'µg', 100), nut(1177, '417', 'µg', 60)]).micronutrients.vitaminB9, 100);
+  assert.equal(extractNutrition([nut(1177, '417', 'µg', 60)]).micronutrients.vitaminB9, 60);
+  assert.equal(extractNutrition([nut(1110, '324', 'IU', 80)]).micronutrients.vitaminD, 2);
+});
+
+test('nutrientes: formato abridged (nutrientId/value) y por número', () => {
+  const r = extractNutrition([
+    { nutrientId: 1003, value: 9.02, unitName: 'G' }, { number: '204', amount: 0.38, unitName: 'G' },
+    { nutrientId: 1093, value: 0.006, unitName: 'G' },       // 6 mg expresado en g
+  ]);
+  assert.equal(r.macros.protein, 9.02); assert.equal(r.macros.fat, 0.38);
+  assert.equal(r.micronutrients.sodium, 6);
+});
+
+// ===================== 4/5. Traducción, variedades, preparaciones =====================
+test('clasificador: nombres en español, estado y variedad', () => {
+  const c = classifyUsda({ description: 'Beans, black, mature seeds, cooked, boiled, without salt' });
+  assert.equal(c.status, 'approved'); assert.equal(c.nameEs, 'Porotos negros cocidos (sin sal)');
+  assert.equal(c.preparationState, 'cooked'); assert.equal(c.variety, 'Negros');
+  assert.ok(c.synonyms.includes('frijoles'));
+});
+
+test('clasificador: crudo ≠ cocido ≠ conserva (distinto estado y nombre)', () => {
+  const raw = classifyUsda({ description: 'Lentils, raw' });
+  const cooked = classifyUsda({ description: 'Lentils, mature seeds, cooked, boiled, without salt' });
+  const canned = classifyUsda({ description: 'Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids' });
+  assert.equal(raw.preparationState, 'dry_raw'); assert.equal(cooked.preparationState, 'cooked');
+  assert.equal(canned.preparationState, 'canned_drained');
+  assert.notEqual(raw.nameEs, cooked.nameEs);
+});
+
+test('clasificador: cortes reconocibles (pechuga, osobuco, chuleta, molleja)', () => {
+  assert.match(classifyUsda({ description: 'Chicken, broilers or fryers, breast, meat only, cooked, roasted' }).nameEs, /^Pechuga de pollo/);
+  const oso = classifyUsda({ description: 'Beef, shank crosscuts, separable lean only, trimmed to 1/8" fat, select, raw' });
+  assert.match(oso.nameEs, /^Osobuco de vacuno/); assert.ok(oso.synonyms.includes('osobuco'));
+  const chu = classifyUsda({ description: 'Pork, fresh, loin, center rib (chops or roasts), bone-in, separable lean and fat, raw' });
+  assert.match(chu.nameEs, /^Chuleta de cerdo/);
+  assert.match(classifyUsda({ description: 'Chicken, gizzard, all classes, raw' }).nameEs, /^Molleja de pollo/);
+});
+
+test('clasificador: verdura fresca "snap beans" NO es legumbre seca', () => {
+  const c = classifyUsda({ description: 'Beans, snap, green, raw' });
+  assert.equal(c.preparationState, 'raw');
+});
+
+test('clasificador: recetas y platos se rechazan', () => {
+  for (const d of ['Lasagna with meat sauce', 'Cake, chocolate', 'Soup, chicken noodle, canned', 'Pizza, cheese', 'Chicken salad']) {
+    assert.equal(classifyUsda({ description: d }).status, 'rejected', d);
+  }
+  assert.equal(classifyUsda({ description: 'Anything', sourceCategory: 'Fast Foods' }).status, 'rejected');
+  // "salad or cooking" describe un aceite, no una ensalada
+  assert.equal(classifyUsda({ description: 'Oil, olive, salad or cooking' }).nameEs, 'Aceite de oliva');
+});
+
+test('clasificador: lo desconocido NO se adivina → pending_review con términos', () => {
+  const c = classifyUsda({ description: 'Beans, black, mature seeds, cooked, boiled, with mystery additive' });
+  assert.equal(c.status, 'pending_review'); assert.deepEqual(c.unknownTerms, ['with mystery additive']);
+  const h = classifyUsda({ description: 'Frobnicator, raw' });
+  assert.equal(h.status, 'pending_review'); assert.equal(h.reason, 'cabeza_desconocida');
+  // sin estado de preparación no se aprueba
+  assert.equal(classifyUsda({ description: 'Chickpeas (garbanzo beans, bengal gram), mature seeds' }).status, 'pending_review');
+});
+
+test('clasificador: ningún nombre aprobado contiene palabras en inglés', () => {
+  const samples = [
+    'Lentils, raw', 'Apples, raw, with skin', 'Milk, whole, 3.25% milkfat, with added vitamin D', 'Fish, salmon, Atlantic, farmed, raw',
+    'Nuts, almonds, dry roasted, without salt added', 'Egg, whole, cooked, hard-boiled', 'Rice, brown, long-grain, cooked',
+    'Cheese, cheddar', 'Bread, whole-wheat, commercially prepared', 'Frankfurter, beef, heated', 'Mushrooms, white, raw',
+    'Potatoes, flesh and skin, baked', 'Pasta, cooked, enriched, without added salt',
+  ];
+  const english = /\b(raw|cooked|boiled|with|without|skin|whole|the|and|only|fresh|dry|roasted|baked|white|black|red|green)\b/i;
+  for (const d of samples) {
+    const c = classifyUsda({ description: d });
+    assert.equal(c.status, 'approved', d);
+    assert.doesNotMatch(c.nameEs, english, `${d} → ${c.nameEs}`);
+  }
+});
+
+test('clasificador: determinista (misma entrada, misma salida)', () => {
+  const a = classifyUsda({ description: 'Lentils, raw' }); const b = classifyUsda({ description: 'Lentils, raw' });
+  assert.deepEqual(a, b);
+});
+
+// ===================== Calidad =====================
+test('calidad: energía incoherente, macros imposibles y datos faltantes', () => {
+  assert.equal(checkQuality({ calories: 120, macros: { protein: 22.5, carbohydrates: 0, fat: 2.6 }, micronutrients: {} }).ok, true);
+  assert.ok(checkQuality({ calories: 900, macros: { protein: 1, carbohydrates: 1, fat: 1 }, micronutrients: {} }).issues.includes('energia_incoherente_con_macros'));
+  assert.ok(checkQuality({ calories: 100, macros: { protein: 120, carbohydrates: 0, fat: 0 }, micronutrients: {} }).fatal.length > 0);
+  assert.ok(checkQuality({ macros: { protein: 20, carbohydrates: 0, fat: 2 }, micronutrients: {} }).issues.includes('falta_energia'));
+  assert.ok(checkQuality({ calories: 50, macros: { protein: 20, carbohydrates: 40, fat: 60 }, micronutrients: {} }).issues.includes('macros_suman_mas_de_100g'));
+});
+
+// ===================== Mapper =====================
+test('mapper: fila completa, trazabilidad y estado aprobado', () => {
+  const o = mapUsdaFood(chickenBreast as any, 'sr_legacy');
+  assert.equal(o.kind, 'row'); if (o.kind !== 'row') return;
+  const r = o.row as any;
+  assert.equal(o.status, 'approved');
+  assert.equal(r.id, 'usda-171477'); assert.equal(r.fdc_id, 171477); assert.equal(r.source_dataset, 'usda_sr_legacy');
+  assert.equal(r.original_name, 'Chicken, broilers or fryers, breast, meat only, raw');
+  assert.equal(r.source_publication_date, '2019-04-01');
+  assert.equal(r.verification_level, 'auto_rules');          // nunca "curated" automáticamente
+  assert.equal(r.carbohydrates, 0); assert.equal(r.fiber, null);
+  assert.equal(r.micronutrients.sodium, 45); assert.equal(r.micronutrients.vitaminB9, 4);
+  assert.ok(r.portions.some((p: any) => p.grams === 174 && /pechuga/.test(p.label)));
+});
+
+test('mapper: sin macros → pendiente (no se publica con datos incompletos)', () => {
+  const f = { ...chickenBreast, foodNutrients: [nut(1008, '208', 'kcal', 120)] };
+  const o = mapUsdaFood(f as any, 'sr_legacy');
+  assert.equal(o.kind, 'row'); if (o.kind === 'row') assert.equal(o.status, 'pending_review');
+});
+
+test('mapper: valores imposibles → rechazado', () => {
+  const f = { ...chickenBreast, foodNutrients: [nut(1008, '208', 'kcal', 5000), nut(1003, '203', 'g', 1)] };
+  assert.equal(mapUsdaFood(f as any, 'sr_legacy').kind, 'rejected');
+});
+
+test('porciones: solo se conservan las traducibles', () => {
+  const p = buildPortions([
+    { gramWeight: 244, amount: 1, measureUnit: { name: 'cup' }, modifier: 'chopped' },
+    { gramWeight: 50, amount: 1, measureUnit: { name: 'undetermined' }, modifier: 'weird' },
+    { gramWeight: 30, amount: 1, measureUnit: { name: 'tablespoon' }, modifier: 'unknownmod' },
+  ]);
+  assert.deepEqual(p.map((x) => x.grams), [100, 244]);
+  assert.equal(p[1].label, '1 taza picado (244 g)');
+});
+
+// ===================== Open Food Facts =====================
+test('OFF: sodio en g → mg, sal como respaldo, kJ → kcal', () => {
+  const o = mapOffProduct({
+    code: '7801610001234', product_name_es: 'Coca-Cola', brands: 'Coca-Cola', lang: 'es',
+    categories_tags: ['en:beverages', 'en:carbonated-drinks'],
+    nutriments: { 'energy_100g': 180, proteins_100g: 0, carbohydrates_100g: 10.6, fat_100g: 0, sugars_100g: 10.6, salt_100g: 0.01 },
+  });
+  assert.equal(o.kind, 'row'); if (o.kind !== 'row') return;
+  const r = o.row as any;
+  assert.equal(o.status, 'approved'); assert.equal(r.name_es, 'Coca-Cola'); assert.equal(r.reference_unit, 'ml');
+  assert.ok(Math.abs(r.calories - 43.02) < 0.05); assert.equal(r.micronutrients.sodium, 4);
+});
+test('OFF: nombre no español → pendiente; platos y códigos inválidos → rechazados', () => {
+  const base = { code: '12345678', brands: 'X', nutriments: { 'energy-kcal_100g': 100, proteins_100g: 5, carbohydrates_100g: 10, fat_100g: 4 } };
+  const en = mapOffProduct({ ...base, product_name: 'Chocolate bar', lang: 'en' });
+  assert.equal(en.kind, 'row'); if (en.kind === 'row') assert.equal(en.status, 'pending_review');
+  assert.equal(mapOffProduct({ ...base, product_name: 'Pizza', lang: 'es', categories_tags: ['en:pizzas'] }).kind, 'rejected');
+  assert.equal(mapOffProduct({ ...base, code: 'abc', product_name: 'x' }).kind, 'rejected');
+  assert.equal(mapOffProduct({ ...base, product_name_es: 'Raro', lang: 'es', nutriments: { 'energy-kcal_100g': 9000 } }).kind, 'rejected');
+});
+
+// ===================== API =====================
+test('API: mapCatalogRow conserva null (≠ 0), normaliza numeric-texto y no expone inglés', () => {
+  const m = mapCatalogRow({
+    id: 'a', canonical_key: 'a', name: 'x', name_es: 'Osobuco de vacuno crudo', original_name: 'Beef, shank', original_language: 'en',
+    food_type: 'generic', popularity_score: 0, is_recipe: false, category: 'carnes', subcategory: 'vacuno', variety: 'Osobuco',
+    preparation_state: 'raw', preparation_label: 'Crudo', brand_name: null, is_branded: false, synonyms: [], regional_names: [],
+    source: 'USDA', source_id: '1', fdc_id: 1, source_description: 'Beef, shank', reference_unit: 'g', reference_amount: '100.00',
+    calories: null, protein: '20.500', carbohydrates: 0, fat: '5', saturated_fat: null, monounsaturated_fat: null, polyunsaturated_fat: null,
+    fiber: null, sugars: null, micronutrients: { iron: '2.1', zinc: 0, cholesterol: 60 }, portions: null, notes: null,
+    incorporated_at: 'x', updated_at: 'y',
+  } as any);
+  assert.equal(m.displayName, 'Osobuco de vacuno crudo'); assert.equal(m.description, 'Osobuco de vacuno crudo');
+  assert.equal(m.nutrition.calories, null); assert.equal(m.nutrition.protein, 20.5); assert.equal(m.nutrition.carbohydrates, 0);
+  assert.equal(m.nutrition.iron, 2.1); assert.equal(m.nutrition.zinc, 0); assert.equal(m.nutrition.vitaminC, null);
+  assert.equal(m.nutrition.extra.cholesterol, 60); assert.equal(m.referenceAmount, 100);
+  assert.equal(m.foodNutrients.some((x) => x.nutrientId === 1008), false);   // sin kcal → no se inventa
+});
+
+test('API: validación de entrada de búsqueda', () => {
+  assert.deepEqual(parseSearchBody({ query: '  pollo  ' }), { query: 'pollo', category: null, states: null, limit: 40, offset: 0 });
+  const p = parseSearchBody({ query: 'x'.repeat(500), category: "carnes'; drop table", states: ['raw', 'hack', 'cooked'], limit: 9999, offset: -5 });
+  assert.equal(p.query.length, 120); assert.equal(p.category, null); assert.deepEqual(p.states, ['raw', 'cooked']);
+  assert.equal(p.limit, 100); assert.equal(p.offset, 0);
+  assert.throws(() => parseSearchBody(null));
+});

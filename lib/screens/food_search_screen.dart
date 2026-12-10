@@ -19,6 +19,12 @@ enum _StateFilter {
   const _StateFilter(this.label);
   final String label;
 
+  /// Estados que se piden al servidor (null = todos). Así el filtro actúa sobre
+  /// TODO el catálogo y no solo sobre los primeros resultados.
+  Set<PreparationState>? get serverStates => this == _StateFilter.all
+      ? null
+      : PreparationState.values.where(matches).toSet();
+
   bool matches(PreparationState state) {
     switch (this) {
       case _StateFilter.all:
@@ -46,6 +52,7 @@ enum _StateFilter {
         return state == PreparationState.sproutedRaw;
       case _StateFilter.prepared:
         return state == PreparationState.fermented ||
+            state == PreparationState.asSold ||
             state == PreparationState.pickled ||
             state == PreparationState.smoked ||
             state == PreparationState.prepared;
@@ -98,7 +105,10 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
     });
 
     try {
-      final results = await FoodRepository.search(query);
+      final results = await FoodRepository.search(
+        query,
+        statesFilter: _stateFilter.serverStates,
+      );
       if (!mounted) return;
 
       setState(() {
@@ -296,6 +306,7 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
       case PreparationState.pickled:
       case PreparationState.smoked:
       case PreparationState.prepared:
+      case PreparationState.asSold:
         return const Color(0xFFFDF0F4);
       case PreparationState.unknown:
         return const Color(0xFFF1F3F4);
@@ -363,7 +374,8 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
           ),
           const SizedBox(height: 12),
 
-          if (_selectedFood == null && _allFoods.isNotEmpty) ...[
+          if (_selectedFood == null &&
+              (_allFoods.isNotEmpty || _stateFilter != _StateFilter.all)) ...[
             SizedBox(
               height: 40,
               child: ListView.separated(
@@ -379,6 +391,9 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
                     selectedColor: _turquoise.withValues(alpha: 0.35),
                     onSelected: (_) {
                       setState(() => _stateFilter = filter);
+                      if (_searchController.text.trim().length >= 2) {
+                        _search();
+                      }
                     },
                   );
                 },

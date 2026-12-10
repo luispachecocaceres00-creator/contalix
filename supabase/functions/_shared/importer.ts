@@ -1,0 +1,253 @@
+// Orquestación de la importación USDA: por lotes, paginada, reanudable,
+// idempotente y con control de límites. Toda la E/S entra por `deps`
+// (se prueba con dobles en memoria; en producción lo implementa index.ts).
+
+import { DATASETS, mapUsdaFood } from './mapper.ts';
+import type { UsdaFoodDetail } from './mapper.ts';
+import { RateLimitError, UsdaApiError } from './usda_client.ts';
+import { classifyUsda } from './classify.ts';
+import { checkQuality } from './quality.ts';
+
+export interface UsdaPort {
+  listFoods(dataType: string, page: number, pageSize: number): Promise<any[]>;
+  getFoods(ids: number[]): Promise<any[]>;
+}
+
+export interface JobState {
+  status: string;
+  cursor: { page?: number; afterId?: string };
+  stats: Record<string, number>;
+}
+
+export interface LogEntry {
+  source_dataset: string; source_id: string; original_name: string | null;
+  outcome: 'rejected' | 'pending_review' | 'duplicate' | 'error';
+  reason: string; unknown_terms: string[]; job_key: string;
+}
+
+export interface ImportDb {
+  acquireLease(jobKey: string, dataset: string, seconds: number): Promise<boolean>;
+  getJob(jobKey: string): Promise<JobState | null>;
+  saveJob(jobKey: string, patch: Partial<JobState> & { last_error?: string | null; lease_until?: string | null; finished_at?: string | null }): Promise<void>;
+  /** Devuelve qué source_id ya existen en foods y con qué estado de revisión. */
+  existingStatuses(dataset: string, sourceIds: string[]): Promise<Record<string, string>>;
+  upsertFoods(rows: Record<string, unknown>[]): Promise<{
+    inserted_approved: number; inserted_pending: number; inserted_duplicate: number;
+    filled: number; promoted: number; unchanged: number; errors: Array<{ source_id: string; error: string }>;
+  }>;
+  logEntries(entries: LogEntry[]): Promise<void>;
+  clearLog(dataset: string, sourceIds: string[]): Promise<void>;
+  listPending(dataset: string, afterId: string | null, limit: number): Promise<Array<Record<string, any>>>;
+}
+
+export interface ImportRequest {
+  dataset: 'foundation' | 'sr_legacy' | 'fndds';
+  pageSize?: number;        // alimentos por página de listado (≤ 200)
+  maxPages?: number;        // páginas por invocación
+  timeBudgetMs?: number;    // presupuesto de tiempo por invocación
+  restart?: boolean;        // vuelve a la página 1
+  dryRun?: boolean;         // clasifica pero no escribe
+}
+
+export interface StepResult {
+  status: 'running' | 'completed' | 'rate_limited' | 'busy' | 'failed';
+  dataset: string;
+  nextPage: number | null;
+  stats: Record<string, number>;
+  retryAfterSeconds?: number;
+  error?: string;
+  requests: number;
+}
+
+const addTo = (s: Record<string, number>, k: string, v: number) => { s[k] = (s[k] ?? 0) + v; };
+const chunk = <T>(a: T[], n: number): T[][] => {
+  const out: T[][] = []; for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out;
+};
+
+export async function runUsdaStep(
+  deps: { usda: UsdaPort & { requests?: number }; db: ImportDb; now?: () => number },
+  req: ImportRequest,
+): Promise<StepResult> {
+  const now = deps.now ?? (() => Date.now());
+  const ds = DATASETS[req.dataset];
+  if (!ds) throw new Error(`dataset no admitido: ${req.dataset}`);
+  const jobKey = `usda:${req.dataset}`;
+  const pageSize = Math.min(Math.max(Number(req.pageSize) || 50, 1), 200);
+  const maxPages = Math.min(Math.max(Number(req.maxPages) || 1, 1), 20);
+  const budget = req.timeBudgetMs ?? 90_000;
+  const started = now();
+
+  const result: StepResult = {
+    status: 'running', dataset: req.dataset, nextPage: null, stats: {}, requests: 0,
+  };
+
+  if (!req.dryRun) {
+    const ok = await deps.db.acquireLease(jobKey, ds.dataset, Math.ceil(budget / 1000) + 60);
+    if (!ok) return { ...result, status: 'busy' };
+  }
+
+  const job = await deps.db.getJob(jobKey);
+  if (job?.status === 'completed' && !req.restart) {
+    return { ...result, status: 'completed', stats: job.stats ?? {} };
+  }
+  let page = req.restart ? 1 : (job?.cursor?.page ?? 1);
+  const stats: Record<string, number> = req.restart ? {} : { ...(job?.stats ?? {}) };
+
+  const finish = async (status: StepResult['status'], extra: Partial<StepResult> & { err?: string } = {}) => {
+    result.status = status; result.stats = stats; result.nextPage = status === 'completed' ? null : page;
+    Object.assign(result, extra);
+    result.requests = deps.usda.requests ?? 0;
+    if (!req.dryRun) {
+      await deps.db.saveJob(jobKey, {
+        status: status === 'running' ? 'paused' : status,
+        cursor: { page }, stats, last_error: extra.err ?? null, lease_until: null,
+        finished_at: status === 'completed' ? new Date(now()).toISOString() : null,
+      });
+    }
+    return result;
+  };
+
+  try {
+    for (let done = 0; done < maxPages; done++) {
+      if (now() - started > budget) break;
+
+      const list = await deps.usda.listFoods(ds.dataType, page, pageSize);
+      if (list.length === 0) return await finish('completed');
+      addTo(stats, 'listed', list.length);
+
+      // Evita re-descargar lo ya resuelto; los pendientes se reclasifican con `reclassify`.
+      const ids = list.map((f: any) => String(f.fdcId));
+      const existing = await deps.db.existingStatuses(ds.dataset, ids);
+      const fresh = list.filter((f: any) => !(String(f.fdcId) in existing));
+      addTo(stats, 'already_present', list.length - fresh.length);
+
+      const rows: Record<string, unknown>[] = [];
+      const logs: LogEntry[] = [];
+      const approvedIds: string[] = [];
+
+      // Descarte barato: platos/recetas se detectan con la descripción del listado,
+      // sin gastar solicitudes de detalle.
+      const toFetch: any[] = [];
+      for (const f of fresh) {
+        const pre = classifyUsda({ description: f.description, sourceCategory: typeof f.foodCategory === 'string' ? f.foodCategory : f.foodCategory?.description });
+        if (pre.status === 'rejected') {
+          addTo(stats, 'rejected', 1);
+          logs.push(logEntry(ds.dataset, String(f.fdcId), f.description, 'rejected', pre.reason ?? 'rechazado', [], jobKey));
+        } else toFetch.push(f);
+      }
+
+      for (const group of chunk(toFetch, 20)) {
+        if (now() - started > budget) { break; }
+        const details: UsdaFoodDetail[] = await deps.usda.getFoods(group.map((f: any) => f.fdcId));
+        const byId = new Map(details.map((d) => [d.fdcId, d]));
+        for (const item of group) {
+          const d = byId.get(item.fdcId);
+          if (!d) {
+            logs.push(logEntry(ds.dataset, String(item.fdcId), item.description, 'error', 'detalle_no_devuelto', [], jobKey));
+            addTo(stats, 'errors', 1); continue;
+          }
+          // El listado trae categoría/fecha que el detalle puede omitir.
+          d.description ??= item.description;
+          d.publicationDate ??= item.publicationDate;
+          d.foodCategory ??= item.foodCategory;
+          const out = mapUsdaFood(d, req.dataset);
+          if (out.kind === 'rejected') {
+            addTo(stats, 'rejected', 1);
+            logs.push(logEntry(ds.dataset, String(item.fdcId), d.description, 'rejected', out.reason, out.unknownTerms, jobKey));
+          } else {
+            rows.push(out.row);
+            if (out.status === 'approved') { addTo(stats, 'approved_candidates', 1); approvedIds.push(String(item.fdcId)); }
+            else {
+              addTo(stats, 'pending_candidates', 1);
+              logs.push(logEntry(ds.dataset, String(item.fdcId), d.description, 'pending_review', out.reason ?? 'pendiente', out.unknownTerms, jobKey));
+            }
+          }
+        }
+      }
+
+      if (!req.dryRun) {
+        for (const batch of chunk(rows, 100)) {
+          const r = await deps.db.upsertFoods(batch);
+          addTo(stats, 'inserted_approved', r.inserted_approved);
+          addTo(stats, 'inserted_pending', r.inserted_pending);
+          addTo(stats, 'inserted_duplicate', r.inserted_duplicate);
+          addTo(stats, 'filled', r.filled); addTo(stats, 'promoted', r.promoted); addTo(stats, 'unchanged', r.unchanged);
+          for (const e of r.errors) {
+            addTo(stats, 'errors', 1);
+            logs.push(logEntry(ds.dataset, e.source_id, null, 'error', e.error.slice(0, 300), [], jobKey));
+          }
+        }
+        if (logs.length) await deps.db.logEntries(logs);
+        const resolved = approvedIds.filter((id) => !logs.some((l) => l.source_id === id));
+        if (resolved.length) await deps.db.clearLog(ds.dataset, resolved);
+      }
+
+      // Solo avanza el cursor si TODA la página se procesó (reanudable sin huecos).
+      const processedAll = toFetch.every((f: any) =>
+        rows.some((r) => r.fdc_id === f.fdcId) || logs.some((l) => l.source_id === String(f.fdcId)));
+      if (!processedAll) break;
+      page++;
+      if (list.length < pageSize) return await finish('completed');
+    }
+    return await finish('running');
+  } catch (e) {
+    if (e instanceof RateLimitError) {
+      return await finish('rate_limited', { retryAfterSeconds: e.retryAfterSeconds, error: e.message, err: e.message });
+    }
+    const msg = e instanceof Error ? e.message : String(e);
+    const fatal = !(e instanceof UsdaApiError) || e.status === 401 || e.status === 403;
+    return await finish('failed', { error: msg, err: msg, ...(fatal ? {} : {}) });
+  }
+}
+
+function logEntry(
+  dataset: string, sourceId: string, name: string | null, outcome: LogEntry['outcome'],
+  reason: string, unknown: string[], jobKey: string,
+): LogEntry {
+  return { source_dataset: dataset, source_id: sourceId, original_name: name, outcome, reason, unknown_terms: unknown, job_key: jobKey };
+}
+
+// ---------------------------------------------------------------------------
+// Reclasificación SIN llamar a USDA: relee los pendientes, repite la
+// clasificación con el glosario actual y los promueve si ahora son seguros.
+// ---------------------------------------------------------------------------
+export async function runReclassify(
+  deps: { db: ImportDb },
+  req: { dataset: string; limit?: number; afterId?: string | null; dryRun?: boolean },
+): Promise<{ examined: number; promoted: number; stillPending: number; lastId: string | null; done: boolean }> {
+  const limit = Math.min(Math.max(Number(req.limit) || 200, 1), 500);
+  const rows = await deps.db.listPending(req.dataset, req.afterId ?? null, limit);
+  const updates: Record<string, unknown>[] = [];
+  let stillPending = 0;
+  for (const r of rows) {
+    const cls = classifyUsda({ description: r.original_name, sourceCategory: r.source_category ?? undefined });
+    const micros = r.micronutrients ?? {};
+    const q = checkQuality({
+      calories: r.calories ?? undefined,
+      macros: Object.fromEntries(['protein', 'carbohydrates', 'fat', 'saturated_fat', 'monounsaturated_fat', 'polyunsaturated_fat', 'fiber', 'sugars']
+        .filter((k) => r[k] !== null && r[k] !== undefined).map((k) => [k, Number(r[k])])),
+      micronutrients: micros,
+    });
+    if (cls.status === 'approved' && q.ok) {
+      updates.push({
+        id: r.id, canonical_key: r.canonical_key, name_es: cls.nameEs, original_name: r.original_name,
+        food_type: cls.foodType, category: cls.category, subcategory: cls.subcategory, variety: cls.variety,
+        preparation_state: cls.preparationState, preparation_label: cls.preparationLabel,
+        synonyms: cls.synonyms, regional_names: cls.regionalNames, source: r.source,
+        source_id: r.source_id, source_dataset: r.source_dataset, fdc_id: r.fdc_id,
+        review_status: 'approved', verification_level: 'auto_rules',
+        translation_method: cls.method, translation_confidence: cls.confidence, unknown_terms: [],
+      });
+    } else stillPending++;
+  }
+  let promoted = 0;
+  if (!req.dryRun && updates.length) {
+    const r = await deps.db.upsertFoods(updates);
+    promoted = r.promoted;
+    await deps.db.clearLog(req.dataset, updates.map((u) => String(u.source_id)));
+  } else promoted = updates.length;
+  return {
+    examined: rows.length, promoted, stillPending,
+    lastId: rows.length ? String(rows[rows.length - 1].id) : null, done: rows.length < limit,
+  };
+}

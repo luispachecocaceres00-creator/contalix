@@ -4675,3 +4675,26 @@ on conflict (id) do update set
   notes = excluded.notes,
   search_text = excluded.search_text,
   updated_at = excluded.updated_at;
+
+-- Completar la procedencia de las semillas cargadas después de las migraciones.
+UPDATE public.foods
+SET source_dataset = CASE
+  WHEN source ILIKE '%Foundation%' THEN 'usda_foundation'
+  WHEN source ILIKE '%SR Legacy%' THEN 'usda_sr_legacy'
+  WHEN source ILIKE '%FNDDS%' THEN 'usda_fndds'
+  WHEN source ILIKE '%CIQUAL%' THEN 'ciqual'
+  ELSE 'curated_seed'
+END
+WHERE source_dataset IS NULL;
+
+-- Marcar perfiles nutricionales compartidos entre distintas variedades.
+UPDATE public.foods f
+SET is_proxy_data = true
+WHERE f.source_dataset IS NOT NULL
+  AND EXISTS (
+    SELECT 1
+    FROM public.foods g
+    WHERE g.id <> f.id
+      AND g.source_dataset = f.source_dataset
+      AND g.source_id = f.source_id
+  );

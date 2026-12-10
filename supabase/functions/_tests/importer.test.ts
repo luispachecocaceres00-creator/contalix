@@ -1,0 +1,181 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { runUsdaStep, runReclassify } from '../_shared/importer.ts';
+import type { ImportDb, JobState, LogEntry } from '../_shared/importer.ts';
+import { UsdaClient, RateLimitError, UsdaApiError } from '../_shared/usda_client.ts';
+import { runOffStep } from '../_shared/importer_off.ts';
+
+const nut = (id: number, number: string, unitName: string, amount: number) => ({ nutrient: { id, number, name: 'x', unitName }, amount });
+const detail = (fdcId: number, description: string) => ({
+  fdcId, description, dataType: 'SR Legacy', foodCategory: { description: 'Legumes' },
+  foodNutrients: [nut(1008, '208', 'kcal', 116), nut(1003, '203', 'g', 9), nut(1005, '205', 'g', 20), nut(1004, '204', 'g', 0.4)],
+});
+
+// Catálogo USDA simulado: 5 alimentos (3 aprobables, 1 plato, 1 desconocido)
+const CATALOG = [
+  detail(1, 'Lentils, raw'), detail(2, 'Beans, black, mature seeds, cooked, boiled, without salt'),
+  detail(3, 'Lasagna with meat sauce'), detail(4, 'Frobnicator, raw'), detail(5, 'Chickpeas (garbanzo beans, bengal gram), mature seeds, raw'),
+];
+
+class FakeDb implements ImportDb {
+  jobs = new Map<string, JobState & { lease?: boolean }>();
+  foods = new Map<string, Record<string, any>>();
+  log = new Map<string, LogEntry>();
+  leaseTaken = false;
+  upsertCalls = 0;
+  async acquireLease() { if (this.leaseTaken) return false; return true; }
+  async getJob(k: string) { return this.jobs.get(k) ?? null; }
+  async saveJob(k: string, patch: any) {
+    const cur = this.jobs.get(k) ?? { status: 'pending', cursor: {}, stats: {} };
+    this.jobs.set(k, { ...cur, ...patch });
+  }
+  async existingStatuses(_d: string, ids: string[]) {
+    const out: Record<string, string> = {};
+    for (const id of ids) { const f = this.foods.get(id); if (f) out[id] = f.review_status; else if (this.log.get(id)?.outcome === 'rejected') out[id] = 'rejected'; }
+    return out;
+  }
+  async upsertFoods(rows: Record<string, unknown>[]) {
+    this.upsertCalls++;
+    const r = { inserted_approved: 0, inserted_pending: 0, inserted_duplicate: 0, filled: 0, promoted: 0, unchanged: 0, errors: [] as any[] };
+    for (const row of rows as any[]) {
+      const prev = this.foods.get(row.source_id);
+      if (prev) { r.unchanged++; continue; }
+      this.foods.set(row.source_id, row);
+      if (row.review_status === 'approved') r.inserted_approved++; else r.inserted_pending++;
+    }
+    return r;
+  }
+  async logEntries(e: LogEntry[]) { for (const x of e) this.log.set(x.source_id, x); }
+  async clearLog(_d: string, ids: string[]) { ids.forEach((i) => this.log.delete(i)); }
+  async listPending() { return [...this.foods.values()].filter((f) => f.review_status === 'pending_review'); }
+}
+
+function fakeUsda(opts: { failOnGetAt?: number; rateLimitOnList?: number } = {}) {
+  let listCalls = 0, getCalls = 0;
+  return {
+    requests: 0,
+    async listFoods(_t: string, page: number, size: number) {
+      this.requests++; listCalls++;
+      if (opts.rateLimitOnList === listCalls) throw new RateLimitError(1800);
+      return CATALOG.slice((page - 1) * size, page * size).map((d) => ({ fdcId: d.fdcId, description: d.description, foodCategory: 'Legumes' }));
+    },
+    async getFoods(ids: number[]) {
+      this.requests++; getCalls++;
+      if (opts.failOnGetAt === getCalls) throw new UsdaApiError(503, 'USDA respondió 503');
+      return CATALOG.filter((d) => ids.includes(d.fdcId));
+    },
+  };
+}
+
+test('importación: clasifica sin fichas manuales, separa aprobados/pendientes/rechazados y registra', async () => {
+  const db = new FakeDb();
+  const r = await runUsdaStep({ usda: fakeUsda(), db }, { dataset: 'sr_legacy', pageSize: 10, maxPages: 1 });
+  assert.equal(r.status, 'completed');
+  assert.equal(db.foods.size, 4);                                  // 3 aprobados + 1 pendiente (el plato se rechaza)
+  assert.equal(db.foods.get('1')!.review_status, 'approved');
+  assert.equal(db.foods.get('1')!.name_es, 'Lentejas secas (crudas)');
+  assert.equal(db.foods.get('4')!.review_status, 'pending_review');
+  assert.equal(db.log.get('3')!.outcome, 'rejected');              // plato
+  assert.equal(db.log.get('4')!.outcome, 'pending_review');
+  assert.deepEqual(db.log.get('4')!.unknown_terms, ['frobnicator']);
+  assert.equal(db.jobs.get('usda:sr_legacy')!.status, 'completed');
+});
+
+test('importación: paginación por lotes y reanudación con cursor', async () => {
+  const db = new FakeDb();
+  const usda = fakeUsda();
+  const a = await runUsdaStep({ usda, db }, { dataset: 'sr_legacy', pageSize: 2, maxPages: 1 });
+  assert.equal(a.status, 'running'); assert.equal(a.nextPage, 2);
+  assert.equal(db.foods.size, 2);
+  const b = await runUsdaStep({ usda, db }, { dataset: 'sr_legacy', pageSize: 2, maxPages: 5 });
+  assert.equal(b.status, 'completed'); assert.equal(db.foods.size, 4);
+});
+
+test('importación: idempotente (segunda pasada no re-descarga ni duplica)', async () => {
+  const db = new FakeDb(); const usda = fakeUsda();
+  await runUsdaStep({ usda, db }, { dataset: 'sr_legacy', pageSize: 10 });
+  const before = usda.requests;
+  const again = await runUsdaStep({ usda, db }, { dataset: 'sr_legacy', pageSize: 10, restart: true });
+  assert.equal(db.foods.size, 4);
+  assert.equal(again.stats.already_present, 5);
+  assert.equal(usda.requests - before, 1);                          // solo el listado; ni detalle ni re-descarga de rechazados
+});
+
+test('importación: límite de API → rate_limited, el cursor NO avanza y se puede reanudar', async () => {
+  const db = new FakeDb();
+  const r1 = await runUsdaStep({ usda: fakeUsda({ rateLimitOnList: 2 }), db }, { dataset: 'sr_legacy', pageSize: 2, maxPages: 5 });
+  assert.equal(r1.status, 'rate_limited'); assert.equal(r1.retryAfterSeconds, 1800);
+  assert.equal(db.jobs.get('usda:sr_legacy')!.cursor.page, 2);       // quedó en la página 2
+  const r2 = await runUsdaStep({ usda: fakeUsda(), db }, { dataset: 'sr_legacy', pageSize: 2, maxPages: 5 });
+  assert.equal(r2.status, 'completed'); assert.equal(db.foods.size, 4);
+});
+
+test('importación: error de API (503) → failed, sin pérdida, reanudable', async () => {
+  const db = new FakeDb();
+  const r1 = await runUsdaStep({ usda: fakeUsda({ failOnGetAt: 1 }), db }, { dataset: 'sr_legacy', pageSize: 10 });
+  assert.equal(r1.status, 'failed'); assert.match(r1.error!, /503/);
+  assert.equal(db.foods.size, 0); assert.equal(db.jobs.get('usda:sr_legacy')!.cursor.page, 1);
+  const r2 = await runUsdaStep({ usda: fakeUsda(), db }, { dataset: 'sr_legacy', pageSize: 10 });
+  assert.equal(r2.status, 'completed'); assert.equal(db.foods.size, 4);
+});
+
+test('importación: lease ocupado → busy (no hay ejecuciones simultáneas); dryRun no escribe', async () => {
+  const db = new FakeDb(); db.leaseTaken = true;
+  assert.equal((await runUsdaStep({ usda: fakeUsda(), db }, { dataset: 'sr_legacy' })).status, 'busy');
+  const db2 = new FakeDb();
+  const d = await runUsdaStep({ usda: fakeUsda(), db: db2 }, { dataset: 'sr_legacy', pageSize: 10, dryRun: true });
+  assert.equal(db2.foods.size, 0); assert.equal(db2.upsertCalls, 0); assert.equal(d.stats.approved_candidates, 3);
+});
+
+test('reclasificación: promueve pendientes cuando el glosario ya los entiende, sin llamar a USDA', async () => {
+  const db = new FakeDb();
+  db.foods.set('9', {
+    id: 'usda-9', canonical_key: 'usda-fdc-9', source_id: '9', source_dataset: 'usda_sr_legacy', source: 'USDA', fdc_id: 9,
+    original_name: 'Lentils, raw', review_status: 'pending_review', calories: 352, protein: 24.6, carbohydrates: 63, fat: 1.1, micronutrients: {},
+  });
+  const r = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
+  assert.equal(r.examined, 1); assert.equal(r.promoted, 1);
+});
+
+// ---------- cliente USDA ----------
+function resp(status: number, body: unknown, headers: Record<string, string> = {}) {
+  return new Response(typeof body === 'string' ? body : JSON.stringify(body), { status, headers });
+}
+test('cliente USDA: reintenta 5xx y luego tiene éxito', async () => {
+  let n = 0;
+  const c = new UsdaClient({ apiKey: 'k', sleep: async () => {}, fetchFn: async () => (++n < 3 ? resp(503, 'x') : resp(200, [{ fdcId: 1 }])) });
+  assert.deepEqual(await c.listFoods('Foundation', 1, 50), [{ fdcId: 1 }]); assert.equal(n, 3);
+});
+test('cliente USDA: 429 → RateLimitError con Retry-After; 4xx no se reintenta; no expone la clave', async () => {
+  const c1 = new UsdaClient({ apiKey: 'SECRET', sleep: async () => {}, fetchFn: async () => resp(429, 'slow', { 'retry-after': '120' }) });
+  await assert.rejects(() => c1.listFoods('Foundation', 1, 50), (e: any) => e instanceof RateLimitError && e.retryAfterSeconds === 120);
+  let n = 0;
+  const c2 = new UsdaClient({ apiKey: 'SECRET', sleep: async () => {}, fetchFn: async () => { n++; return resp(403, 'API_KEY_INVALID'); } });
+  await assert.rejects(() => c2.getFoods([1]), (e: any) => e instanceof UsdaApiError && e.status === 403 && !e.message.includes('SECRET'));
+  assert.equal(n, 1);
+});
+test('cliente USDA: se detiene antes del 429 si quedan pocas solicitudes', async () => {
+  const c = new UsdaClient({ apiKey: 'k', minRemaining: 20, sleep: async () => {}, fetchFn: async () => resp(200, [], { 'x-ratelimit-remaining': '5' }) });
+  await c.listFoods('Foundation', 1, 10);
+  await assert.rejects(() => c.listFoods('Foundation', 2, 10), RateLimitError);
+});
+test('cliente USDA: errores de conexión se reportan como UsdaApiError', async () => {
+  const c = new UsdaClient({ apiKey: 'k', maxRetries: 1, sleep: async () => {}, fetchFn: async () => { throw new Error('ECONNRESET'); } });
+  await assert.rejects(() => c.listFoods('Foundation', 1, 10), (e: any) => e instanceof UsdaApiError && /ECONNRESET/.test(e.message));
+});
+test('cliente USDA: máx. 20 fdcIds por solicitud', async () => {
+  const c = new UsdaClient({ apiKey: 'k', fetchFn: async () => resp(200, []) });
+  await assert.rejects(() => c.getFoods(Array.from({ length: 21 }, (_, i) => i + 1)));
+});
+
+// ---------- Open Food Facts ----------
+test('OFF: importa por páginas, aprueba productos válidos y se reanuda', async () => {
+  const mk = (i: number, es = true) => ({ code: String(78000000 + i), product_name_es: es ? `Producto ${i}` : undefined, product_name: `Product ${i}`, lang: es ? 'es' : 'en', brands: 'Marca',
+    nutriments: { 'energy-kcal_100g': 100, proteins_100g: 5, carbohydrates_100g: 10, fat_100g: 4 } });
+  const all = [mk(1), mk(2), mk(3, false)];
+  const off = { async search(_c: string, p: number, s: number) { return all.slice((p - 1) * s, p * s); } };
+  const db = new FakeDb();
+  const r = await runOffStep({ off, db }, { country: 'chile', pageSize: 2, maxPages: 5 });
+  assert.equal(r.status, 'completed'); assert.equal(db.foods.size, 3);
+  assert.equal(db.foods.get('78000003')!.review_status, 'pending_review');   // nombre no confirmado en español
+});

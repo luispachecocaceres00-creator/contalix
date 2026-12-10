@@ -1,0 +1,137 @@
+// Adaptador de Open Food Facts (productos comerciales).
+// NOTA: no se pudo probar contra la API real desde el entorno de desarrollo
+// (red restringida); la forma de la respuesta sigue la documentación pública.
+
+import { atwaterEstimate, checkQuality } from './quality.ts';
+
+const G_TO: Record<string, number> = { g: 1, mg: 1e3, ug: 1e6 };
+
+// clave OFF (por 100 g, en gramos) → [clave interna, unidad destino]
+const OFF_MICROS: Array<[string, string, 'mg' | 'ug' | 'g']> = [
+  ['sodium_100g', 'sodium', 'mg'], ['potassium_100g', 'potassium', 'mg'], ['calcium_100g', 'calcium', 'mg'],
+  ['iron_100g', 'iron', 'mg'], ['magnesium_100g', 'magnesium', 'mg'], ['zinc_100g', 'zinc', 'mg'],
+  ['phosphorus_100g', 'phosphorus', 'mg'], ['vitamin-c_100g', 'vitaminC', 'mg'], ['vitamin-a_100g', 'vitaminA', 'ug'],
+  ['vitamin-d_100g', 'vitaminD', 'ug'], ['vitamin-e_100g', 'vitaminE', 'mg'], ['vitamin-k_100g', 'vitaminK', 'ug'],
+  ['vitamin-b1_100g', 'vitaminB1', 'mg'], ['vitamin-b2_100g', 'vitaminB2', 'mg'], ['vitamin-pp_100g', 'vitaminB3', 'mg'],
+  ['pantothenic-acid_100g', 'vitaminB5', 'mg'], ['vitamin-b6_100g', 'vitaminB6', 'mg'], ['vitamin-b9_100g', 'vitaminB9', 'ug'],
+  ['vitamin-b12_100g', 'vitaminB12', 'ug'], ['cholesterol_100g', 'cholesterol', 'mg'], ['trans-fat_100g', 'transFat', 'g'],
+  ['caffeine_100g', 'caffeine', 'mg'], ['alcohol_100g', 'alcohol', 'g'],
+];
+
+const EXCLUDED_CATEGORY_TAGS = [
+  'en:meals', 'en:prepared-meals', 'en:pizzas', 'en:sandwiches', 'en:soups', 'en:salads',
+  'en:ready-meals', 'en:pizza-pies-and-quiches', 'en:infant-formulae', 'en:baby-foods',
+];
+
+const CATEGORY_MAP: Array<[string, string, string]> = [
+  ['en:carbonated-drinks', 'bebidas', 'gaseosas'], ['en:sodas', 'bebidas', 'gaseosas'],
+  ['en:beverages', 'bebidas', 'bebidas'], ['en:waters', 'bebidas', 'aguas'], ['en:juices', 'bebidas', 'jugos'],
+  ['en:dairies', 'lacteos', 'lácteos'], ['en:yogurts', 'lacteos', 'yogur'], ['en:cheeses', 'lacteos', 'queso'],
+  ['en:milks', 'lacteos', 'leche'], ['en:sausages', 'carnes', 'embutidos'], ['en:meats', 'carnes', 'carnes'],
+  ['en:breads', 'cereales', 'pan'], ['en:cereals-and-potatoes', 'cereales', 'cereales'], ['en:pastas', 'cereales', 'pasta'],
+  ['en:legumes', 'legumbres', 'legumbres'], ['en:fruits', 'frutas', 'frutas'], ['en:vegetables', 'verduras', 'verduras'],
+  ['en:snacks', 'otros_productos', 'snacks'], ['en:biscuits', 'otros_productos', 'galletas'], ['en:chocolates', 'otros_productos', 'chocolates'],
+  ['en:oils', 'aceites_grasas', 'aceites'], ['en:fats', 'aceites_grasas', 'grasas'],
+];
+
+export interface OffProduct {
+  code?: string; product_name?: string; product_name_es?: string; brands?: string; lang?: string;
+  categories_tags?: string[]; nutriments?: Record<string, any>; last_modified_t?: number;
+  serving_quantity?: number | string;
+}
+
+export type OffOutcome =
+  | { kind: 'row'; row: Record<string, unknown>; status: 'approved' | 'pending_review'; reason?: string }
+  | { kind: 'rejected'; reason: string };
+
+const num = (v: unknown): number | undefined => {
+  const n = typeof v === 'string' ? Number(v) : v;
+  return typeof n === 'number' && Number.isFinite(n) ? n : undefined;
+};
+const r4 = (n: number) => Math.round(n * 10000) / 10000;
+
+export function mapOffProduct(p: OffProduct): OffOutcome {
+  const code = String(p.code ?? '').trim();
+  if (!/^\d{6,14}$/.test(code)) return { kind: 'rejected', reason: 'codigo_de_barras_invalido' };
+
+  const tags = p.categories_tags ?? [];
+  if (tags.some((t) => EXCLUDED_CATEGORY_TAGS.includes(t))) return { kind: 'rejected', reason: 'plato_preparado' };
+
+  const nameEs = (p.product_name_es ?? '').trim();
+  const nameAny = (p.product_name ?? '').trim();
+  const isSpanish = nameEs.length > 0 || (p.lang === 'es' && nameAny.length > 0);
+  const name = nameEs || (p.lang === 'es' ? nameAny : '');
+  const brand = (p.brands ?? '').split(',')[0].trim();
+  if (!nameEs && !nameAny) return { kind: 'rejected', reason: 'sin_nombre' };
+
+  const nm = p.nutriments ?? {};
+  const kcal100 = num(nm['energy-kcal_100g']);
+  const kj100 = num(nm['energy_100g']);
+  const calories = kcal100 ?? (kj100 !== undefined ? Math.round((kj100 / 4.184) * 100) / 100 : undefined);
+
+  const macros: Record<string, number> = {};
+  const set = (key: string, off: string) => { const v = num(nm[off]); if (v !== undefined && v >= 0) macros[key] = r4(v); };
+  set('protein', 'proteins_100g'); set('carbohydrates', 'carbohydrates_100g'); set('fat', 'fat_100g');
+  set('saturated_fat', 'saturated-fat_100g'); set('fiber', 'fiber_100g'); set('sugars', 'sugars_100g');
+  set('monounsaturated_fat', 'monounsaturated-fat_100g'); set('polyunsaturated_fat', 'polyunsaturated-fat_100g');
+
+  const micros: Record<string, number> = {};
+  for (const [offKey, key, unit] of OFF_MICROS) {
+    const v = num(nm[offKey]);
+    if (v === undefined || v < 0) continue;
+    micros[key] = r4(v * G_TO[unit === 'ug' ? 'ug' : unit]);
+  }
+  // Sodio desde sal si no viene (sal = sodio × 2,5).
+  if (micros.sodium === undefined) {
+    const salt = num(nm['salt_100g']);
+    if (salt !== undefined && salt >= 0) micros.sodium = r4((salt / 2.5) * 1000);
+  }
+
+  const q = checkQuality({ calories, macros, micronutrients: micros });
+  if (q.fatal.length) return { kind: 'rejected', reason: `datos_imposibles:${q.fatal.join(',')}` };
+
+  const reasons: string[] = [];
+  if (!isSpanish) reasons.push('nombre_no_confirmado_en_espanol');
+  if (!brand) reasons.push('sin_marca');
+  if (!q.ok) reasons.push(...q.issues);
+  const status: 'approved' | 'pending_review' = reasons.length === 0 ? 'approved' : 'pending_review';
+
+  let category = 'otros_productos', sub = 'productos';
+  for (const [tag, c, s] of CATEGORY_MAP) { if (tags.includes(tag)) { category = c; sub = s; break; } }
+
+  const display = name || nameAny;
+  const liquid = tags.includes('en:beverages');
+  const row: Record<string, unknown> = {
+    id: `off-${code}`, canonical_key: `off-${code}`,
+    name_es: display, original_name: nameAny || display, original_language: p.lang ?? (nameEs ? 'es' : 'und'),
+    food_type: 'branded', popularity_score: 0, is_recipe: false,
+    category, subcategory: sub, variety: brand || 'Genérico',
+    preparation_state: 'prepared', preparation_label: 'Preparado',
+    brand_name: brand || null, is_branded: true, synonyms: [], regional_names: [],
+    source: 'Open Food Facts', source_id: code, source_dataset: 'open_food_facts', fdc_id: null,
+    source_description: nameAny || display, source_category: tags[tags.length - 1] ?? null,
+    source_publication_date: p.last_modified_t ? new Date(p.last_modified_t * 1000).toISOString().slice(0, 10) : null,
+    reference_unit: liquid ? 'ml' : 'g', reference_amount: 100,
+    calories: calories ?? null, protein: macros.protein ?? null, carbohydrates: macros.carbohydrates ?? null,
+    fat: macros.fat ?? null, saturated_fat: macros.saturated_fat ?? null,
+    monounsaturated_fat: macros.monounsaturated_fat ?? null, polyunsaturated_fat: macros.polyunsaturated_fat ?? null,
+    fiber: macros.fiber ?? null, sugars: macros.sugars ?? null, micronutrients: micros,
+    portions: portionsFromServing(p.serving_quantity, liquid),
+    notes: 'Producto comercial de Open Food Facts (datos aportados por la comunidad; pueden contener errores).' +
+      (liquid ? ' Valores por 100 ml; se asume 1 ml ≈ 1 g.' : ''),
+    review_status: status, verification_level: status === 'approved' ? 'auto_rules' : 'unverified',
+    translation_method: nameEs ? 'source_es' : 'none', translation_confidence: nameEs ? 0.9 : 0.3,
+    unknown_terms: [],
+  };
+  const est = atwaterEstimate(macros); void est;
+  return { kind: 'row', row, status, reason: reasons.join(',') || undefined };
+}
+
+function portionsFromServing(q: unknown, liquid: boolean) {
+  const out = [{ label: liquid ? '100 ml' : '100 g', grams: 100 }];
+  const n = num(q);
+  if (n !== undefined && n > 0 && n <= 2000 && n !== 100) out.push({ label: `1 porción (${n} ${liquid ? 'ml' : 'g'})`, grams: n });
+  return out;
+}
+
+export const OFF_FIELDS = 'code,product_name,product_name_es,brands,lang,categories_tags,nutriments,serving_quantity,last_modified_t';

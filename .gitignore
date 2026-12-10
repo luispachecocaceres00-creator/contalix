@@ -1,0 +1,52 @@
+# Dependencias Node / Web
+node_modules/
+web/node_modules/
+.vite/
+web/.vite/
+
+# Compilados y cachés Web / TypeScript
+dist/
+web/dist/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-preload-cache/
+.pub/
+build/
+coverage/
+
+# Android / Gradle / Firmas
+*.apk
+*.aab
+*.ap_
+*.dex
+.gradle/
+local.properties
+*.jks
+*.keystore
+
+# Variables de entorno (mantener solo .env.example)
+.env
+.env.*
+!.env.example
+!web/.env.example
+
+# IDEs, archivos temporales y respaldos
+.idea/
+*.iml
+*.ipr
+*.iws
+.DS_Store
+Thumbs.db
+*.zip
+
+# Configuración local y temporales de Supabase
+Supabase.instance.client
+supabase/.temp/
