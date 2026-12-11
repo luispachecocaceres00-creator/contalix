@@ -269,7 +269,17 @@ def run_openfoodfacts_import(
                     out_fh.write(json.dumps(row, ensure_ascii=False) + "\n")
                 out_fh.flush()
             if not dry_run:
-                supabase_upsert_foods(supabase_url, service_key, batch)
+                try:
+                    supabase_upsert_foods(supabase_url, service_key, batch)
+                except Exception:
+                    # El RPC puede haber insertado parte del lote; el reintento es idempotente.
+                    # Quitamos las claves locales para no saltarnos filas que Supabase rechazó.
+                    for failed_row in batch:
+                        checkpoint_db.conn.execute(
+                            "DELETE FROM seen_foods WHERE id = ?", (failed_row["id"],)
+                        )
+                    checkpoint_db.conn.commit()
+                    raise
             stats["imported"] += len(batch)
             batch = []
         checkpoint_db.save_checkpoint(

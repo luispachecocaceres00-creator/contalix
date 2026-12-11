@@ -147,7 +147,16 @@ def ingest_local_legumes(
         service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
         if not supabase_url or not service_key:
             raise RuntimeError("Faltan SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY.")
-        supabase_upsert_foods(supabase_url, service_key, rows)
+        try:
+            supabase_upsert_foods(supabase_url, service_key, rows)
+        except Exception:
+            # Permite reintentar las semillas locales si el RPC V2 rechaza alguna fila.
+            for failed_row in rows:
+                checkpoint_db.conn.execute(
+                    "DELETE FROM seen_foods WHERE id = ?", (failed_row["id"],)
+                )
+            checkpoint_db.conn.commit()
+            raise
 
     checkpoint_db.save_checkpoint(
         "local", "local_curated", "legumes_catalog.json",
