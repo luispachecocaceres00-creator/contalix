@@ -198,6 +198,24 @@ test('clasificador: amplía alimentos habituales de lácteos, carnes, granos y d
   }
 });
 
+test('glosario: snacks salados internacionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Rice cakes', 'Tortitas de arroz'],
+    ['Tortilla chips', 'Totopos'],
+    ['Plantain chips', 'Chips de plátano'],
+    ['Pita chips', 'Chips de pan pita'],
+    ['Corn chips', 'Chips de maíz'],
+    ['Pork rinds', 'Chicharrones'],
+    ['Seaweed snack', 'Snack de algas'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'dulces_snacks', description);
+  }
+});
+
 test('glosario: postres internacionales adicionales', () => {
   const cases: Array<[string, string]> = [
     ['Baklava', 'Baklava'],
