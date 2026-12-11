@@ -112,6 +112,7 @@ export const HEADS: HeadDef[] = [
       'brisket': { es: 'Pecho de vacuno', g: 'm', n: 's', syn: ['brisket', 'pecho de res'] },
       'chuck': { es: 'Aguja de vacuno', g: 'f', n: 's', syn: ['aguja', 'paleta de res'] },
       'rib eye': { es: 'Entrecot de vacuno', g: 'm', n: 's', syn: ['ribeye', 'ojo de bife', 'bife ancho'] },
+      'rib eye steak': { es: 'Entrecot de vacuno', g: 'm', n: 's', syn: ['ribeye', 'ojo de bife', 'bife ancho'] },
       'ribeye': { es: 'Entrecot de vacuno', g: 'm', n: 's', syn: ['rib eye', 'ojo de bife', 'bife ancho'] },
       'sirloin': { es: 'Solomillo de vacuno', g: 'm', n: 's', syn: ['sirloin', 'lomo de res'] },
       'top sirloin': { es: 'Solomillo superior de vacuno', g: 'm', n: 's' },
