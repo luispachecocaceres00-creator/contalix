@@ -782,6 +782,22 @@ test('glosario: no contiene claves principales duplicadas', () => {
   assert.deepEqual([...duplicates], []);
 });
 
+test('glosario: especies específicas de cangrejos', () => {
+  const cases: Array<[string, string]> = [
+    ['Crab, alaska king, raw', 'Cangrejo real de Alaska crudo'],
+    ['Crab, dungeness, raw', 'Cangrejo Dungeness crudo'],
+    ['Crab, queen, raw', 'Cangrejo reina crudo'],
+    ['Crab, snow, raw', 'Cangrejo de las nieves crudo'],
+    ['Crab, stone, raw', 'Cangrejo de piedra crudo'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'pescados_mariscos', description);
+  }
+});
+
 test('glosario: variedades específicas de salmón, trucha y pescados', () => {
   const cases: Array<[string, string]> = [
     ['Salmon, atlantic, raw', 'Salmón del Atlántico crudo'],
