@@ -380,7 +380,7 @@ export const HEADS: HeadDef[] = [
   ...veg(['bok choy', 'pak choi'], 'Col china pak choi', 'f', 'col china', ['bok choy', 'pak choi']),
   ...veg(['endive'], 'Endibia', 'f', 'endibia', ['escarola']),
   ...veg(['chicory'], 'Achicoria', 'f', 'achicoria'),
-  ...veg(['mustard greens'], 'Hojas de mostaza', 'f', 'hojas de mostaza'),
+  ...veg(['mustard greens'], 'Hojas de mostaza', 'f', 'hojas de mostaza', [], 'p'),
   ...veg(['turnip greens'], 'Hojas de nabo', 'f', 'hojas de nabo'),
   ...veg(['green onions', 'scallions'], 'Cebollín', 'm', 'cebollín', ['cebolla de verdeo', 'cebolleta']),
   ...veg(['shallots'], 'Chalota', 'f', 'chalota', ['escalonia']),
