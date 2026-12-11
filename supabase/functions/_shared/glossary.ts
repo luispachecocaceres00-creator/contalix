@@ -170,7 +170,6 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('instant oatmeal'), es: 'Avena instantánea', g: 'f', n: 's', cat: 'cereales', sub: 'avena', defaultState: 'as_sold' }),
   H({ keys: keys('whipped cream'), es: 'Crema batida', g: 'f', n: 's', cat: 'lacteos', sub: 'cremas', defaultState: 'as_sold', syn: ['nata montada', 'crema chantilly'] }),
   H({ keys: keys('salsa verde'), es: 'Salsa verde', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', type: 'prepared_food', defaultState: 'as_sold' }),
-  H({ keys: keys('potato salad'), es: 'Ensalada de papas', g: 'f', n: 's', cat: 'comidas_preparadas', sub: 'ensaladas preparadas', type: 'prepared_food', defaultState: 'as_sold', syn: ['ensalada de patatas'] }),
   H({ keys: keys('coleslaw'), es: 'Ensalada de repollo', g: 'f', n: 's', cat: 'comidas_preparadas', sub: 'ensaladas preparadas', type: 'prepared_food', defaultState: 'as_sold', syn: ['ensalada de col'] }),
   H({ keys: keys('chicken nuggets'), es: 'Nuggets de pollo', g: 'm', n: 'p', cat: 'comidas_preparadas', sub: 'pollo preparado', type: 'prepared_food', defaultState: 'as_sold' }),
   H({ keys: keys('fish sticks'), es: 'Bastones de pescado', g: 'm', n: 'p', cat: 'comidas_preparadas', sub: 'pescado preparado', type: 'prepared_food', defaultState: 'as_sold', syn: ['palitos de pescado'] }),
