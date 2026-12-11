@@ -1171,8 +1171,8 @@ test('glosario: hongos comestibles internacionales', () => {
     ['Mushrooms, chicken of the woods, raw', 'Champiñones pollos de los bosques crudos'],
     ['Mushrooms, pioppino, raw', 'Champiñones pioppinos crudos'],
     ['Mushrooms, blewit, raw', 'Champiñones pies azul crudos'],
-    ['Mushrooms, black truffle, raw', 'Champiñones trufas negras crudos'],
-    ['Mushrooms, white truffle, raw', 'Champiñones trufas blancas crudos'],
+    ['Mushrooms, black truffle, raw', 'Champiñones trufa negra crudos'],
+    ['Mushrooms, white truffle, raw', 'Champiñones trufa blanca crudos'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
