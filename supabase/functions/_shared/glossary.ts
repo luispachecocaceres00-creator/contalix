@@ -544,6 +544,14 @@ export const HEADS: HeadDef[] = [
   ...fruit(['pitanga', 'surinam cherry'], 'Pitanga', 'f', 'pitanga', ['cereza de Surinam']),
   ...fruit(['cempedak'], 'Cempedak', 'm', 'cempedak'),
   ...fruit(['monstera fruit'], 'Fruta de monstera', 'f', 'fruta de monstera'),
+  ...fruit(['bilberries', 'bilberry'], 'Arándano silvestre europeo', 'm', 'arándano silvestre europeo', ['mirtilo europeo']),
+  ...fruit(['dewberries', 'dewberry'], 'Zarzamora rastrera', 'f', 'zarzamora rastrera'),
+  ...fruit(['marionberries', 'marionberry'], 'Mora marion', 'f', 'mora marion'),
+  ...fruit(['tayberries', 'tayberry'], 'Tayberry', 'm', 'tayberry'),
+  ...fruit(['salmonberries', 'salmonberry'], 'Frambuesa de Alaska', 'f', 'frambuesa de Alaska'),
+  ...fruit(['juneberries', 'juneberry'], 'Baya de junio', 'f', 'baya de junio'),
+  ...fruit(['buffalo berries', 'buffaloberry'], 'Baya de búfalo', 'f', 'baya de búfalo'),
+  ...fruit(['sea buckthorn berries', 'sea buckthorn'], 'Espino amarillo', 'm', 'espino amarillo', ['bayas de espino amarillo']),
 
 
 
