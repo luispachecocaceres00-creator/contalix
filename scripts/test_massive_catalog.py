@@ -76,6 +76,12 @@ def make_usda_item(
 
 
 class MassiveCatalogTests(unittest.TestCase):
+    def test_v2_rpc_skips_usda_rows_referenced_by_curated_seeds(self):
+        migration = (ROOT_DIR / "supabase" / "migrations" / "202612100003_catalog_v2_import.sql").read_text(encoding="utf-8")
+        self.assertIn("curated.source_dataset = 'curated_seed'", migration)
+        self.assertIn("curated.fdc_id = (r->>'fdc_id')::integer", migration)
+        self.assertIn("v_ins_dup := v_ins_dup + 1;", migration)
+
     def test_openfoodfacts_uses_documented_country_filter_parameter(self):
         class FakeResponse:
             def __enter__(self):
