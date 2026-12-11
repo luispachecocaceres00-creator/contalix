@@ -306,6 +306,16 @@ export const HEADS: HeadDef[] = [
   ...fruit(['melons, honeydew', 'honeydew'], 'Melón verde (honeydew)', 'm', 'melón'),
   ...fruit(['raisins'], 'Pasas de uva', 'f', 'pasas', ['uvas pasas', 'pasas']),
   ...fruit(['prunes', 'prunes, dried'], 'Ciruelas pasas', 'f', 'ciruela', ['ciruelas secas']),
+  ...fruit(['jackfruit'], 'Yaca', 'f', 'yaca', ['jaca']),
+  ...fruit(['starfruit', 'carambola'], 'Carambola', 'f', 'carambola', ['fruta estrella']),
+  ...fruit(['quince'], 'Membrillo', 'm', 'membrillo'),
+  ...fruit(['tamarind'], 'Tamarindo', 'm', 'tamarindo'),
+  ...fruit(['soursop', 'guanabana'], 'Guanábana', 'f', 'guanábana', ['graviola']),
+  ...fruit(['cherimoya', 'custard apple'], 'Chirimoya', 'f', 'chirimoya'),
+  ...fruit(['gooseberries'], 'Grosella espinosa', 'f', 'grosella', ['uchuva', 'aguaymanto']),
+  ...fruit(['currants'], 'Grosella', 'f', 'grosella', ['zarzaparrilla']),
+  ...fruit(['elderberries'], 'Baya de saúco', 'f', 'saúco'),
+
 
   // ---------------- Verduras, tubérculos y hongos ----------------
   ...veg(['artichokes', 'artichoke'], 'Alcachofa', 'f', 'alcachofa'),
@@ -329,6 +339,20 @@ export const HEADS: HeadDef[] = [
   ...veg(['onions'], 'Cebolla', 'f', 'cebolla'),
   ...veg(['spinach'], 'Espinaca', 'f', 'espinaca'),
   ...veg(['tomatoes', 'tomato'], 'Tomate', 'm', 'tomate'),
+
+  ...veg(['fennel'], 'Hinojo', 'm', 'hinojo'),
+  ...veg(['watercress'], 'Berro', 'm', 'berro'),
+  ...veg(['bok choy', 'pak choi'], 'Col china pak choi', 'f', 'col china', ['bok choy', 'pak choi']),
+  ...veg(['endive'], 'Endibia', 'f', 'endibia', ['escarola']),
+  ...veg(['chicory'], 'Achicoria', 'f', 'achicoria'),
+  ...veg(['mustard greens'], 'Hojas de mostaza', 'f', 'hojas de mostaza'),
+  ...veg(['turnip greens'], 'Hojas de nabo', 'f', 'hojas de nabo'),
+  ...veg(['green onions', 'scallions'], 'Cebollín', 'm', 'cebollín', ['cebolla de verdeo', 'cebolleta']),
+  ...veg(['shallots'], 'Chalota', 'f', 'chalota', ['escalonia']),
+  ...veg(['chives'], 'Cebollino', 'm', 'cebollino', ['ciboulette']),
+  ...veg(['bamboo shoots'], 'Brotes de bambú', 'm', 'brotes de bambú'),
+  ...veg(['hearts of palm'], 'Palmito', 'm', 'palmito'),
+
   ...veg(['radishes'], 'Rábano', 'm', 'rábano'),
   ...veg(['turnips'], 'Nabo', 'm', 'nabo'),
   ...veg(['parsnips'], 'Chirivía', 'f', 'chirivía'),
