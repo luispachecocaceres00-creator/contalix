@@ -175,6 +175,24 @@ test('mapper: normaliza familias internas a las 25 categorías visibles', () => 
   }
 });
 
+test('mapper: subfamilias USDA se guardan en categorías canónicas', () => {
+  const samples: Array<[string, string]> = [
+    ['Cheese, cheddar', 'quesos'],
+    ['Butter, salted', 'aceites_grasas'],
+    ['Pasta, cooked, enriched, without added salt', 'pastas'],
+    ['Bread, whole-wheat, commercially prepared', 'panes'],
+    ['Wheat flour, white, all-purpose', 'harinas_panaderia'],
+    ['Mushrooms, white, raw', 'verduras'],
+    ['Potatoes, flesh and skin, baked', 'verduras'],
+    ['Orange juice, raw', 'jugos'],
+  ];
+  for (const [description, expected] of samples) {
+    const out = mapUsdaFood({ ...chickenBreast, description, foodCategory: { description: '' } } as any, 'sr_legacy');
+    assert.equal(out.kind, 'row', description);
+    if (out.kind === 'row') assert.equal(out.row.category, expected, description);
+  }
+});
+
 test('mapper: sin macros → pendiente (no se publica con datos incompletos)', () => {
   const f = { ...chickenBreast, foodNutrients: [nut(1008, '208', 'kcal', 120)] };
   const o = mapUsdaFood(f as any, 'sr_legacy');
