@@ -1,7 +1,7 @@
 -- ============================================================
 -- NUTREMIO · Pruebas SQL del catálogo (se ejecutan en una transacción
 -- que se revierte: no deja datos). Requiere haber aplicado:
---   schema.sql, delete_account.sql, foods_schema.sql, migraciones 202612090001 y 202612100001-3,
+--   schema.sql, delete_account.sql, foods_schema.sql, migraciones 202612090001 y 202612110001-3,
 --   seed_legumes.sql.
 -- Ejecutar con: supabase/tests/run_sql_tests.sh  (ver docs/CATALOGO.md)
 -- Cada prueba usa ASSERT; cualquier fallo detiene el script con error.
