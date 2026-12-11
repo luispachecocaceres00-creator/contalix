@@ -562,7 +562,7 @@ export const HEADS: HeadDef[] = [
       'coffee, brewed, prepared with tap water': { es: 'Café preparado (infusión)', g: 'm', n: 's', syn: ['café'] },
       'tea, black, brewed, prepared with tap water': { es: 'Té negro preparado', g: 'm', n: 's', syn: ['té'] },
       'tea, green, brewed, regular': { es: 'Té verde preparado', g: 'm', n: 's', syn: ['té'] },
-      'carbonated, cola, contains caffeine': { es: 'Bebida gaseosa tipo cola', g: 'f', n: 's', syn: ['cola', 'gaseosa', 'refresco', 'bebida'] },
+      'carbonated, cola, contains caffeine': { es: 'Refresco de cola', g: 'm', n: 's', syn: ['cola', 'gaseosa', 'refresco', 'bebida'] },
       'water, tap, drinking': { es: 'Agua potable', g: 'f', n: 's', syn: ['agua'] },
       'water, bottled, generic': { es: 'Agua embotellada', g: 'f', n: 's', syn: ['agua'] },
       'almond milk, unsweetened, shelf stable': { es: 'Leche de almendras sin azúcar', g: 'f', n: 's', syn: ['bebida de almendras'] },
