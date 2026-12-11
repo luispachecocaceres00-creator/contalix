@@ -131,6 +131,33 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('jam, strawberry'), es: 'Mermelada de frutilla', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'mermeladas', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('sugar, brown'), es: 'Azúcar rubia', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'endulzantes', type: 'ingredient', defaultState: 'as_sold' }),
 
+  // ---------------- Preparaciones habituales de cereales, legumbres, huevos y carnes ----------------
+  H({ keys: keys('oatmeal, cooked'), es: 'Avena cocida', g: 'm', n: 's', cat: 'cereales', sub: 'avena', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('pancakes'), es: 'Panqueques', g: 'm', n: 'p', cat: 'cereales', sub: 'panqueques', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('waffles'), es: 'Waffles', g: 'm', n: 'p', cat: 'cereales', sub: 'waffles', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('French toast'), es: 'Tostadas francesas', g: 'f', n: 'p', cat: 'cereales', sub: 'desayunos', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('bagel'), es: 'Bagel', g: 'm', n: 's', cat: 'cereales', sub: 'panes', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('pita bread'), es: 'Pan pita', g: 'm', n: 's', cat: 'cereales', sub: 'panes planos', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('cornbread'), es: 'Pan de maíz', g: 'm', n: 's', cat: 'cereales', sub: 'panes', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('rice, brown, cooked'), es: 'Arroz integral cocido', g: 'm', n: 's', cat: 'cereales', sub: 'arroz', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('rice, white, cooked'), es: 'Arroz blanco cocido', g: 'm', n: 's', cat: 'cereales', sub: 'arroz', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('quinoa, cooked'), es: 'Quinua cocida', g: 'f', n: 's', cat: 'cereales', sub: 'pseudocereales', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('beans, baked'), es: 'Porotos horneados', g: 'm', n: 'p', cat: 'legumbres', sub: 'porotos', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('peas, split, cooked'), es: 'Arvejas partidas cocidas', g: 'f', n: 'p', cat: 'legumbres', sub: 'arvejas', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('lentils, canned'), es: 'Lentejas en conserva', g: 'f', n: 'p', cat: 'legumbres', sub: 'lentejas', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('chickpeas, canned'), es: 'Garbanzos en conserva', g: 'm', n: 'p', cat: 'legumbres', sub: 'garbanzos', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('tofu, firm'), es: 'Tofu firme', g: 'm', n: 's', cat: 'legumbres', sub: 'soya y derivados', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('egg, fried'), es: 'Huevo frito', g: 'm', n: 's', cat: 'huevos', sub: 'huevo', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('egg, poached'), es: 'Huevo pochado', g: 'm', n: 's', cat: 'huevos', sub: 'huevo', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('egg, scrambled'), es: 'Huevos revueltos', g: 'm', n: 'p', cat: 'huevos', sub: 'huevo', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('egg, omelet'), es: 'Tortilla de huevo', g: 'f', n: 's', cat: 'huevos', sub: 'preparaciones de huevo', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('chicken, breast, roasted'), es: 'Pechuga de pollo asada', g: 'f', n: 's', cat: 'carnes', sub: 'pollo', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('turkey, breast, roasted'), es: 'Pechuga de pavo asada', g: 'f', n: 's', cat: 'carnes', sub: 'pavo', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('beef, ground, cooked'), es: 'Carne molida de vacuno cocida', g: 'f', n: 's', cat: 'carnes', sub: 'vacuno', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('pork, ground, cooked'), es: 'Carne molida de cerdo cocida', g: 'f', n: 's', cat: 'carnes', sub: 'cerdo', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('sausage, pork'), es: 'Salchicha de cerdo', g: 'f', n: 's', cat: 'carnes', sub: 'embutidos', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('bacon, cooked'), es: 'Tocino cocido', g: 'm', n: 's', cat: 'carnes', sub: 'embutidos', type: 'prepared_food', defaultState: 'as_sold' }),
+
   // ---------------- Carnes y aves ----------------
   H({
     keys: keys('chicken', 'chicken, broilers or fryers', 'chicken, broiler or fryers', 'chicken, broilers or fryers, meat only'),
