@@ -2395,3 +2395,20 @@ test('glosario: variedades adicionales de yogur con fruta', () => {
     assert.equal(out.category, 'lacteos', description);
   }
 });
+
+
+test('glosario: jugos y néctares de frutas adicionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Watermelon juice', 'Jugo de sandía'],
+    ['Mango nectar', 'Néctar de mango'],
+    ['Guava nectar', 'Néctar de guayaba'],
+    ['Passion fruit juice', 'Jugo de maracuyá'],
+    ['Pear juice', 'Jugo de pera'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ': ' + out.nameEs);
+    assert.equal(out.category, 'bebidas', description);
+  }
+});
