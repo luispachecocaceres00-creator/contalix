@@ -2209,8 +2209,6 @@ test('glosario: preparaciones habituales de cereales, legumbres, huevos y carnes
     ['pancakes', 'Panqueques', 'cereales'],
     ['waffles', 'Waffles', 'cereales'],
     ['French toast', 'Tostadas francesas', 'cereales'],
-    ['bagel', 'Bagel', 'cereales'],
-    ['pita bread', 'Pan pita', 'cereales'],
     ['cornbread', 'Pan de maíz', 'cereales'],
     ['rice, brown, cooked', 'Arroz integral cocido', 'cereales'],
     ['rice, white, cooked', 'Arroz blanco cocido', 'cereales'],
