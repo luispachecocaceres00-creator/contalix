@@ -269,6 +269,30 @@ test('glosario: postres y platos tradicionales internacionales', () => {
   }
 });
 
+test('glosario: aceites y grasas de uso común', () => {
+  const cases: Array<[string, string]> = [
+    ['Sunflower oil', 'Aceite de girasol'],
+    ['Corn oil', 'Aceite de maíz'],
+    ['Soybean oil', 'Aceite de soya'],
+    ['Peanut oil', 'Aceite de cacahuate'],
+    ['Sesame oil', 'Aceite de sésamo'],
+    ['Avocado oil', 'Aceite de aguacate'],
+    ['Grapeseed oil', 'Aceite de semilla de uva'],
+    ['Palm oil', 'Aceite de palma'],
+    ['Safflower oil', 'Aceite de cártamo'],
+    ['Flaxseed oil', 'Aceite de linaza'],
+    ['Margarine', 'Margarina'],
+    ['Shortening', 'Grasa vegetal para cocinar'],
+    ['Beef tallow', 'Sebo de vacuno'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'aceites_grasas', description);
+  }
+});
+
 test('glosario: lácteos y leches fermentadas', () => {
   const cases: Array<[string, string]> = [
     ['Cream', 'Crema de leche'],
