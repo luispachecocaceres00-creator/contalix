@@ -412,6 +412,12 @@ export const HEADS: HeadDef[] = [
   ...fruit(['wax jambu'], 'Jambú', 'm', 'jambú'),
   ...fruit(['breadnut'], 'Nuez de pan', 'f', 'nuez de pan'),
   ...fruit(['pummelo'], 'Pampelmusa', 'f', 'pampelmusa', ['pomelo chino']),
+  ...fruit(['mangosteen'], 'Mangostán', 'm', 'mangostán'),
+  ...fruit(['durian'], 'Durio', 'm', 'durio', ['durián']),
+  ...fruit(['ackee'], 'Aki', 'm', 'aki', ['ackee']),
+  ...fruit(['langsat', 'lanzones'], 'Lanzón', 'm', 'lanzón', ['langsat', 'duku']),
+  ...fruit(['mombin'], 'Jocote', 'm', 'jocote', ['ciruela mexicana', 'jobo']),
+  ...fruit(['cashew apple'], 'Manzana de marañón', 'f', 'manzana de marañón', ['fruta de cajú']),
 
 
   // ---------------- Verduras, tubérculos y hongos ----------------
