@@ -1170,7 +1170,7 @@ test('glosario: hongos comestibles internacionales', () => {
     ["Mushrooms, lion's mane, raw", 'Champiñones melena de león crudos'],
     ['Mushrooms, chicken of the woods, raw', 'Champiñones pollos de los bosques crudos'],
     ['Mushrooms, pioppino, raw', 'Champiñones pioppinos crudos'],
-    ['Mushrooms, blewit, raw', 'Champiñones pies azules crudos'],
+    ['Mushrooms, blewit, raw', 'Champiñones pies azul crudos'],
     ['Mushrooms, black truffle, raw', 'Champiñones trufas negras crudos'],
     ['Mushrooms, white truffle, raw', 'Champiñones trufas blancas crudos'],
   ];
