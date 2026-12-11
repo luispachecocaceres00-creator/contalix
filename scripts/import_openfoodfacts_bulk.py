@@ -209,7 +209,7 @@ def run_openfoodfacts_import(
     input_path: Path | None,
     checkpoint_db: LocalCheckpointDB,
     category_tag: str | None = None,
-    countries_tag: str | None = None,
+    countries_tag: str | None = "en:spain,en:chile,en:mexico,en:argentina,en:colombia,en:peru",
     batch_size: int = 200,
     max_items: int | None = None,
     resume: bool = True,
