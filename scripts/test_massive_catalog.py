@@ -142,6 +142,9 @@ class MassiveCatalogTests(unittest.TestCase):
         flutter_ids = set(re.findall(r"FoodCategoryOption\(id: '([^']+)'", dart_catalog))
         python_ids = {category["id"] for category in CATEGORIES}
         self.assertEqual(python_ids, flutter_ids)
+        for category in CATEGORIES:
+            expected = f"FoodCategoryOption(id: '{category['id']}', label: '{category['label']}')"
+            self.assertIn(expected, dart_catalog)
 
     def test_openfoodfacts_category_map_covers_all_canonical_categories(self):
         off_source = (ROOT_DIR / "supabase" / "functions" / "_shared" / "off.ts").read_text(encoding="utf-8")
