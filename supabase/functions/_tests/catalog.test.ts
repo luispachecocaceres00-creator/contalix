@@ -770,6 +770,24 @@ test('glosario: hierbas frescas internacionales', () => {
     assert.equal(out.category, 'hierbas_especias', description);
   }
 });
+test('glosario: frutas deshidratadas y variedades de dátil', () => {
+  const cases: Array<[string, string]> = [
+    ['Apricots, dried', 'Albaricoque deshidratado'],
+    ['Cranberries, dried', 'Arándano rojo (cranberry) deshidratado'],
+    ['Figs, dried', 'Higo deshidratado'],
+    ['Mangos, dried', 'Mango deshidratado'],
+    ['Pineapple, dried', 'Piña deshidratada'],
+    ['Apples, dried', 'Manzana deshidratada'],
+    ['Dates, medjool', 'Dátil Medjool'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'frutas', description);
+  }
+});
+
 test('glosario: frutas tropicales y variedades internacionales', () => {
   const cases: Array<[string, string]> = [
     ['Dragon fruit, raw', 'Pitaya cruda'],
