@@ -121,7 +121,10 @@ export function mapOffProduct(p: OffProduct): OffOutcome {
   const status: 'approved' | 'pending_review' = reasons.length === 0 ? 'approved' : 'pending_review';
 
   const display = name || nameAny;
-  const liquid = tags.includes('en:beverages');
+  const liquid = tags.some((tag) => [
+    'en:beverages', 'en:waters', 'en:juices', 'en:carbonated-drinks', 'en:sodas',
+    'en:plant-based-beverages', 'en:teas', 'en:coffees',
+  ].includes(tag));
   const row: Record<string, unknown> = {
     id: `off-${code}`, canonical_key: `off-${code}`,
     name_es: display, original_name: nameAny || display, original_language: p.lang ?? (nameEs ? 'es' : 'und'),
