@@ -683,6 +683,30 @@ test('glosario: pescados internacionales adicionales', () => {
   }
 });
 
+test('glosario: especies adicionales de pescados internacionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Fish, arctic char, raw', 'Trucha ártica cruda'],
+    ['Fish, yellowfin tuna, raw', 'Atún de aleta amarilla crudo'],
+    ['Fish, bluefin tuna, raw', 'Atún rojo crudo'],
+    ['Fish, albacore, raw', 'Atún blanco (albacora) crudo'],
+    ['Fish, skipjack tuna, raw', 'Listado (atún) crudo'],
+    ['Fish, red snapper, raw', 'Pargo rojo crudo'],
+    ['Fish, yellowtail snapper, raw', 'Pargo amarillo crudo'],
+    ['Fish, tilefish, raw', 'Blanquillo crudo'],
+    ['Fish, opah, raw', 'Pez luna real (opah) crudo'],
+    ['Fish, escolar, raw', 'Escolar crudo'],
+    ['Fish, mullet, raw', 'Lisa cruda'],
+    ['Fish, atlantic croaker, raw', 'Corvina atlántica cruda'],
+    ['Fish, drum, raw', 'Corvinón crudo'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'pescados_mariscos', description);
+  }
+});
+
 test('glosario: variedades internacionales de frijoles', () => {
   const cases: Array<[string, string]> = [
     ['Beans, cannellini, mature seeds, raw', 'Frijoles cannellini (blanco italiano) secos (crudos)'],
