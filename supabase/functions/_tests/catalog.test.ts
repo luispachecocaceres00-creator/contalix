@@ -217,6 +217,19 @@ test('OFF: sodio en g → mg, sal como respaldo, kJ → kcal', () => {
   assert.ok(Math.abs(r.calories - 43.02) < 0.05); assert.equal(r.micronutrients.sodium, 4);
   assert.equal(r.micronutrients.salt, 0.01);
 });
+test('OFF: categoría desconocida queda pendiente y usa una categoría canónica', () => {
+  const out = mapOffProduct({
+    code: '7801610005678', product_name_es: 'Producto sin categoría', brands: 'Marca', lang: 'es',
+    categories_tags: [],
+    nutriments: { 'energy-kcal_100g': 100, proteins_100g: 5, carbohydrates_100g: 10, fat_100g: 4 },
+  });
+  assert.equal(out.kind, 'row');
+  if (out.kind !== 'row') return;
+  assert.equal(out.status, 'pending_review');
+  assert.equal(out.row.category, 'comidas_preparadas');
+  assert.equal(out.row.subcategory, 'sin_clasificar');
+});
+
 test('OFF: nombre no español → pendiente; platos y códigos inválidos → rechazados', () => {
   const base = { code: '12345678', brands: 'X', nutriments: { 'energy-kcal_100g': 100, proteins_100g: 5, carbohydrates_100g: 10, fat_100g: 4 } };
   const en = mapOffProduct({ ...base, product_name: 'Chocolate bar', lang: 'en' });
