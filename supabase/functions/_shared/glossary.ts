@@ -661,6 +661,48 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('chocolate'), es: 'Chocolate', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'chocolate', defaultState: 'as_sold' }),
   H({ keys: keys('sugar'), es: 'Azúcar', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'azúcar', defaultState: 'as_sold' }),
 
+  // ---------------- Salsas, aderezos y condimentos ----------------
+  H({ keys: keys('ketchup'), es: 'Salsa de tomate', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold', syn: ['kétchup', 'catsup'] }),
+  H({ keys: keys('mustard'), es: 'Mostaza', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold' }),
+  H({ keys: keys('soy sauce'), es: 'Salsa de soya', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold', syn: ['salsa de soja'] }),
+  H({ keys: keys('barbecue sauce'), es: 'Salsa barbacoa', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold', syn: ['salsa BBQ'] }),
+  H({ keys: keys('hot sauce'), es: 'Salsa picante', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold' }),
+  H({ keys: keys('salad dressing'), es: 'Aderezo para ensalada', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'aderezos', defaultState: 'as_sold' }),
+  H({ keys: keys('ranch dressing'), es: 'Aderezo ranchero', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'aderezos', defaultState: 'as_sold' }),
+  H({ keys: keys('italian dressing'), es: 'Aderezo italiano', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'aderezos', defaultState: 'as_sold' }),
+  H({ keys: keys('tahini'), es: 'Tahini', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'cremas y pastas', defaultState: 'as_sold', syn: ['pasta de sésamo'] }),
+  H({ keys: keys('hummus'), es: 'Hummus', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'cremas y pastas', defaultState: 'as_sold', syn: ['crema de garbanzos'] }),
+  H({ keys: keys('pesto'), es: 'Pesto', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold' }),
+  H({ keys: keys('tomato sauce'), es: 'Salsa de tomate para cocinar', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold' }),
+
+  // ---------------- Cereales de desayuno y productos deportivos ----------------
+  H({ keys: keys('ready-to-eat cereal'), es: 'Cereal de desayuno', g: 'm', n: 's', cat: 'cereales_granos', sub: 'cereales de desayuno', defaultState: 'as_sold', syn: ['cereal'] }),
+  H({ keys: keys('granola'), es: 'Granola', g: 'f', n: 's', cat: 'cereales_granos', sub: 'cereales de desayuno', defaultState: 'as_sold' }),
+  H({ keys: keys('oatmeal'), es: 'Avena preparada', g: 'f', n: 's', cat: 'cereales_granos', sub: 'cereales de desayuno', defaultState: 'cooked' }),
+  H({ keys: keys('protein powder'), es: 'Proteína en polvo', g: 'f', n: 's', cat: 'suplementos', sub: 'proteínas', defaultState: 'as_sold', syn: ['proteína whey', 'proteína de suero'] }),
+  H({ keys: keys('protein bar'), es: 'Barra de proteína', g: 'f', n: 's', cat: 'suplementos', sub: 'barras', defaultState: 'as_sold', syn: ['barrita proteica'] }),
+  H({ keys: keys('meal replacement powder'), es: 'Polvo sustitutivo de comida', g: 'm', n: 's', cat: 'suplementos', sub: 'sustitutivos de comida', defaultState: 'as_sold' }),
+
+  // ---------------- Platos preparados y comidas rápidas ----------------
+  H({ keys: keys('pizza'), es: 'Pizza', g: 'f', n: 's', cat: 'platos_preparados', sub: 'pizzas', defaultState: 'as_sold' }),
+  H({ keys: keys('hamburger'), es: 'Hamburguesa', g: 'f', n: 's', cat: 'platos_preparados', sub: 'comida rápida', defaultState: 'as_sold', syn: ['burger'] }),
+  H({ keys: keys('cheeseburger'), es: 'Hamburguesa con queso', g: 'f', n: 's', cat: 'platos_preparados', sub: 'comida rápida', defaultState: 'as_sold' }),
+  H({ keys: keys('hot dog'), es: 'Perro caliente', g: 'm', n: 's', cat: 'platos_preparados', sub: 'comida rápida', defaultState: 'as_sold', syn: ['completo', 'panchito', 'hotdog'] }),
+  H({ keys: keys('sandwich'), es: 'Sándwich', g: 'm', n: 's', cat: 'platos_preparados', sub: 'sándwiches', defaultState: 'as_sold', syn: ['emparedado', 'bocadillo'] }),
+  H({ keys: keys('burrito'), es: 'Burrito', g: 'm', n: 's', cat: 'platos_preparados', sub: 'comida mexicana', defaultState: 'as_sold' }),
+  H({ keys: keys('taco'), es: 'Taco', g: 'm', n: 's', cat: 'platos_preparados', sub: 'comida mexicana', defaultState: 'as_sold' }),
+  H({ keys: keys('enchilada'), es: 'Enchilada', g: 'f', n: 's', cat: 'platos_preparados', sub: 'comida mexicana', defaultState: 'as_sold' }),
+  H({ keys: keys('quesadilla'), es: 'Quesadilla', g: 'f', n: 's', cat: 'platos_preparados', sub: 'comida mexicana', defaultState: 'as_sold' }),
+  H({ keys: keys('empanada'), es: 'Empanada', g: 'f', n: 's', cat: 'platos_preparados', sub: 'masas rellenas', defaultState: 'as_sold' }),
+  H({ keys: keys('lasagna'), es: 'Lasaña', g: 'f', n: 's', cat: 'platos_preparados', sub: 'pastas preparadas', defaultState: 'as_sold' }),
+  H({ keys: keys('macaroni and cheese'), es: 'Macarrones con queso', g: 'm', n: 'p', cat: 'platos_preparados', sub: 'pastas preparadas', defaultState: 'as_sold', syn: ['mac and cheese'] }),
+  H({ keys: keys('soup'), es: 'Sopa', g: 'f', n: 's', cat: 'platos_preparados', sub: 'sopas', defaultState: 'as_sold' }),
+  H({ keys: keys('chicken soup'), es: 'Sopa de pollo', g: 'f', n: 's', cat: 'platos_preparados', sub: 'sopas', defaultState: 'as_sold' }),
+  H({ keys: keys('instant noodles'), es: 'Fideos instantáneos', g: 'm', n: 'p', cat: 'platos_preparados', sub: 'comidas instantáneas', defaultState: 'as_sold', syn: ['ramen instantáneo'] }),
+  H({ keys: keys('frozen dinner'), es: 'Comida preparada congelada', g: 'f', n: 's', cat: 'platos_preparados', sub: 'comidas preparadas', defaultState: 'frozen' }),
+  H({ keys: keys('french fries'), es: 'Papas fritas', g: 'f', n: 'p', cat: 'platos_preparados', sub: 'acompañamientos', defaultState: 'cooked', syn: ['patatas fritas'] }),
+
+
 ];
 
 function fruit(k: string[], es: string, g: Gender, sub: string, syn: string[] = []): HeadDef[] {
