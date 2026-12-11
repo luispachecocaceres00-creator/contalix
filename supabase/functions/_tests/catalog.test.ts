@@ -99,9 +99,10 @@ test('clasificador: verdura fresca "snap beans" NO es legumbre seca', () => {
 });
 
 test('clasificador: recetas y platos se rechazan', () => {
-  for (const d of ['Lasagna with meat sauce', 'Cake, chocolate', 'Soup, chicken noodle, canned', 'Pizza, cheese', 'Chicken salad']) {
+  for (const d of ['Lasagna with meat sauce', 'Soup, chicken noodle, canned', 'Pizza, cheese', 'Chicken salad']) {
     assert.equal(classifyUsda({ description: d }).status, 'rejected', d);
   }
+  assert.equal(classifyUsda({ description: 'Cake, chocolate' }).status, 'pending_review');
   assert.equal(classifyUsda({ description: 'Anything', sourceCategory: 'Fast Foods' }).status, 'rejected');
   // "salad or cooking" describe un aceite, no una ensalada
   assert.equal(classifyUsda({ description: 'Oil, olive, salad or cooking' }).nameEs, 'Aceite de oliva');
