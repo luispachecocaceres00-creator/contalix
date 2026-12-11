@@ -861,6 +861,11 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('soy milk'), es: 'Bebida de soya', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas vegetales', defaultState: 'as_sold', syn: ['leche de soja'] }),
   H({ keys: keys('oat milk'), es: 'Bebida de avena', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas vegetales', defaultState: 'as_sold', syn: ['leche de avena'] }),
   H({ keys: keys('rice milk'), es: 'Bebida de arroz', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas vegetales', defaultState: 'as_sold', syn: ['leche de arroz'] }),
+  H({ keys: keys('coconut milk beverage', 'coconut beverage'), es: 'Bebida de coco', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas vegetales', defaultState: 'as_sold', syn: ['leche de coco para beber'] }),
+  H({ keys: keys('cashew milk'), es: 'Bebida de anacardo', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas vegetales', defaultState: 'as_sold', syn: ['leche de cajú', 'leche de marañón'] }),
+  H({ keys: keys('pea milk'), es: 'Bebida de guisante', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas vegetales', defaultState: 'as_sold', syn: ['leche de arveja'] }),
+  H({ keys: keys('hemp milk'), es: 'Bebida de cáñamo', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas vegetales', defaultState: 'as_sold' }),
+  H({ keys: keys('flax milk'), es: 'Bebida de linaza', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas vegetales', defaultState: 'as_sold' }),
 
   // ---------------- Dulces, postres y snacks ----------------
   H({ keys: keys('candy'), es: 'Caramelos', g: 'm', n: 'p', cat: 'dulces_snacks', sub: 'caramelos', defaultState: 'as_sold', syn: ['dulces'] }),
