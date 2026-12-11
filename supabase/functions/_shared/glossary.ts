@@ -136,8 +136,6 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('pancakes'), es: 'Panqueques', g: 'm', n: 'p', cat: 'cereales', sub: 'panqueques', type: 'prepared_food', defaultState: 'as_sold' }),
   H({ keys: keys('waffles'), es: 'Waffles', g: 'm', n: 'p', cat: 'cereales', sub: 'waffles', type: 'prepared_food', defaultState: 'as_sold' }),
   H({ keys: keys('French toast'), es: 'Tostadas francesas', g: 'f', n: 'p', cat: 'cereales', sub: 'desayunos', type: 'prepared_food', defaultState: 'as_sold' }),
-  H({ keys: keys('bagel'), es: 'Bagel', g: 'm', n: 's', cat: 'cereales', sub: 'panes', type: 'ingredient', defaultState: 'as_sold' }),
-  H({ keys: keys('pita bread'), es: 'Pan pita', g: 'm', n: 's', cat: 'cereales', sub: 'panes planos', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('cornbread'), es: 'Pan de maíz', g: 'm', n: 's', cat: 'cereales', sub: 'panes', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('rice, brown, cooked'), es: 'Arroz integral cocido', g: 'm', n: 's', cat: 'cereales', sub: 'arroz', type: 'prepared_food', defaultState: 'as_sold' }),
   H({ keys: keys('rice, white, cooked'), es: 'Arroz blanco cocido', g: 'm', n: 's', cat: 'cereales', sub: 'arroz', type: 'prepared_food', defaultState: 'as_sold' }),
