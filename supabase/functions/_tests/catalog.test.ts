@@ -1080,6 +1080,23 @@ test('glosario: hortalizas adicionales y variedades internacionales', () => {
   }
 });
 
+test('glosario: quesos europeos y variedades especiales', () => {
+  const cases: Array<[string, string]> = [
+    ['Cheese, pecorino', 'Queso pecorino'],
+    ['Cheese, burrata', 'Queso burrata'],
+    ['Cheese, raclette', 'Queso raclette'],
+    ['Cheese, taleggio', 'Queso taleggio'],
+    ['Cheese, reblochon', 'Queso reblochon'],
+    ['Cheese, kasseri', 'Queso kasseri'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'lacteos', description);
+  }
+});
+
 test('glosario: variedades internacionales adicionales de queso', () => {
   const cases: Array<[string, string]> = [
     ['Cheese, gorgonzola', 'Queso gorgonzola'],
