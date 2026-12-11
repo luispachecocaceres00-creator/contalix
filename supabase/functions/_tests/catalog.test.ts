@@ -641,6 +641,25 @@ test('glosario: frutos secos y semillas internacionales adicionales', () => {
   }
 });
 
+test('glosario: especias internacionales y sinónimos regionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Pepper, white', 'Pimienta blanca'],
+    ['Allspice', 'Pimienta de Jamaica'],
+    ['Star anise', 'Anís estrellado'],
+    ['Anise seed', 'Anís (semillas)'],
+    ['Fenugreek seed', 'Fenogreco (semillas)'],
+    ['Caraway seed', 'Alcaravea (semillas)'],
+    ['Sumac', 'Zumaque'],
+    ['Annatto', 'Achiote'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'hierbas_especias', description);
+  }
+});
+
 test('mapper: sin macros → pendiente (no se publica con datos incompletos)', () => {
   const f = { ...chickenBreast, foodNutrients: [nut(1008, '208', 'kcal', 120)] };
   const o = mapUsdaFood(f as any, 'sr_legacy');
