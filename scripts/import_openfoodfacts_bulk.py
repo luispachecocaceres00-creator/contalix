@@ -63,8 +63,9 @@ def fetch_off_page(
     if category_tag:
         params["categories_tags"] = category_tag
     if countries_tag:
-        # El endpoint v2 documenta el filtro localizado countries_tags_en.
-        params["countries_tags_en"] = countries_tag
+        # El endpoint v2 documenta countries_tags_en; pipe significa OR.
+        country_values = [part.strip() for part in re.split(r"[|,]", countries_tag) if part.strip()]
+        params["countries_tags_en"] = "|".join(country_values)
 
     url = f"{OFF_SEARCH_URL}?{urllib.parse.urlencode(params)}"
     for attempt in range(max_retries + 1):
