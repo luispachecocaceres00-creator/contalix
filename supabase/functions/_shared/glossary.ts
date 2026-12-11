@@ -960,7 +960,7 @@ export const HEADS: HeadDef[] = [
       'crab, peekytoe': { es: 'Cangrejo peekytoe', g: 'm', n: 's' },
       'shrimp, whiteleg': { es: 'Camarón patiblanco', g: 'm', n: 's', syn: ['camarón blanco del Pacífico'] },
       'shrimp, tiger': { es: 'Camarón tigre', g: 'm', n: 's' },
-      'shrimp, mantis': { es: ' langostino mantis', g: 'm', n: 's', syn: ['galera'] },
+      'shrimp, mantis': { es: 'Langostino mantis', g: 'm', n: 's', syn: ['galera'] },
       'lobster, caribbean spiny': { es: 'Langosta espinosa del Caribe', g: 'f', n: 's' },
       'slipper lobster': { es: 'Cigarra de mar', g: 'f', n: 's', syn: ['cigala de mar'] },
       'crayfish, red swamp': { es: 'Cangrejo de río rojo', g: 'm', n: 's' },
