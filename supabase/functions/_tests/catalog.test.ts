@@ -231,6 +231,13 @@ test('glosario: especies de pescado y variantes USDA se traducen sin perder esta
   }
 });
 
+test('glosario: bebidas y gaseosas con nombres comunes en español', () => {
+  const out = classifyUsda({ description: 'Beverages, carbonated, cola, contains caffeine' });
+  assert.equal(out.status, 'approved');
+  assert.equal(out.nameEs, 'Refresco de cola');
+  assert.equal(out.category, 'bebidas');
+});
+
 test('glosario: pescados y mariscos habituales de Chile', () => {
   const cases: Array<[string, string]> = [
     ['Fish, pomfret, raw', 'Reineta cruda'],
