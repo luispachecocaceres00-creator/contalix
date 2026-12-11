@@ -1864,6 +1864,27 @@ test('clasificador: nuevas especies de pescado internacionales', () => {
   }
 });
 
+
+test('clasificador: pescados de aguas frías y especies adicionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Fish, ling, raw', 'Maruca'],
+    ['Fish, cusk, raw', 'Brosmio'],
+    ['Fish, wolffish, raw', 'Pez lobo'],
+    ['Fish, triggerfish, raw', 'Pez ballesta'],
+    ['Fish, burbot, raw', 'Lota'],
+    ['Fish, anchovy, european, raw', 'Boquerón europeo'],
+    ['Fish, freshwater whitefish, raw', 'Pescado blanco de agua dulce'],
+    ['Fish, ocean pout, raw', 'Zoárcido oceánico'],
+    ['Fish, tilefish, golden, raw', 'Blanquillo dorado'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ': ' + out.nameEs);
+    assert.equal(out.category, 'pescados_mariscos');
+  }
+});
+
 // ===================== API =====================
 test('API: mapCatalogRow conserva null (≠ 0), normaliza numeric-texto y no expone inglés', () => {
   const m = mapCatalogRow({
