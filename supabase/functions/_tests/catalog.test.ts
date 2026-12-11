@@ -387,7 +387,7 @@ test('glosario: frutas y verduras internacionales amplían nombres y sinónimos'
     ['Cape gooseberries, raw', 'Uchuva cruda', 'frutas'],
     ['Fennel, raw', 'Hinojo crudo', 'verduras'],
     ['Watercress, raw', 'Berro crudo', 'verduras'],
-    ['Bok choy', 'Col china pak choi', 'verduras'],
+    ['Bok choy, raw', 'Col china pak choi cruda', 'verduras'],
     ['Endive', 'Endibia', 'verduras'],
     ['Chicory', 'Achicoria', 'verduras'],
     ['Mustard greens', 'Hojas de mostaza', 'verduras'],
@@ -450,7 +450,7 @@ test('glosario: variedades internacionales de hongos', () => {
     ['Mushrooms, wood ear, raw', 'Champiñones oreja de madera crudos'],
     ['Mushrooms, king oyster, raw', 'Champiñones seta de ostra rey crudos'],
     ['Mushrooms, shimeji, raw', 'Champiñones shimeji crudos'],
-    ['Mushrooms, nameko, raw', 'Champiñones nameko crudos'],
+    ['Mushrooms, nameko, raw', 'Champiñones namekos crudos'],
     ['Mushrooms, black trumpet, raw', 'Champiñones trompeta negra crudos'],
   ];
   for (const [description, expected] of cases) {
@@ -467,7 +467,7 @@ test('glosario: lechugas y verduras de hoja internacionales', () => {
     ['Lettuce, lollo rosso, raw', 'Lechuga lollo rosso cruda'],
     ['Lettuce, oak leaf, raw', 'Lechuga hoja de roble cruda'],
     ['Water spinach, raw', 'Espinaca de agua cruda'],
-    ['Chinese broccoli', 'Brócoli chino'],
+    ['Chinese broccoli, raw', 'Brócoli chino crudo'],
     ['Chinese cabbage, flowering', 'Col china de flor'],
     ['Amaranth leaves', 'Hojas de amaranto'],
     ['Taro leaves', 'Hojas de taro'],
@@ -536,7 +536,7 @@ test('glosario: frutas tropicales menos comunes y algas comestibles', () => {
 
 test('glosario: cereales y granos internacionales adicionales', () => {
   const cases: Array<[string, string]> = [
-    ['Rye', 'Centeno'],
+    ['Rye, raw', 'Centeno seco (crudo)'],
     ['Triticale', 'Triticale'],
     ['Einkorn', 'Trigo monococo'],
     ['Emmer', 'Trigo almidonero'],
@@ -594,7 +594,7 @@ test('glosario: hortalizas adicionales y variedades internacionales', () => {
   const cases: Array<[string, string]> = [
     ['Beans, snap, green, raw', 'Ejotes crudos'],
     ['Beans, snap, yellow, raw', 'Ejotes amarillos crudos'],
-    ['Peas, green, raw', 'Arvejas verdes crudas'],
+    ['Peas, green, raw', 'Guisantes crudos'],
     ['Peas, edible-podded', 'Tirabeques'],
     ['Cabbage, red', 'Repollo morado'],
     ['Cabbage, savoy', 'Repollo de Saboya'],
