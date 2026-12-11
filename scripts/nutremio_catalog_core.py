@@ -938,6 +938,12 @@ class LocalCheckpointDB:
         self.conn.close()
 
 
+def api_page_checkpoint(page: int, fetched_count: int, processed_count: int, is_last_page: bool) -> tuple[int, bool, bool]:
+    """No avanza una página incompleta: permite reanudarla sin perder elementos."""
+    page_complete = processed_count >= fetched_count
+    return (page if page_complete else page - 1, page_complete and is_last_page, page_complete)
+
+
 def checkpoint_dataset_name(source_dataset: str | None) -> str:
     """Normaliza el dataset V2 al identificador usado por la deduplicación local."""
     return {
