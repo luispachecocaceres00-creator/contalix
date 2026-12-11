@@ -78,11 +78,11 @@ order by p.proname;
 
 ## Procedimiento
 
-1. Confirmar si `202612100001` está registrada y revisar su metadata.
+1. Confirmar si `202612100001` y `202612100004` están registradas y revisar su metadata; también buscar cualquier versión `202612100002` o `202612100003`.
 2. Confirmar si las versiones `202612110001` a `202612110004` ya están registradas.
-3. Comparar el estado real de los objetos con las migraciones nuevas.
-4. Si alguna versión V2 ya fue aplicada manualmente con un número anterior, detenerse y reconciliar el historial antes de ejecutar nuevas migraciones.
-5. Si no hay versiones V2 aplicadas, ejecutar la cadena V2 en orden mediante el flujo normal de migraciones.
+3. Comparar el estado real de los objetos con el contenido de las migraciones nuevas.
+4. Si aparece una versión antigua que corresponda a una migración V2 o a la migración legacy renumerada, detenerse y reconciliar el historial antes de ejecutar nuevas migraciones. En particular, no ejecutar `202612110001` si el esquema V2 ya se aplicó bajo `202612100001`, ni `202612110004` si la migración equivalente ya se aplicó bajo `202612100004`.
+5. Solo si se confirma que las migraciones nuevas no están aplicadas ni equivalentes a versiones anteriores, ejecutar la cadena V2 en orden mediante el flujo normal de migraciones.
 
 No borrar filas del historial, no insertar versiones manualmente y no ejecutar importaciones masivas durante este diagnóstico.
 
