@@ -107,8 +107,8 @@ export function chooseWinner(
   existing: CatalogCandidate,
   incoming: CatalogCandidate,
 ): { winner: CatalogCandidate; merged: CatalogCandidate } {
-  const existingRank = (DATASET_PRIORITY[existing.dataset] ?? 50) * 1000 + existing.completeness_score;
-  const incomingRank = (DATASET_PRIORITY[incoming.dataset] ?? 50) * 1000 + incoming.completeness_score;
+  const existingRank = (DATASET_PRIORITY[existing.dataset] ?? 10) * 1000 + existing.completeness_score;
+  const incomingRank = (DATASET_PRIORITY[incoming.dataset] ?? 10) * 1000 + incoming.completeness_score;
 
   const primary = incomingRank > existingRank ? incoming : existing;
   const secondary = primary === incoming ? existing : incoming;
