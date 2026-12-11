@@ -15,7 +15,7 @@ export interface UsdaPort {
 
 export interface JobState {
   status: string;
-  cursor: { page?: number; afterId?: string };
+  cursor: { page?: number; afterId?: string; lastRequestAt?: number };
   stats: Record<string, number>;
 }
 
