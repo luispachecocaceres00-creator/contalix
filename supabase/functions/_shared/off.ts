@@ -128,7 +128,7 @@ export function mapOffProduct(p: OffProduct): OffOutcome {
   if (!q.ok) reasons.push(...q.issues);
 
   // No se aprueba un producto con una categoría ajena al catálogo de Nutremio.
-  let category = 'comidas_preparadas', sub = 'sin_clasificar';
+  let category = 'otros', sub = 'sin_clasificar';
   let categoryMatched = false;
   for (const [tag, c, s] of CATEGORY_MAP) {
     if (tags.includes(tag)) { category = c; sub = s; categoryMatched = true; break; }
