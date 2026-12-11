@@ -421,7 +421,7 @@ export const HEADS: HeadDef[] = [
       'hake': { es: 'Merluza', g: 'f', n: 's' }, 'tilapia': { es: 'Tilapia', g: 'f', n: 's' },
       'trout': { es: 'Trucha', g: 'f', n: 's' }, 'trout, rainbow': { es: 'Trucha', g: 'f', n: 's' },
       'catfish': { es: 'Bagre', g: 'm', n: 's' }, 'halibut': { es: 'Fletán', g: 'm', n: 's' },
-      'swordfish': { es: 'Pez espada', g: 'm', n: 's' }, 'carp': { es: 'Carpa', g: 'f', n: 's' },
+      'swordfish': { es: 'Pez espada', g: 'm', n: 's' }, 'carp': { es: 'Carpa', g: 'f', n: 's', syn: ['jarpa', 'carpa común', 'carpa germana', 'pocha carpa'] },
       'perch': { es: 'Perca', g: 'f', n: 's' }, 'pollock': { es: 'Abadejo', g: 'm', n: 's' },
       'snapper': { es: 'Pargo', g: 'm', n: 's' }, 'eel': { es: 'Anguila', g: 'f', n: 's' },
       'flatfish (flounder and sole species)': { es: 'Lenguado', g: 'm', n: 's' },
