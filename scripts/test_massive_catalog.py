@@ -110,6 +110,9 @@ class MassiveCatalogTests(unittest.TestCase):
         request = mocked.call_args.args[0]
         self.assertIn("countries_tags_en=spain%7Cchile", request.full_url)
         self.assertNotIn("countries_tags=", request.full_url)
+        with patch("import_openfoodfacts_bulk.urllib.request.urlopen", return_value=FakeResponse()) as mocked:
+            fetch_off_page(1, 10, countries_tag="spain,chile")
+        self.assertIn("countries_tags_en=spain%7Cchile", mocked.call_args.args[0].full_url)
 
     def test_api_partial_page_checkpoint_replays_page_without_skipping_items(self):
         self.assertEqual(api_page_checkpoint(4, 100, 25, False), (3, False, False))
