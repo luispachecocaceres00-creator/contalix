@@ -175,6 +175,28 @@ test('mapper: normaliza familias internas a las 25 categorías visibles', () => 
   }
 });
 
+test('clasificador: amplía alimentos habituales de lácteos, carnes, granos y despensa', () => {
+  const samples: Array<[string, string]> = [
+    ['Cream, fluid, heavy whipping', 'lacteos'],
+    ['Kefir, plain', 'lacteos'],
+    ['Bison, ground, raw', 'carnes'],
+    ['Venison, deer, raw', 'carnes'],
+    ['Liver, raw', 'carnes'],
+    ['Corn, dry, whole kernel', 'cereales_granos'],
+    ['Wheat, hard red winter', 'cereales_granos'],
+    ['Olive oil, salad or cooking', 'aceites_grasas'],
+    ['Coffee, brewed', 'cafe_te_vegetales'],
+    ['Vinegar, cider', 'salsas_condimentos'],
+    ['Mayonnaise', 'salsas_condimentos'],
+    ['Chocolate, dark', 'dulces_snacks'],
+  ];
+  for (const [description, expected] of samples) {
+    const out = mapUsdaFood({ ...chickenBreast, description, foodCategory: { description: '' } } as any, 'sr_legacy');
+    assert.equal(out.kind, 'row', description);
+    if (out.kind === 'row') assert.equal(out.row.category, expected, description);
+  }
+});
+
 test('mapper: subfamilias USDA se guardan en categorías canónicas', () => {
   const samples: Array<[string, string]> = [
     ['Cheese, cheddar', 'quesos'],
