@@ -770,6 +770,20 @@ test('glosario: hierbas frescas internacionales', () => {
     assert.equal(out.category, 'hierbas_especias', description);
   }
 });
+test('glosario: perifollo, acedera y hojas de fenogreco', () => {
+  const cases: Array<[string, string]> = [
+    ['Chervil, fresh', 'Perifollo fresco crudo'],
+    ['Sorrel, raw', 'Acedera cruda'],
+    ['Fenugreek leaves', 'Hojas de fenogreco crudas'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'hierbas_especias', description);
+  }
+});
+
 test('glosario: hierbas culinarias internacionales', () => {
   const cases: Array<[string, string]> = [
     ['Bay leaves, fresh', 'Laurel fresco crudo'],
