@@ -2323,3 +2323,18 @@ test('glosario: partes y productos de huevo', () => {
     assert.equal(out.category, 'huevos', description);
   }
 });
+
+
+test('glosario: verduras de hoja y variedades de arvejas', () => {
+  const cases: Array<[string, string]> = [
+    ['Beet greens, raw', 'Hojas de betarraga'],
+    ['Cabbage, chinese (pe-tsai), raw', 'Repollo chino napa'],
+    ['Peas, edible-podded, raw', 'Arvejas de vaina comestible'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ': ' + out.nameEs);
+    assert.equal(out.category, 'verduras', description);
+  }
+});
