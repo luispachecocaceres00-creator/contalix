@@ -217,6 +217,19 @@ test('OFF: sodio en g → mg, sal como respaldo, kJ → kcal', () => {
   assert.ok(Math.abs(r.calories - 43.02) < 0.05); assert.equal(r.micronutrients.sodium, 4);
   assert.equal(r.micronutrients.salt, 0.01);
 });
+test('OFF: idioma español confirmado se registra como fuente española aunque falte product_name_es', () => {
+  const out = mapOffProduct({
+    code: '7801610009876', product_name: 'Porotos negros cocidos', brands: 'Marca', lang: 'es',
+    categories_tags: ['en:legumes'],
+    nutriments: { 'energy-kcal_100g': 100, proteins_100g: 5, carbohydrates_100g: 10, fat_100g: 4 },
+  });
+  assert.equal(out.kind, 'row');
+  if (out.kind !== 'row') return;
+  assert.equal(out.status, 'approved');
+  assert.equal(out.row.translation_method, 'source_es');
+  assert.equal(out.row.translation_confidence, 1.0);
+});
+
 test('OFF: categoría desconocida queda pendiente y usa una categoría canónica', () => {
   const out = mapOffProduct({
     code: '7801610005678', product_name_es: 'Producto sin categoría', brands: 'Marca', lang: 'es',
