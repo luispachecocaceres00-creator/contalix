@@ -67,14 +67,15 @@ PREPARATION_LABELS: dict[str, str] = {
     "unknown": "Sin especificar",
 }
 
+# Debe coincidir con public.source_priority() en catalog_v2_schema.sql.
 DATASET_PRIORITY: dict[str, int] = {
     "local_curated": 100,
-    "foundation": 95,
+    "foundation": 90,
+    "sr_legacy": 80,
     "ciqual": 75,
-    "sr_legacy": 90,
-    "fndds": 85,
-    "branded": 60,
-    "openfoodfacts": 55,
+    "fndds": 60,
+    "openfoodfacts": 40,
+    "branded": 30,
 }
 
 NON_FOOD_RE = re.compile(
