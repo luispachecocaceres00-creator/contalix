@@ -807,6 +807,19 @@ test('glosario: vainilla y semillas de mostaza', () => {
   }
 });
 
+test('glosario: raíces de bardana y perejil', () => {
+  const cases: Array<[string, string]> = [
+    ['Burdock root, raw', 'Raíz de bardana cruda'],
+    ['Parsley root, raw', 'Raíz de perejil cruda'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'tuberculos_raices', description);
+  }
+});
+
 test('glosario: verduras de hoja y tallos adicionales', () => {
   const cases: Array<[string, string]> = [
     ['Radicchio, raw', 'Radicchio crudo'],
