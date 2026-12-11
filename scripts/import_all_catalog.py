@@ -44,6 +44,8 @@ def ingest_local_legumes(
     rows: list[dict[str, Any]] = []
     duplicates = 0
     by_category: Counter[str] = Counter()
+    sync_requested = os.environ.get("NUTREMIO_SYNC_LOCAL") == "1"
+    should_sync = not dry_run and sync_requested
 
     for food in foods:
         n = food.get("nutrition", {})
@@ -141,9 +143,12 @@ def ingest_local_legumes(
                 {"source": food["source"], "sourceId": str(food["sourceId"]), "dataset": "local_curated", "fdcId": food.get("fdcId")}
             ],
         }
-        if not checkpoint_db.check_and_register(row):
+        accepted = checkpoint_db.check_and_register(row)
+        if not accepted and not sync_requested:
             duplicates += 1
             continue
+        # Una sincronización explícita vuelve a enviar las semillas aunque el checkpoint local
+        # ya las conozca; el RPC V2 es idempotente y puede poblar un proyecto remoto vacío.
         by_category[row["category"]] += 1
         rows.append(row)
 
@@ -153,7 +158,6 @@ def ingest_local_legumes(
             for r in rows:
                 fh.write(json.dumps(r, ensure_ascii=False) + "\n")
 
-    should_sync = not dry_run and os.environ.get("NUTREMIO_SYNC_LOCAL") == "1"
     if should_sync and rows:
         supabase_url = os.environ.get("SUPABASE_URL", "")
         service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
