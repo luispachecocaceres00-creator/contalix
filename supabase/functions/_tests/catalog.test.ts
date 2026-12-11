@@ -2236,3 +2236,33 @@ test('glosario: preparaciones habituales de cereales, legumbres, huevos y carnes
     assert.equal(out.category, category, description);
   }
 });
+
+
+test('glosario: lácteos, bebidas y preparaciones de consumo frecuente', () => {
+  const cases: Array<[string, string, string]> = [
+    ['Yogurt, plain', 'Yogur natural', 'lacteos'],
+    ['Yogurt, vanilla', 'Yogur de vainilla', 'lacteos'],
+    ['Cream cheese', 'Queso crema', 'lacteos'],
+    ['Cottage cheese', 'Queso cottage', 'lacteos'],
+    ['Chocolate milk', 'Leche chocolatada', 'lacteos'],
+    ['Lime juice', 'Jugo de lima', 'bebidas'],
+    ['Fruit smoothie', 'Batido de frutas', 'bebidas'],
+    ['Vegetable juice', 'Jugo de verduras', 'bebidas'],
+    ['Rice cereal', 'Cereal de arroz', 'cereales'],
+    ['Instant oatmeal', 'Avena instantánea', 'cereales'],
+    ['Whipped cream', 'Crema batida', 'lacteos'],
+    ['Salsa verde', 'Salsa verde', 'salsas_condimentos'],
+    ['Potato salad', 'Ensalada de papas', 'comidas_preparadas'],
+    ['Coleslaw', 'Ensalada de repollo', 'comidas_preparadas'],
+    ['Chicken nuggets', 'Nuggets de pollo', 'comidas_preparadas'],
+    ['Fish sticks', 'Bastones de pescado', 'comidas_preparadas'],
+    ['Meatballs', 'Albóndigas', 'comidas_preparadas'],
+    ['Fried chicken', 'Pollo frito', 'comidas_preparadas'],
+  ];
+  for (const [description, expected, category] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ': ' + out.nameEs);
+    assert.equal(out.category, category, description);
+  }
+});
