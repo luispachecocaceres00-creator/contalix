@@ -395,8 +395,8 @@ test('glosario: frutas y verduras internacionales amplían nombres y sinónimos'
     ['Green onions, raw', 'Cebollín crudo', 'verduras'],
     ['Shallots, raw', 'Chalota cruda', 'verduras'],
     ['Chives, raw', 'Cebollín (cebollino) crudo', 'hierbas_especias'],
-    ['Bamboo shoots', 'Brotes de bambú', 'verduras'],
-    ['Hearts of palm', 'Palmito', 'verduras'],
+    ['Bamboo shoots, raw', 'Brotes de bambú crudos', 'verduras'],
+    ['Hearts of palm, raw', 'Palmito crudo', 'verduras'],
   ];
   for (const [description, expected, category] of cases) {
     const out = classifyUsda({ description });
