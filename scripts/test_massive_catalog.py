@@ -78,7 +78,7 @@ def make_usda_item(
 
 class MassiveCatalogTests(unittest.TestCase):
     def test_v2_rpc_skips_usda_rows_referenced_by_curated_seeds(self):
-        migration = (ROOT_DIR / "supabase" / "migrations" / "202612100003_catalog_v2_import.sql").read_text(encoding="utf-8")
+        migration = (ROOT_DIR / "supabase" / "migrations" / "202612110003_catalog_v2_import.sql").read_text(encoding="utf-8")
         self.assertIn("curated.source_dataset = 'curated_seed'", migration)
         self.assertIn("curated.fdc_id = (r->>'fdc_id')::integer", migration)
         self.assertIn("v_ins_dup := v_ins_dup + 1;", migration)
@@ -214,7 +214,7 @@ class MassiveCatalogTests(unittest.TestCase):
         self.assertEqual(DATASET_PRIORITY["fndds"], 60)
         self.assertEqual(DATASET_PRIORITY["openfoodfacts"], 40)
         self.assertEqual(DATASET_PRIORITY["branded"], 30)
-        schema_sql = (ROOT_DIR / "supabase" / "migrations" / "202612100001_catalog_v2_schema.sql").read_text(encoding="utf-8")
+        schema_sql = (ROOT_DIR / "supabase" / "migrations" / "202612110001_catalog_v2_schema.sql").read_text(encoding="utf-8")
         dedup_ts = (ROOT_DIR / "supabase" / "functions" / "_shared" / "dedup.ts").read_text(encoding="utf-8")
         for dataset, priority in (
             ("curated_seed", 100), ("usda_foundation", 90), ("usda_sr_legacy", 80),
