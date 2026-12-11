@@ -1812,6 +1812,58 @@ test('OFF: nombre no español → pendiente; comidas preparadas y códigos invá
   assert.equal(mapOffProduct({ ...base, product_name_es: 'Raro', lang: 'es', nutriments: { 'energy-kcal_100g': 9000 } }).kind, 'rejected');
 });
 
+
+test('clasificador: nuevas variedades internacionales de legumbres', () => {
+  const cases: Array<[string, string]> = [
+    ['Lentils, brown, raw', 'Lentejas marrones'],
+    ['Lentils, french green, raw', 'Lentejas verdes francesas'],
+    ['Mung beans, mature seeds, raw', 'Frijol mungo'],
+    ['Adzuki beans, mature seeds, raw', 'Frijol adzuki'],
+    ['Black gram, raw', 'Frijol urad'],
+    ['Bambara groundnuts, raw', 'Maní bambara'],
+    ['Winged beans, mature seeds, raw', 'Frijol alado'],
+    ['Hyacinth beans, mature seeds, raw', 'Frijol de jacinto'],
+    ['Rice beans, mature seeds, raw', 'Frijol arroz'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.match(out.nameEs, new RegExp('^' + expected));
+    assert.equal(out.category, 'legumbres');
+  }
+});
+
+test('clasificador: nuevas especies de pescado internacionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Fish, wahoo, raw', 'Peto (wahoo)'],
+    ['Fish, kingklip, raw', 'Congribadejo'],
+    ['Fish, grenadier, raw', 'Granadero'],
+    ['Fish, hoki, raw', 'Hoki'],
+    ['Fish, blue whiting, raw', 'Bacaladilla'],
+    ['Fish, capelin, raw', 'Capelán'],
+    ['Fish, menhaden, raw', 'Sábalo atlántico'],
+    ['Fish, yellow perch, raw', 'Perca amarilla'],
+    ['Fish, ocean perch, raw', 'Perca oceánica'],
+    ['Fish, sheepshead, raw', 'Sargo cabeza de oveja'],
+    ['Fish, pompano, raw', 'Pámpano'],
+    ['Fish, white croaker, raw', 'Corvina blanca'],
+    ['Fish, weakfish, raw', 'Corvina débil'],
+    ['Fish, chub mackerel, raw', 'Caballa del Pacífico'],
+    ['Fish, bigeye tuna, raw', 'Atún patudo'],
+    ['Fish, longtail tuna, raw', 'Atún de cola larga'],
+    ['Fish, blue marlin, raw', 'Marlín azul'],
+    ['Fish, white marlin, raw', 'Marlín blanco'],
+    ['Fish, sailfish, raw', 'Pez vela'],
+    ['Fish, yellowtail, raw', 'Jurel de cola amarilla'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.match(out.nameEs, new RegExp('^' + expected));
+    assert.equal(out.category, 'pescados_mariscos');
+  }
+});
+
 // ===================== API =====================
 test('API: mapCatalogRow conserva null (≠ 0), normaliza numeric-texto y no expone inglés', () => {
   const m = mapCatalogRow({
