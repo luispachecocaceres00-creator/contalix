@@ -181,6 +181,28 @@ test('porciones: solo se conservan las traducibles', () => {
 });
 
 // ===================== Open Food Facts =====================
+test('OFF: categorías se asignan a las 25 categorías canónicas en español', () => {
+  const sample = (tag: string, name: string) => {
+    const out = mapOffProduct({
+      code: '7801610001234', product_name_es: name, brands: 'Marca', lang: 'es',
+      categories_tags: [tag],
+      nutriments: { 'energy-kcal_100g': 100, proteins_100g: 5, carbohydrates_100g: 10, fat_100g: 4 },
+    });
+    assert.equal(out.kind, 'row');
+    if (out.kind !== 'row') return '';
+    return String(out.row.category);
+  };
+  assert.equal(sample('en:carbonated-drinks', 'Bebida cola'), 'refrescos');
+  assert.equal(sample('en:cheeses', 'Queso'), 'quesos');
+  assert.equal(sample('en:sausages', 'Salchicha'), 'embutidos');
+  assert.equal(sample('en:breads', 'Pan integral'), 'panes');
+  assert.equal(sample('en:pastas', 'Pasta'), 'pastas');
+  assert.equal(sample('en:legumes', 'Lentejas'), 'legumbres');
+  assert.equal(sample('en:fruits', 'Manzana'), 'frutas');
+  assert.equal(sample('en:vegetables', 'Zanahoria'), 'verduras');
+  assert.equal(sample('en:oils', 'Aceite de oliva'), 'aceites_grasas');
+});
+
 test('OFF: sodio en g → mg, sal como respaldo, kJ → kcal', () => {
   const o = mapOffProduct({
     code: '7801610001234', product_name_es: 'Coca-Cola', brands: 'Coca-Cola', lang: 'es',
