@@ -23,6 +23,7 @@ from nutremio_catalog_core import (
     LocalCheckpointDB,
     assess_quality,
     normalize_ascii,
+    supabase_sync_existing_keys,
     supabase_upsert_foods,
 )
 
@@ -141,7 +142,7 @@ def ingest_local_legumes(
             for r in rows:
                 fh.write(json.dumps(r, ensure_ascii=False) + "\n")
 
-    if not dry_run and rows:
+    if not dry_run and rows and os.environ.get("NUTREMIO_SYNC_LOCAL") == "1":
         supabase_url = os.environ.get("SUPABASE_URL", "")
         service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
         if not supabase_url or not service_key:
@@ -176,15 +177,26 @@ def main() -> None:
     parser.add_argument("--off-file", type=Path)
     parser.add_argument("--max-per-source", type=int, default=None)
     parser.add_argument("--no-resume", action="store_true")
+    parser.add_argument("--sync-local", action="store_true", help="Re-sincroniza también las 57 legumbres locales hacia Supabase (por defecto solo se registran para evitar duplicados).")
     parser.add_argument("--checkpoint-db", type=Path, default=Path(".cache/nutremio_import_state.sqlite"))
     parser.add_argument("--output-jsonl", type=Path, default=None)
     args = parser.parse_args()
+
+    if args.sync_local:
+        os.environ["NUTREMIO_SYNC_LOCAL"] = "1"
 
     db = LocalCheckpointDB(args.checkpoint_db)
     summary: list[dict[str, Any]] = []
     combined_categories: Counter[str] = Counter()
 
     try:
+        if not args.dry_run:
+            supabase_url = os.environ.get("SUPABASE_URL", "")
+            service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+            if not supabase_url or not service_key:
+                raise RuntimeError("Faltan SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY.")
+            supabase_sync_existing_keys(supabase_url, service_key, db)
+
         local_res = ingest_local_legumes(db, dry_run=args.dry_run, output_jsonl=args.output_jsonl)
         summary.append(local_res)
         combined_categories.update(local_res["by_category"])

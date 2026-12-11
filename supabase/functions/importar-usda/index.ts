@@ -384,14 +384,38 @@ Deno.serve(async (req: Request) => {
       totalDuplicates += duplicatesCount;
 
       if (!dryRun) {
-        if (accepted.length > 0) {
+        let toUpsert = accepted;
+        if (toUpsert.length > 0) {
+          const batchFdcIds = toUpsert
+            .map((c) => c.fdc_id)
+            .filter((n): n is number => typeof n === 'number' && n > 0);
+          if (batchFdcIds.length > 0) {
+            const { data: existingRows } = await supabase
+              .from('foods')
+              .select('id, fdc_id, dataset')
+              .in('fdc_id', batchFdcIds);
+            const protectedFdcIds = new Set<number>();
+            for (const row of existingRows ?? []) {
+              const r = row as { id: string; fdc_id: number | null; dataset?: string | null };
+              if (r.fdc_id && (r.dataset === 'local_curated' || !r.id.startsWith('usda-'))) {
+                protectedFdcIds.add(r.fdc_id);
+              }
+            }
+            if (protectedFdcIds.size > 0) {
+              const beforeLen = toUpsert.length;
+              toUpsert = toUpsert.filter((c) => !c.fdc_id || !protectedFdcIds.has(c.fdc_id));
+              totalDuplicates += beforeLen - toUpsert.length;
+            }
+          }
+        }
+        if (toUpsert.length > 0) {
           const { error: upsertErr } = await supabase
             .from('foods')
-            .upsert(accepted, { onConflict: 'id' });
+            .upsert(toUpsert, { onConflict: 'id' });
           if (upsertErr) {
             throw new Error(`Error haciendo upsert en foods: ${upsertErr.message}`);
           }
-          totalImported += accepted.length;
+          totalImported += toUpsert.length;
         }
         if (discardedRows.length > 0) {
           await supabase.from('food_import_discarded').insert(discardedRows);

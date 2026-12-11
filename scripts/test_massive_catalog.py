@@ -284,6 +284,33 @@ class MassiveCatalogTests(unittest.TestCase):
         self.assertAlmostEqual(off_row["calories"] * 1.5, 150.0)
         self.assertAlmostEqual(off_row["micronutrients"]["calcium"] * 1.5, 180.0)
 
+    def test_07_curated_legumes_not_duplicated_by_usda(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            db = LocalCheckpointDB(Path(tmpdir) / "cp.sqlite")
+            try:
+                local_res = ingest_local_legumes(db, dry_run=True)
+                self.assertEqual(local_res["imported"], 57)
+
+                # fdcId 172420 pertenece a "lentejas-verdes-secas" en data/legumes_catalog.json
+                usda_dup, reason = map_usda_record(
+                    make_usda_item(
+                        172420,
+                        "Lentils, raw",
+                        "SR Legacy",
+                        "Legumes and Legume Products",
+                        calories=352,
+                        protein=24.6,
+                        carbs=63.4,
+                        fat=1.1,
+                    ),
+                    "sr_legacy",
+                )
+                self.assertIsNone(reason)
+                self.assertIsNotNone(usda_dup)
+                self.assertFalse(db.check_and_register(usda_dup))
+            finally:
+                db.close()
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -303,10 +303,10 @@ export function assessNutritionQuality(
     ['fiber', n.fiber],
     ['sugars', n.sugars],
   ] as const) {
-    if (v !== null && v > 105) {
+    if (v !== null && v > 100) {
       return {
         valid: false,
-        discardReason: `implausible_${k}_over_105g`,
+        discardReason: `implausible_${k}_over_100g`,
         completenessScore: 0,
         completenessLevel: 'minimal',
         qualityScore: 0,

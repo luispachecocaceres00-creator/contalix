@@ -194,6 +194,7 @@ def map_off_product(product: dict[str, Any]) -> tuple[dict[str, Any] | None, str
         "quality_score": q_score,
         "quality_flags": q_flags,
         "translation_status": trans_status,
+        "review_status": "pending_review" if trans_status == "untranslated" else "approved",
         "search_text": search_text,
         "external_refs": [
             {"source": "Open Food Facts", "sourceId": barcode, "dataset": "openfoodfacts", "barcode": barcode}
@@ -220,6 +221,12 @@ def run_openfoodfacts_import(
     service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
     if not dry_run and (not supabase_url or not service_key):
         raise RuntimeError("Faltan SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY para escribir en Supabase.")
+
+    if not dry_run:
+        existing_cnt = checkpoint_db.conn.execute("SELECT count(*) FROM seen_foods").fetchone()[0]
+        if existing_cnt == 0:
+            from nutremio_catalog_core import supabase_sync_existing_keys
+            supabase_sync_existing_keys(supabase_url, service_key, checkpoint_db)
 
     partition_key = f"{mode}:{countries_tag or 'global'}:{category_tag or 'all'}:{input_path.name if input_path else 'api'}"
     cursor_pos, completed = checkpoint_db.get_cursor("openfoodfacts", "openfoodfacts", partition_key)

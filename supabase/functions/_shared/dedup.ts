@@ -47,6 +47,7 @@ export interface CatalogCandidate {
   quality_score: number;
   quality_flags: string[];
   translation_status: 'verified' | 'translated' | 'needs_review' | 'untranslated';
+  review_status: 'approved' | 'pending_review' | 'duplicate' | 'rejected';
   search_text: string;
   external_refs: Array<{ source: string; sourceId: string; dataset: string; fdcId?: number | null; barcode?: string | null }>;
 }
@@ -292,6 +293,7 @@ export function buildCatalogCandidate(params: {
     quality_score: params.qualityScore,
     quality_flags: params.qualityFlags,
     translation_status: params.translationStatus,
+    review_status: params.translationStatus === 'untranslated' ? 'pending_review' : 'approved',
     search_text: searchText,
     external_refs: [
       {

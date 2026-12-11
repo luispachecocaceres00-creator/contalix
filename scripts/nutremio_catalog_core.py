@@ -708,8 +708,8 @@ def assess_quality(macros: dict[str, float | None], micros: dict[str, float], da
         return (False, "implausible_calories_over_950", 0, "minimal", 0, ["outlier_calories"])
     for k in ("protein", "carbohydrates", "fat", "fiber", "sugars"):
         v = macros.get(k)
-        if v is not None and v > 105:
-            return (False, f"implausible_{k}_over_105g", 0, "minimal", 0, [f"outlier_{k}"])
+        if v is not None and v > 100:
+            return (False, f"implausible_{k}_over_100g", 0, "minimal", 0, [f"outlier_{k}"])
     macro_sum = sum(macros.get(k) or 0.0 for k in ("protein", "carbohydrates", "fat"))
     if macro_sum > 110:
         return (False, "implausible_macro_sum_over_110g", 0, "minimal", 0, ["outlier_macro_sum"])
@@ -770,6 +770,8 @@ class LocalCheckpointDB:
         self.conn.execute("""
             CREATE TABLE IF NOT EXISTS seen_foods (
                 id TEXT PRIMARY KEY,
+                canonical_key TEXT,
+                fdc_id INTEGER,
                 barcode TEXT,
                 semantic_key TEXT NOT NULL,
                 dataset TEXT NOT NULL,
@@ -780,6 +782,13 @@ class LocalCheckpointDB:
                 fat REAL
             )
         """)
+        cols = {r[1] for r in self.conn.execute("PRAGMA table_info(seen_foods)").fetchall()}
+        if "canonical_key" not in cols:
+            self.conn.execute("ALTER TABLE seen_foods ADD COLUMN canonical_key TEXT")
+        if "fdc_id" not in cols:
+            self.conn.execute("ALTER TABLE seen_foods ADD COLUMN fdc_id INTEGER")
+        self.conn.execute("CREATE INDEX IF NOT EXISTS idx_seen_canonical ON seen_foods(canonical_key)")
+        self.conn.execute("CREATE INDEX IF NOT EXISTS idx_seen_fdc ON seen_foods(fdc_id)")
         self.conn.execute("CREATE INDEX IF NOT EXISTS idx_seen_barcode ON seen_foods(barcode)")
         self.conn.execute("CREATE INDEX IF NOT EXISTS idx_seen_semantic ON seen_foods(semantic_key)")
         self.conn.commit()
@@ -826,6 +835,8 @@ class LocalCheckpointDB:
     def check_and_register(self, row: dict[str, Any]) -> bool:
         """Retorna True si debe aceptarse (nuevo o mayor prioridad), False si es duplicado inferior."""
         fid = row["id"]
+        canonical_key = row.get("canonical_key")
+        fdc_id = row.get("fdc_id")
         barcode = row.get("barcode")
         brand = normalize_ascii(row.get("brand_name")) if row.get("is_branded") else "generic"
         semantic_key = f"{row['category']}|{normalize_ascii(row['name_es'])}|{row['preparation_state']}|{brand}"
@@ -839,6 +850,32 @@ class LocalCheckpointDB:
             ex_pri = DATASET_PRIORITY.get(existing[1], 50) * 1000 + int(existing[2])
             if priority <= ex_pri:
                 return False
+
+        if canonical_key:
+            c_match = self.conn.execute(
+                "SELECT id, dataset, completeness_score FROM seen_foods WHERE canonical_key=?",
+                (canonical_key,),
+            ).fetchone()
+            if c_match and c_match[0] != fid:
+                c_pri = DATASET_PRIORITY.get(c_match[1], 50) * 1000 + int(c_match[2])
+                if priority <= c_pri:
+                    return False
+
+        if fdc_id is not None and int(fdc_id) > 0:
+            f_matches = self.conn.execute(
+                "SELECT id, dataset, completeness_score FROM seen_foods WHERE fdc_id=?",
+                (int(fdc_id),),
+            ).fetchall()
+            for f_match in f_matches:
+                if f_match[0] == fid:
+                    continue
+                # Las 57 legumbres curadas pueden compartir un mismo fdc_id entre variedades locales;
+                # solo bloqueamos fuentes externas (ej. USDA) contra filas ya registradas por ese fdc_id.
+                if row["dataset"] == "local_curated" and f_match[1] == "local_curated":
+                    continue
+                f_pri = DATASET_PRIORITY.get(f_match[1], 50) * 1000 + int(f_match[2])
+                if priority <= f_pri:
+                    return False
 
         if barcode:
             b_match = self.conn.execute(
@@ -873,9 +910,11 @@ class LocalCheckpointDB:
 
         self.conn.execute(
             """
-            INSERT INTO seen_foods (id, barcode, semantic_key, dataset, completeness_score, calories, protein, carbs, fat)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO seen_foods (id, canonical_key, fdc_id, barcode, semantic_key, dataset, completeness_score, calories, protein, carbs, fat)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
+              canonical_key=excluded.canonical_key,
+              fdc_id=excluded.fdc_id,
               barcode=excluded.barcode,
               semantic_key=excluded.semantic_key,
               dataset=excluded.dataset,
@@ -886,7 +925,8 @@ class LocalCheckpointDB:
               fat=excluded.fat
             """,
             (
-                fid, barcode, semantic_key, row["dataset"], int(row["completeness_score"]),
+                fid, canonical_key, int(fdc_id) if fdc_id else None,
+                barcode, semantic_key, row["dataset"], int(row["completeness_score"]),
                 row["calories"], row["protein"], row["carbohydrates"], row["fat"],
             ),
         )
@@ -895,6 +935,55 @@ class LocalCheckpointDB:
     def close(self) -> None:
         self.conn.commit()
         self.conn.close()
+
+
+def supabase_sync_existing_keys(
+    supabase_url: str,
+    service_role_key: str,
+    checkpoint_db: LocalCheckpointDB,
+    page_size: int = 1000,
+) -> int:
+    """Precarga claves existentes de public.foods para evitar reimportar o duplicar registros."""
+    offset = 0
+    total = 0
+    headers = {
+        "apikey": service_role_key,
+        "Authorization": f"Bearer {service_role_key}",
+        "Accept": "application/json",
+    }
+    cols = "id,canonical_key,fdc_id,barcode,category,name_es,preparation_state,brand_name,is_branded,dataset,completeness_score,calories,protein,carbohydrates,fat"
+    while True:
+        endpoint = f"{supabase_url.rstrip('/')}/rest/v1/foods?select={cols}&order=id.asc&limit={page_size}&offset={offset}"
+        req = urllib.request.Request(endpoint, headers=headers, method="GET")
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            batch = json.loads(resp.read().decode("utf-8"))
+        if not batch:
+            break
+        for r in batch:
+            row = {
+                "id": r["id"],
+                "canonical_key": r.get("canonical_key"),
+                "fdc_id": r.get("fdc_id"),
+                "barcode": r.get("barcode"),
+                "category": r.get("category") or "comidas_preparadas",
+                "name_es": r.get("name_es") or "",
+                "preparation_state": r.get("preparation_state") or "unknown",
+                "brand_name": r.get("brand_name"),
+                "is_branded": bool(r.get("is_branded")),
+                "dataset": r.get("dataset") or "local_curated",
+                "completeness_score": int(r.get("completeness_score") or 80),
+                "calories": r.get("calories"),
+                "protein": r.get("protein"),
+                "carbohydrates": r.get("carbohydrates"),
+                "fat": r.get("fat"),
+            }
+            checkpoint_db.check_and_register(row)
+            total += 1
+        if len(batch) < page_size:
+            break
+        offset += page_size
+    checkpoint_db.conn.commit()
+    return total
 
 
 def supabase_upsert_foods(
@@ -920,6 +1009,14 @@ def supabase_upsert_foods(
                 if resp.status in (200, 201, 204):
                     return
         except urllib.error.HTTPError as err:
+            if err.code == 409 and len(rows) > 1:
+                for single in rows:
+                    try:
+                        supabase_upsert_foods(supabase_url, service_role_key, [single], max_retries=2)
+                    except RuntimeError:
+                        # Omite conflicto individual de canonical_key sin abortar el lote
+                        continue
+                return
             if err.code in (429, 500, 502, 503, 504) and attempt < max_retries:
                 time.sleep(min(2 ** attempt, 20))
                 continue
