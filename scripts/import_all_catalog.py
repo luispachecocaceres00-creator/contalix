@@ -36,6 +36,9 @@ def ingest_local_legumes(
     catalog_path = ROOT_DIR / "data" / "legumes_catalog.json"
     data = json.loads(catalog_path.read_text(encoding="utf-8"))
     foods = data.get("foods", [])
+    fdc_counts = Counter(
+        str(food.get("fdcId")) for food in foods if food.get("fdcId") is not None
+    )
 
     rows: list[dict[str, Any]] = []
     duplicates = 0
@@ -101,6 +104,10 @@ def ingest_local_legumes(
             "source": food["source"],
             "source_id": str(food["sourceId"]),
             "fdc_id": food.get("fdcId"),
+            "is_proxy_data": bool(
+                food.get("fdcId") is not None
+                and fdc_counts[str(food.get("fdcId"))] > 1
+            ),
             "barcode": None,
             "dataset": "local_curated",
             "source_description": food["sourceDescription"],
