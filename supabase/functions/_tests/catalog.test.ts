@@ -470,7 +470,7 @@ test('glosario: lechugas y verduras de hoja internacionales', () => {
     ['Chinese broccoli, raw', 'Brócoli chino crudo'],
     ['Chinese cabbage, flowering, raw', 'Col china de flor cruda'],
     ['Amaranth leaves, raw', 'Hojas de amaranto crudas'],
-    ['Taro leaves', 'Hojas de taro'],
+    ['Taro leaves, raw', 'Hojas de taro crudas'],
     ['Cassava leaves', 'Hojas de yuca'],
     ['Malabar spinach', 'Espinaca de Malabar'],
   ];
@@ -596,24 +596,24 @@ test('glosario: hortalizas adicionales y variedades internacionales', () => {
     ['Beans, snap, yellow, raw', 'Ejotes amarillos crudos'],
     ['Peas, green, raw', 'Guisantes crudos'],
     ['Peas, edible-podded, raw', 'Tirabeques crudos'],
-    ['Cabbage, red', 'Repollo morado'],
-    ['Cabbage, savoy', 'Repollo de Saboya'],
-    ['Cabbage, chinese (pe-tsai)', 'Col china napa'],
-    ['Pepper, hot chili, red', 'Chile rojo'],
-    ['Pepper, hot chili, green', 'Chile verde'],
-    ['Tomatoes, cherry', 'Tomate cherry'],
-    ['Tomatillos', 'Tomatillo'],
-    ['Squash, winter, acorn', 'Calabaza bellota'],
-    ['Squash, winter, spaghetti', 'Calabaza espagueti'],
-    ['Sprouts, alfalfa', 'Brotes de alfalfa'],
-    ['Japanese radish', 'Daikon'],
-    ['Horseradish', 'Rábano picante'],
-    ['Bitter melon', 'Melón amargo'],
-    ['Chayote', 'Chayote'],
-    ['Nopales', 'Nopal'],
-    ['Purslane', 'Verdolaga'],
-    ['Dandelion greens', 'Hojas de diente de león'],
-    ['Lotus root', 'Raíz de loto'],
+    ['Cabbage, red, raw', 'Repollo morado crudo'],
+    ['Cabbage, savoy, raw', 'Repollo de Saboya crudo'],
+    ['Cabbage, chinese (pe-tsai), raw', 'Col china napa cruda'],
+    ['Pepper, hot chili, red, raw', 'Chile rojo crudo'],
+    ['Pepper, hot chili, green, raw', 'Chile verde crudo'],
+    ['Tomatoes, cherry, raw', 'Tomate cherry crudo'],
+    ['Tomatillos, raw', 'Tomatillo crudo'],
+    ['Squash, winter, acorn, raw', 'Calabaza bellota cruda'],
+    ['Squash, winter, spaghetti, raw', 'Calabaza espagueti cruda'],
+    ['Sprouts, alfalfa, raw', 'Brotes de alfalfa crudos'],
+    ['Japanese radish, raw', 'Daikon crudo'],
+    ['Horseradish, raw', 'Rábano picante crudo'],
+    ['Bitter melon, raw', 'Melón amargo crudo'],
+    ['Chayote, raw', 'Chayote crudo'],
+    ['Nopales, raw', 'Nopal crudo'],
+    ['Purslane, raw', 'Verdolaga cruda'],
+    ['Dandelion greens, raw', 'Hojas de diente de león crudas'],
+    ['Lotus root, raw', 'Raíz de loto cruda'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
@@ -629,9 +629,9 @@ test('glosario: frutos secos y semillas internacionales adicionales', () => {
     ['Acorns, dried', 'Bellotas comestibles crudas'],
     ['Hickorynuts, dried', 'Nueces de nogal americano crudas'],
     ['Beechnuts, dried', 'Hayucos crudos'],
-    ['Watermelon seed kernels, dried', 'Semillas de sandía'],
-    ['Lotus seeds, dried', 'Semillas de loto'],
-    ['Perilla seeds', 'Semillas de perilla'],
+    ['Watermelon seed kernels, dried', 'Semillas de sandía crudas'],
+    ['Lotus seeds, dried', 'Semillas de loto crudas'],
+    ['Perilla seeds', 'Semillas de perilla crudas'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
@@ -665,7 +665,7 @@ test('glosario: variedades internacionales de frijoles', () => {
     ['Beans, cannellini, mature seeds, raw', 'Frijoles cannellini (blanco italiano) secos (crudos)'],
     ['Beans, flageolet, mature seeds, raw', 'Frijoles flageolet secos (crudos)'],
     ['Beans, tepary, mature seeds, raw', 'Frijoles tepari secos (crudos)'],
-    ['Beans, scarlet runner, mature seeds, raw', 'Frijoles ayocote (runner) secos (crudos)'],
+    ['Beans, scarlet runner, mature seeds, raw', 'Frijoles ayocotes (runner) secos (crudos)'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
