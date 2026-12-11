@@ -534,6 +534,23 @@ test('glosario: frutas tropicales menos comunes y algas comestibles', () => {
   }
 });
 
+test('glosario: cereales y granos internacionales adicionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Rye', 'Centeno'],
+    ['Triticale', 'Triticale'],
+    ['Einkorn', 'Trigo monococo'],
+    ['Emmer', 'Trigo almidonero'],
+    ['Fonio', 'Fonio'],
+    ["Job's tears", 'Lágrimas de Job'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected);
+    assert.equal(out.category, 'cereales');
+  }
+});
+
 test('glosario: variedades de chiles y tomates', () => {
   const cases: Array<[string, string]> = [
     ['Peppers, habanero, raw', 'Chile habanero crudo'],
