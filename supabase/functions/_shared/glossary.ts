@@ -217,7 +217,7 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('bulgur'), es: 'Bulgur', g: 'm', n: 's', cat: 'cereales', sub: 'bulgur', rawIsDry: true }),
   H({ keys: keys('couscous'), es: 'Cuscús', g: 'm', n: 's', cat: 'cereales', sub: 'cuscús', rawIsDry: true, syn: ['cous cous', 'couscous'] }),
   H({ keys: keys('spelt'), es: 'Espelta', g: 'f', n: 's', cat: 'cereales', sub: 'espelta', rawIsDry: true }),
-  H({ keys: keys('rye'), es: 'Centeno', g: 'm', n: 's', cat: 'cereales', sub: 'centeno', rawIsDry: true }),
+
   H({ keys: keys('triticale'), es: 'Triticale', g: 'm', n: 's', cat: 'cereales', sub: 'triticale', rawIsDry: true }),
   H({ keys: keys('einkorn'), es: 'Trigo monococo', g: 'm', n: 's', cat: 'cereales', sub: 'trigo antiguo', rawIsDry: true, syn: ['einkorn'] }),
   H({ keys: keys('emmer'), es: 'Trigo almidonero', g: 'm', n: 's', cat: 'cereales', sub: 'trigo antiguo', rawIsDry: true, syn: ['emmer'] }),
@@ -388,7 +388,7 @@ export const HEADS: HeadDef[] = [
   // Hortalizas adicionales y variedades habituales
   ...veg(['beans, snap, green'], 'Ejotes', 'm', 'ejote', ['judías verdes', 'vainitas', 'porotos verdes'], 'p'),
   ...veg(['beans, snap, yellow'], 'Ejotes amarillos', 'm', 'ejote', ['judías amarillas'], 'p'),
-  ...veg(['peas, green'], 'Guisantes', 'm', 'guisante', ['arvejas', 'chícharos']),
+  ...veg(['peas, green'], 'Guisantes', 'm', 'guisante', ['arvejas', 'chícharos'], 'p'),
   ...veg(['peas, edible-podded'], 'Tirabeques', 'm', 'tirabeque', ['arvejas chinas', 'bisaltos']),
   ...veg(['peas, sugar snap'], 'Guisantes dulces', 'm', 'guisante', ['tirabeques dulces']),
   ...veg(['cabbage, red'], 'Repollo morado', 'm', 'repollo', ['col lombarda']),
