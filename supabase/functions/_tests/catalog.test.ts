@@ -1097,6 +1097,21 @@ test('glosario: quesos europeos y variedades especiales', () => {
   }
 });
 
+test('glosario: lácteos fermentados internacionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Skyr', 'Skyr'],
+    ['Labneh', 'Labneh'],
+    ['Ayran', 'Ayran'],
+    ['Filmjolk', 'Leche fermentada escandinava'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'lacteos', description);
+  }
+});
+
 test('glosario: variedades internacionales adicionales de queso', () => {
   const cases: Array<[string, string]> = [
     ['Cheese, gorgonzola', 'Queso gorgonzola'],
