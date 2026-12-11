@@ -464,3 +464,35 @@ export function extractNutrition(foodNutrients: unknown[]): ExtractedNutrition {
     missing,
   };
 }
+
+
+/** Convierte los nutrientes normalizados al arreglo compatible con el cliente Flutter antiguo. */
+export function toLegacyUsdaNutrients(
+  calories: number | null,
+  macros: Record<string, number | null>,
+  micronutrients: Record<string, number | null>,
+): Array<{ nutrientId: number; value: number; unitName: string }> {
+  const result: Array<{ nutrientId: number; value: number; unitName: string }> = [];
+  const add = (nutrientId: number, value: number | null | undefined, unitName: string) => {
+    if (typeof value === 'number' && Number.isFinite(value)) result.push({ nutrientId, value, unitName });
+  };
+  add(1008, calories, 'kcal');
+  const macroSpecs: Array<[string, number, string]> = [
+    ['protein', 1003, 'g'], ['fat', 1004, 'g'], ['carbohydrates', 1005, 'g'],
+    ['fiber', 1079, 'g'], ['sugars', 2000, 'g'], ['saturated_fat', 1258, 'g'],
+    ['monounsaturated_fat', 1292, 'g'], ['polyunsaturated_fat', 1293, 'g'],
+  ];
+  for (const [key, id, unit] of macroSpecs) add(id, macros[key], unit);
+  const microSpecs: Array<[string, number, string]> = [
+    ['sodium', 1093, 'mg'], ['potassium', 1092, 'mg'], ['calcium', 1087, 'mg'],
+    ['iron', 1089, 'mg'], ['magnesium', 1090, 'mg'], ['zinc', 1095, 'mg'],
+    ['phosphorus', 1091, 'mg'], ['copper', 1098, 'mg'], ['manganese', 1101, 'mg'],
+    ['selenium', 1103, 'µg'], ['vitaminA', 1106, 'µg'], ['vitaminC', 1162, 'mg'],
+    ['vitaminD', 1114, 'µg'], ['vitaminE', 1109, 'mg'], ['vitaminK', 1185, 'µg'],
+    ['vitaminB1', 1165, 'mg'], ['vitaminB2', 1166, 'mg'], ['vitaminB3', 1167, 'mg'],
+    ['vitaminB5', 1170, 'mg'], ['vitaminB6', 1175, 'mg'], ['vitaminB9', 1190, 'µg'],
+    ['vitaminB12', 1178, 'µg'], ['choline', 1180, 'mg'],
+  ];
+  for (const [key, id, unit] of microSpecs) add(id, micronutrients[key], unit);
+  return result;
+}
