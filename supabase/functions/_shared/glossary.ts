@@ -1552,7 +1552,6 @@ export const HEADS: HeadDef[] = [
   // ---------------- Ingredientes cotidianos adicionales ----------------
   H({ keys: keys('capers'), es: 'Alcaparras', g: 'f', n: 'p', cat: 'salsas_condimentos', sub: 'encurtidos', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('sun-dried tomatoes', 'tomatoes, sun-dried'), es: 'Tomates deshidratados', g: 'm', n: 'p', cat: 'verduras', sub: 'tomates', type: 'ingredient', defaultState: 'dried', syn: ['tomates secos'] }),
-  H({ keys: keys('alfalfa sprouts'), es: 'Brotes de alfalfa', g: 'm', n: 'p', cat: 'verduras', sub: 'brotes', type: 'ingredient', defaultState: 'raw' }),
   H({ keys: keys('sauerkraut'), es: 'Chucrut', g: 'm', n: 's', cat: 'verduras', sub: 'col fermentada', type: 'ingredient', defaultState: 'fermented', syn: ['col fermentada'] }),
   H({ keys: keys('anchovy paste'), es: 'Pasta de anchoas', g: 'f', n: 's', cat: 'pescados_mariscos', sub: 'pescados procesados', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('pickled jalapeno peppers'), es: 'Jalapeños encurtidos', g: 'm', n: 'p', cat: 'verduras', sub: 'chiles', type: 'ingredient', defaultState: 'pickled' }),
