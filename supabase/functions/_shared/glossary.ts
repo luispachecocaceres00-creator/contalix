@@ -626,6 +626,14 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('basil, fresh'), es: 'Albahaca fresca', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
   H({ keys: keys('peppermint, fresh', 'spearmint, fresh'), es: 'Menta fresca', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw', syn: ['hierbabuena'] }),
   H({ keys: keys('chives, raw'), es: 'Cebollín (cebollino)', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('oregano, fresh'), es: 'Orégano fresco', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('thyme, fresh'), es: 'Tomillo fresco', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('rosemary, fresh'), es: 'Romero fresco', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('dill, fresh'), es: 'Eneldo fresco', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('sage, fresh'), es: 'Salvia fresca', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('tarragon, fresh'), es: 'Estragón fresco', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('marjoram, fresh'), es: 'Mejorana fresca', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('lemongrass'), es: 'Hierba limón', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw', syn: ['limoncillo', 'zacate limón', 'citronela culinaria'] }),
 
   // ---------------- Bebidas ----------------
   H({
