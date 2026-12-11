@@ -793,6 +793,20 @@ test('glosario: evita colisiones entre platos, embutidos y tubérculos', () => {
   assert.equal(celeriac.category, 'tuberculos_raices');
 });
 
+test('glosario: proteínas vegetales texturizadas y seitán', () => {
+  const cases: Array<[string, string, string]> = [
+    ['Textured vegetable protein, dry', 'Proteína vegetal texturizada seca', 'legumbres'],
+    ['Soy protein isolate', 'Aislado de proteína de soya', 'legumbres'],
+    ['Seitan', 'Seitán', 'cereales'],
+  ];
+  for (const [description, expected, category] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, category, description);
+  }
+});
+
 test('glosario: levadura nutricional y agentes leudantes', () => {
   const cases: Array<[string, string]> = [
     ['Yeast, nutritional', 'Levadura nutricional'],
