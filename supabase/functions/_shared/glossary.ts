@@ -542,6 +542,11 @@ export const HEADS: HeadDef[] = [
   ...tuber(['jicama', 'yambean (jicama)'], 'Jícama', 'f', 'jícama'),
   ...tuber(['celeriac'], 'Apio nabo', 'm', 'apio nabo'),
   ...tuber(['rutabagas'], 'Colinabo (rutabaga)', 'm', 'colinabo'),
+  ...tuber(['arrowroot'], 'Arrurruz', 'm', 'arrurruz'),
+  ...tuber(['konjac'], 'Konjac', 'm', 'konjac'),
+  ...tuber(['tiger nuts', 'tigernuts'], 'Chufas', 'f', 'chufa', ['coquitos']),
+  ...tuber(['ube', 'purple yam'], 'Ñame morado (ube)', 'm', 'ñame morado', ['ube']),
+
   H({
     keys: keys('mushrooms'), es: 'Champiñones', g: 'm', n: 'p', cat: 'hongos', sub: 'hongos',
     syn: ['hongos', 'setas', 'champiñón'], subMode: 'adj', subRequired: true,
