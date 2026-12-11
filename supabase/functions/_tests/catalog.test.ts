@@ -203,6 +203,13 @@ test('OFF: categorías se asignan a las 25 categorías canónicas en español', 
   assert.equal(sample('en:fruits', 'Manzana'), 'frutas');
   assert.equal(sample('en:vegetables', 'Zanahoria'), 'verduras');
   assert.equal(sample('en:oils', 'Aceite de oliva'), 'aceites_grasas');
+  const water = mapOffProduct({
+    code: '7801610004444', product_name_es: 'Agua mineral', brands: 'Marca', lang: 'es',
+    categories_tags: ['en:waters'],
+    nutriments: { 'energy-kcal_100g': 0, proteins_100g: 0, carbohydrates_100g: 0, fat_100g: 0 },
+  });
+  assert.equal(water.kind, 'row');
+  if (water.kind === 'row') assert.equal(water.row.reference_unit, 'ml');
 });
 
 test('OFF: sodio en g → mg, sal como respaldo, kJ → kcal', () => {
