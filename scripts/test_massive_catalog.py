@@ -89,6 +89,7 @@ class MassiveCatalogTests(unittest.TestCase):
         for outcome in ("'pending_review'", "'duplicate'", "'error'"):
             self.assertIn(outcome, migration)
         self.assertIn("on conflict (source_dataset, source_id) do update", migration)
+        self.assertIn("jsonb_typeof(r->'unknown_terms') = 'array'", migration)
         self.assertIn("delete from public.food_import_log", migration)
 
     def test_v2_import_removes_existing_micronutrient_keys_by_text_array(self):
