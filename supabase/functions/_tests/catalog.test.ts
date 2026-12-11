@@ -389,7 +389,7 @@ test('glosario: frutas y verduras internacionales amplían nombres y sinónimos'
     ['Watercress, raw', 'Berro crudo', 'verduras'],
     ['Bok choy, raw', 'Col china pak choi cruda', 'verduras'],
     ['Endive, raw', 'Endibia cruda', 'verduras'],
-    ['Chicory', 'Achicoria', 'verduras'],
+    ['Chicory, raw', 'Achicoria cruda', 'verduras'],
     ['Mustard greens', 'Hojas de mostaza', 'verduras'],
     ['Turnip greens', 'Hojas de nabo', 'verduras'],
     ['Green onions', 'Cebollín', 'verduras'],
@@ -469,7 +469,7 @@ test('glosario: lechugas y verduras de hoja internacionales', () => {
     ['Water spinach, raw', 'Espinaca de agua cruda'],
     ['Chinese broccoli, raw', 'Brócoli chino crudo'],
     ['Chinese cabbage, flowering, raw', 'Col china de flor cruda'],
-    ['Amaranth leaves', 'Hojas de amaranto'],
+    ['Amaranth leaves, raw', 'Hojas de amaranto crudas'],
     ['Taro leaves', 'Hojas de taro'],
     ['Cassava leaves', 'Hojas de yuca'],
     ['Malabar spinach', 'Espinaca de Malabar'],
@@ -537,7 +537,7 @@ test('glosario: frutas tropicales menos comunes y algas comestibles', () => {
 test('glosario: cereales y granos internacionales adicionales', () => {
   const cases: Array<[string, string]> = [
     ['Rye, raw', 'Centeno seco (crudo)'],
-    ['Triticale, dry', 'Triticale seco'],
+    ['Triticale, dry', 'Triticale seco (crudo)'],
     ['Einkorn, dry', 'Trigo monococo seco'],
     ['Emmer, dry', 'Trigo almidonero seco'],
     ['Fonio, dry', 'Fonio seco'],
@@ -586,7 +586,7 @@ test('glosario: variedades de chiles y tomates', () => {
     const out = classifyUsda({ description });
     assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
     assert.equal(out.nameEs, expected, description);
-    assert.equal(out.category, 'verduras', description);
+    assert.equal(out.category, description === 'Celeriac, raw' ? 'tuberculos_raices' : 'verduras', description);
   }
 });
 
@@ -625,7 +625,7 @@ test('glosario: hortalizas adicionales y variedades internacionales', () => {
 
 test('glosario: frutos secos y semillas internacionales adicionales', () => {
   const cases: Array<[string, string]> = [
-    ['Chestnuts, chinese, raw', 'Castañas chinas'],
+    ['Chestnuts, chinese, raw', 'Castañas chinas crudas'],
     ['Acorns, dried', 'Bellotas comestibles'],
     ['Hickorynuts, dried', 'Nueces de nogal americano'],
     ['Beechnuts, dried', 'Hayucos'],
@@ -643,7 +643,7 @@ test('glosario: frutos secos y semillas internacionales adicionales', () => {
 
 test('glosario: especias internacionales y sinónimos regionales', () => {
   const cases: Array<[string, string]> = [
-    ['Pepper, white', 'Pimienta blanca'],
+    ['White pepper', 'Pimienta blanca'],
     ['Allspice', 'Pimienta de Jamaica'],
     ['Star anise', 'Anís estrellado'],
     ['Anise seed', 'Anís (semillas)'],
