@@ -813,6 +813,19 @@ test('glosario: perifollo, acedera y hojas de fenogreco', () => {
   }
 });
 
+test('glosario: variedades específicas de dátil', () => {
+  const cases: Array<[string, string]> = [
+    ['Dates, deglet noor', 'Dátil Deglet Noor'],
+    ['Dates, medjool', 'Dátil Medjool'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'frutas', description);
+  }
+});
+
 test('glosario: hierbas culinarias internacionales', () => {
   const cases: Array<[string, string]> = [
     ['Bay leaves, fresh', 'Laurel fresco crudo'],
