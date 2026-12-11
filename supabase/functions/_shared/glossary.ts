@@ -1010,6 +1010,8 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('yak'), es: 'Yak', g: 'm', n: 's', cat: 'carnes', sub: 'yak' }),
   H({ keys: keys('llama'), es: 'Llama', g: 'f', n: 's', cat: 'carnes', sub: 'llama' }),
   H({ keys: keys('alpaca'), es: 'Alpaca', g: 'f', n: 's', cat: 'carnes', sub: 'alpaca' }),
+  H({ keys: keys('guinea pig', 'cuy'), es: 'Cuy', g: 'm', n: 's', cat: 'carnes', sub: 'cuy', syn: ['conejillo de Indias'] }),
+  H({ keys: keys('frog legs', 'frog'), es: 'Rana (ancas)', g: 'f', n: 's', cat: 'carnes', sub: 'rana', syn: ['ancas de rana'] }),
   H({ keys: keys('moose'), es: 'Alce', g: 'm', n: 's', cat: 'carnes', sub: 'alce' }),
   H({ keys: keys('antelope'), es: 'Antílope', g: 'm', n: 's', cat: 'carnes', sub: 'antílope' }),
   H({ keys: keys('water buffalo'), es: 'Búfalo de agua', g: 'm', n: 's', cat: 'carnes', sub: 'búfalo de agua' }),
