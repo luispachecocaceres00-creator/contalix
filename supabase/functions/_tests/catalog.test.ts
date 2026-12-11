@@ -195,6 +195,13 @@ test('OFF: categorías se asignan a las 25 categorías canónicas en español', 
     return String(out.row.category);
   };
   assert.equal(sample('en:carbonated-drinks', 'Bebida cola'), 'refrescos');
+  const dietSoda = mapOffProduct({
+    code: '7801610008888', product_name_es: 'Bebida cola sin azúcar', brands: 'Marca', lang: 'es',
+    categories_tags: ['en:diet-sodas'],
+    nutriments: { 'energy-kcal_100g': 0, proteins_100g: 0, carbohydrates_100g: 0, fat_100g: 0 },
+  });
+  assert.equal(dietSoda.kind, 'row');
+  if (dietSoda.kind === 'row') assert.equal(dietSoda.row.reference_unit, 'ml');
   assert.equal(sample('en:cheeses', 'Queso'), 'quesos');
   assert.equal(sample('en:sausages', 'Salchicha'), 'embutidos');
   assert.equal(sample('en:poultry', 'Pollo'), 'aves');
