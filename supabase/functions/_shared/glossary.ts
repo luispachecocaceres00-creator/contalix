@@ -1050,7 +1050,11 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('sugars, brown'), es: 'Azúcar morena', g: 'm', n: 's', cat: 'otros_ingredientes', sub: 'endulzantes', type: 'ingredient', defaultState: 'as_sold', syn: ['azúcar'] }),
   H({ keys: keys('molasses'), es: 'Melaza', g: 'f', n: 's', cat: 'otros_ingredientes', sub: 'endulzantes', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('syrups, maple'), es: 'Jarabe de arce', g: 'm', n: 's', cat: 'otros_ingredientes', sub: 'endulzantes', type: 'ingredient', defaultState: 'as_sold', syn: ['miel de maple'] }),
-  H({ keys: keys('cocoa, dry powder, unsweetened'), es: 'Cacao en polvo sin azúcar', g: 'm', n: 's', cat: 'otros_ingredientes', sub: 'cacao', type: 'ingredient', defaultState: 'as_sold' }),
+
+  H({ keys: keys('syrups, agave'), es: 'Jarabe de agave', g: 'm', n: 's', cat: 'otros_ingredientes', sub: 'endulzantes', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('syrups, corn'), es: 'Jarabe de maíz', g: 'm', n: 's', cat: 'otros_ingredientes', sub: 'endulzantes', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('sugars, powdered', 'sugar, powdered'), es: 'Azúcar glas', g: 'm', n: 's', cat: 'otros_ingredientes', sub: 'endulzantes', type: 'ingredient', defaultState: 'as_sold', syn: ['azúcar impalpable', 'azúcar flor'] }),
+  H({ keys: keys('sugars, turbinado', 'sugar, turbinado'), es: 'Azúcar turbinado', g: 'm', n: 's', cat: 'otros_ingredientes', sub: 'endulzantes', type: 'ingredient', defaultState: 'as_sold' }),  H({ keys: keys('cocoa, dry powder, unsweetened'), es: 'Cacao en polvo sin azúcar', g: 'm', n: 's', cat: 'otros_ingredientes', sub: 'cacao', type: 'ingredient', defaultState: 'as_sold' }),
 
   H({ keys: keys('yeast, nutritional', 'nutritional yeast'), es: 'Levadura nutricional', g: 'f', n: 's', cat: 'otros_ingredientes', sub: 'levaduras', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('baking powder'), es: 'Polvo de hornear', g: 'm', n: 's', cat: 'otros_ingredientes', sub: 'agentes leudantes', type: 'ingredient', defaultState: 'as_sold', syn: ['levadura química'] }),
