@@ -77,6 +77,19 @@ def make_usda_item(
 
 
 class MassiveCatalogTests(unittest.TestCase):
+    def test_v2_search_matches_rls_translation_visibility(self):
+        migration = (
+            ROOT_DIR / "supabase" / "migrations"
+            / "202612110002_catalog_v2_search.sql"
+        ).read_text(encoding="utf-8")
+        visibility_filter = (
+            "coalesce(f.translation_status, 'verified') "
+            "in ('verified', 'translated')"
+        )
+        # search_foods_v2 tiene dos caminos: coincidencia normal y tolerancia a erratas.
+        self.assertEqual(migration.count(visibility_filter), 2)
+        self.assertIn("traducción verificada", migration)
+
     def test_migration_versions_are_unique_and_v2_order_is_stable(self):
         migration_dir = ROOT_DIR / "supabase" / "migrations"
         versions = {}
