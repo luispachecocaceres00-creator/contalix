@@ -770,6 +770,24 @@ test('glosario: hierbas frescas internacionales', () => {
     assert.equal(out.category, 'hierbas_especias', description);
   }
 });
+test('glosario: hierbas culinarias internacionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Bay leaves, fresh', 'Laurel fresco crudo'],
+    ['Curry leaves', 'Hojas de curry crudas'],
+    ['Pandan leaves', 'Hojas de pandan crudas'],
+    ['Shiso leaves', 'Hojas de shiso crudas'],
+    ['Epazote', 'Epazote crudo'],
+    ['Summer savory', 'Ajedrea cruda'],
+    ['Lovage', 'Levístico crudo'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'hierbas_especias', description);
+  }
+});
+
 test('glosario: frutas deshidratadas y variedades de dátil', () => {
   const cases: Array<[string, string]> = [
     ['Apricots, dried', 'Albaricoque deshidratado'],
