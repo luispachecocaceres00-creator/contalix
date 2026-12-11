@@ -73,9 +73,13 @@ export async function runOffStep(deps: { off: OffPort; db: ImportDb }, req: OffR
       const rows: Record<string, unknown>[] = [];
       const logs: LogEntry[] = [];
       let rErrors: Array<{ source_id: string; error: string }> = [];
+      const sourceIds = products.map((p) => String(p.code ?? '')).filter(Boolean);
+      const existing = await deps.db.existingStatuses('open_food_facts', sourceIds);
+      add('already_present', Object.keys(existing).length);
       for (const p of products) {
-        const out = mapOffProduct(p);
         const sid = String(p.code ?? '');
+        if (sid && sid in existing) continue;
+        const out = mapOffProduct(p);
         if (out.kind === 'rejected') {
           add('rejected', 1);
           if (sid) logs.push({ source_dataset: 'open_food_facts', source_id: sid, original_name: p.product_name ?? null, outcome: 'rejected', reason: out.reason, unknown_terms: [], job_key: jobKey });
