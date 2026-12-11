@@ -702,6 +702,31 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('frozen dinner'), es: 'Comida preparada congelada', g: 'f', n: 's', cat: 'comidas_preparadas', sub: 'comidas preparadas', defaultState: 'frozen' }),
   H({ keys: keys('french fries'), es: 'Papas fritas', g: 'f', n: 'p', cat: 'comidas_preparadas', sub: 'acompañamientos', defaultState: 'cooked', syn: ['patatas fritas'] }),
 
+  // ---------------- Dulces y postres tradicionales ----------------
+  H({ keys: keys('dulce de leche'), es: 'Dulce de leche', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'dulces untables', defaultState: 'as_sold', syn: ['manjar', 'arequipe', 'cajeta', ' doce de leite'] }),
+  H({ keys: keys('marshmallow'), es: 'Malvavisco', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'confitería', defaultState: 'as_sold', syn: ['malvaviscos', 'nube', 'bombón'] }),
+  H({ keys: keys('gummy candy'), es: 'Gomitas', g: 'f', n: 'p', cat: 'dulces_snacks', sub: 'confitería', defaultState: 'as_sold', syn: ['gominolas'] }),
+  H({ keys: keys('chewing gum'), es: 'Chicle', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'confitería', defaultState: 'as_sold', syn: ['goma de mascar'] }),
+  H({ keys: keys('alfajor'), es: 'Alfajor', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'galletas y dulces', defaultState: 'as_sold' }),
+  H({ keys: keys('churros'), es: 'Churros', g: 'm', n: 'p', cat: 'dulces_snacks', sub: 'bollería', defaultState: 'cooked' }),
+  H({ keys: keys('flan'), es: 'Flan', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'postres', defaultState: 'as_sold' }),
+  H({ keys: keys('cheesecake'), es: 'Tarta de queso', g: 'f', n: 's', cat: 'dulces_snacks', sub: 'pasteles', defaultState: 'as_sold', syn: ['pastel de queso'] }),
+  H({ keys: keys('nougat'), es: 'Turrón', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'confitería', defaultState: 'as_sold' }),
+  H({ keys: keys('crackers'), es: 'Galletas saladas', g: 'f', n: 'p', cat: 'dulces_snacks', sub: 'snacks salados', defaultState: 'as_sold', syn: ['crackers'] }),
+
+  // ---------------- Platos tradicionales de distintas regiones ----------------
+  H({ keys: keys('sushi'), es: 'Sushi', g: 'm', n: 's', cat: 'comidas_preparadas', sub: 'comida japonesa', defaultState: 'as_sold' }),
+  H({ keys: keys('paella'), es: 'Paella', g: 'f', n: 's', cat: 'comidas_preparadas', sub: 'comida española', defaultState: 'as_sold' }),
+  H({ keys: keys('tamale'), es: 'Tamal', g: 'm', n: 's', cat: 'comidas_preparadas', sub: 'comida latinoamericana', defaultState: 'as_sold', syn: ['humita'] }),
+  H({ keys: keys('arepa'), es: 'Arepa', g: 'f', n: 's', cat: 'comidas_preparadas', sub: 'comida latinoamericana', defaultState: 'as_sold' }),
+  H({ keys: keys('couscous prepared'), es: 'Cuscús preparado', g: 'm', n: 's', cat: 'comidas_preparadas', sub: 'platos de cereal', defaultState: 'cooked', syn: ['cuscús'] }),
+  H({ keys: keys('fried rice'), es: 'Arroz frito', g: 'm', n: 's', cat: 'comidas_preparadas', sub: 'platos de arroz', defaultState: 'cooked' }),
+  H({ keys: keys('curry'), es: 'Curry preparado', g: 'm', n: 's', cat: 'comidas_preparadas', sub: 'platos preparados', defaultState: 'cooked' }),
+  H({ keys: keys('falafel'), es: 'Falafel', g: 'm', n: 's', cat: 'comidas_preparadas', sub: 'comida de Oriente Medio', defaultState: 'cooked' }),
+  H({ keys: keys('spring roll'), es: 'Rollito primavera', g: 'm', n: 's', cat: 'comidas_preparadas', sub: 'comida asiática', defaultState: 'cooked' }),
+  H({ keys: keys('pierogi'), es: 'Pierogi', g: 'm', n: 'p', cat: 'comidas_preparadas', sub: 'comida europea', defaultState: 'cooked' }),
+
+
 
 ];
 
