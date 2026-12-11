@@ -870,7 +870,6 @@ export const HEADS: HeadDef[] = [
       'cobia': { es: 'Cobia', g: 'f', n: 's' },
       'whitebait': { es: 'Morralleta', g: 'f', n: 's', syn: ['pescaditos blancos'] },
       'sand lance': { es: 'Lanzón de arena', g: 'm', n: 's' },
-      'northern pike': { es: 'Lucio del norte', g: 'm', n: 's' },
       'gar': { es: 'Pejelagarto', g: 'm', n: 's' },
       'bowfin': { es: 'Amía', g: 'f', n: 's' },
       'muskellunge': { es: 'Muskallonga', g: 'f', n: 's' },
