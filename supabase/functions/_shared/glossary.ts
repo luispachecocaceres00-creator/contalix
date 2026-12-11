@@ -262,6 +262,10 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('bread'), es: 'Pan', g: 'm', n: 's', cat: 'cereales', sub: 'pan', defaultState: 'as_sold' }),
 
   // ---------------- Legumbres ----------------
+  H({ keys: keys('lentils, red', 'red lentils'), es: 'Lentejas rojas', g: 'f', n: 'p', cat: 'legumbres', sub: 'lentejas rojas', rawIsDry: true, defaultState: 'dry_raw' }),
+  H({ keys: keys('lentils, green', 'green lentils'), es: 'Lentejas verdes', g: 'f', n: 'p', cat: 'legumbres', sub: 'lentejas verdes', rawIsDry: true, defaultState: 'dry_raw' }),
+  H({ keys: keys('lentils, black', 'black lentils', 'beluga lentils'), es: 'Lentejas negras', g: 'f', n: 'p', cat: 'legumbres', sub: 'lentejas negras', rawIsDry: true, defaultState: 'dry_raw', syn: ['lentejas beluga'] }),
+  H({ keys: keys('lentils, yellow', 'yellow lentils'), es: 'Lentejas amarillas', g: 'f', n: 'p', cat: 'legumbres', sub: 'lentejas amarillas', rawIsDry: true, defaultState: 'dry_raw' }),
   H({ keys: keys('lentils'), es: 'Lentejas', g: 'f', n: 'p', cat: 'legumbres', sub: 'lentejas', rawIsDry: true, syn: ['lenteja'] }),
   H({
     keys: keys('chickpeas', 'chickpeas (garbanzo beans, bengal gram)'),
