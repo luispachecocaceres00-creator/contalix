@@ -65,7 +65,7 @@ class FakeDb implements ImportDb {
   }
   async upsertFoods(rows: Record<string, unknown>[]) {
     this.upsertCalls++;
-    const r = { inserted_approved: 0, inserted_pending: 0, inserted_duplicate: 0, filled: 0, promoted: 0, unchanged: 0, errors: [] as any[] };
+    const r = { inserted_approved: 0, inserted_pending: 0, inserted_duplicate: 0, filled: 0, promoted: 0, unchanged: 0, pending_source_ids: [] as string[], duplicate_source_ids: [] as string[], errors: [] as any[] };
     for (const row of rows as any[]) {
       const prev = this.foods.get(row.source_id);
       if (prev) { r.unchanged++; continue; }
@@ -116,6 +116,25 @@ test('importación: clasifica sin fichas manuales, separa aprobados/pendientes/r
   assert.equal(db.log.get('4')!.outcome, 'pending_review');
   assert.deepEqual(db.log.get('4')!.unknown_terms, ['frobnicator']);
   assert.equal(db.jobs.get('usda:sr_legacy')!.status, 'completed');
+});
+
+test('importación: conserva el registro cuando el RPC determina que el candidato es duplicado', async () => {
+  const db = new FakeDb();
+  db.log.set('1', {
+    source_dataset: 'usda_sr_legacy', source_id: '1', original_name: 'Lentils, raw',
+    outcome: 'duplicate', reason: 'Duplicado por identidad', unknown_terms: [], job_key: 'usda:sr_legacy',
+  });
+  const baseUpsert = db.upsertFoods.bind(db);
+  db.upsertFoods = async (rows) => {
+    const result = await baseUpsert(rows);
+    result.duplicate_source_ids.push('1');
+    return result;
+  };
+  await runUsdaStep({ usda: fakeUsda(), db }, {
+    dataset: 'sr_legacy', pageSize: 10, maxPages: 1, minRequestIntervalMs: 0,
+  });
+  assert.equal(db.log.get('1')?.outcome, 'duplicate');
+  assert.equal(db.log.get('1')?.reason, 'Duplicado por identidad');
 });
 
 test('importación: paginación por lotes y reanudación con cursor', async () => {
