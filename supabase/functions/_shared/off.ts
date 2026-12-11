@@ -152,7 +152,8 @@ export function mapOffProduct(p: OffProduct): OffOutcome {
     notes: 'Producto comercial de Open Food Facts (datos aportados por la comunidad; pueden contener errores).' +
       (liquid ? ' Valores por 100 ml; se asume 1 ml ≈ 1 g.' : ''),
     review_status: status, verification_level: status === 'approved' ? 'auto_rules' : 'unverified',
-    translation_method: isSpanish ? 'source_es' : 'none', translation_confidence: isSpanish ? 1.0 : 0.3,
+    translation_method: p.lang === 'es' ? 'source_es' : nameEs ? 'openfoodfacts_es' : 'none',
+    translation_confidence: p.lang === 'es' ? 1.0 : nameEs ? 0.9 : 0.3,
     unknown_terms: [],
   };
   const est = atwaterEstimate(macros); void est;
