@@ -81,6 +81,7 @@ class MassiveCatalogTests(unittest.TestCase):
         self.assertIn("curated.source_dataset = 'curated_seed'", migration)
         self.assertIn("curated.fdc_id = (r->>'fdc_id')::integer", migration)
         self.assertIn("v_ins_dup := v_ins_dup + 1;", migration)
+        self.assertIn("public.source_priority(r->>'source_dataset') >= public.source_priority(e.source_dataset)", migration)
 
     def test_openfoodfacts_uses_documented_country_filter_parameter(self):
         class FakeResponse:
