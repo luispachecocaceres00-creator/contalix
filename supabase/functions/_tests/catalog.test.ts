@@ -1133,6 +1133,20 @@ test('glosario: variedades internacionales adicionales de queso', () => {
   }
 });
 
+test('glosario: algas comestibles adicionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Seaweed, hijiki, raw', 'Hijiki crudo'],
+    ['Seaweed, arame, raw', 'Arame crudo'],
+    ['Seaweed, irish moss, raw', 'Musgo de Irlanda crudo'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'verduras', description);
+  }
+});
+
 test('glosario: hongos comestibles internacionales', () => {
   const cases: Array<[string, string]> = [
     ["Mushrooms, lion's mane, raw", 'Champiñones melena de león crudos'],
