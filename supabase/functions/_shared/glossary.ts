@@ -68,6 +68,21 @@ const keys = (...k: string[]) => k;
 // ------------------------------------------------------------------
 export const HEADS: HeadDef[] = [
 
+  // ---------------- Básicos cotidianos: panadería, cereales, bebidas y condimentos ----------------
+  H({ keys: keys('water, bottled'), es: 'Agua embotellada', g: 'f', n: 's', cat: 'bebidas', sub: 'agua', defaultState: 'as_sold' }),
+  H({ keys: keys('water, sparkling'), es: 'Agua con gas', g: 'f', n: 's', cat: 'bebidas', sub: 'agua', defaultState: 'as_sold', syn: ['agua gasificada', 'agua mineral con gas'] }),
+  H({ keys: keys('naan'), es: 'Pan naan', g: 'm', n: 's', cat: 'cereales', sub: 'panes planos', defaultState: 'as_sold' }),
+  H({ keys: keys('english muffin'), es: 'Panecillo inglés', g: 'm', n: 's', cat: 'cereales', sub: 'panes', defaultState: 'as_sold', syn: ['muffin inglés'] }),
+  H({ keys: keys('flour tortilla'), es: 'Tortilla de harina', g: 'f', n: 's', cat: 'cereales', sub: 'panes planos', defaultState: 'as_sold', syn: ['tortilla de trigo'] }),
+  H({ keys: keys('breadcrumbs'), es: 'Pan rallado', g: 'm', n: 's', cat: 'cereales', sub: 'pan y derivados', defaultState: 'as_sold', syn: ['miga de pan seca'] }),
+  H({ keys: keys('corn flakes'), es: 'Hojuelas de maíz', g: 'f', n: 'p', cat: 'cereales', sub: 'cereales de desayuno', defaultState: 'as_sold', syn: ['corn flakes'] }),
+  H({ keys: keys('bran flakes'), es: 'Hojuelas de salvado', g: 'f', n: 'p', cat: 'cereales', sub: 'cereales de desayuno', defaultState: 'as_sold' }),
+  H({ keys: keys('muesli'), es: 'Muesli', g: 'm', n: 's', cat: 'cereales', sub: 'cereales de desayuno', defaultState: 'as_sold' }),
+  H({ keys: keys('granola bar'), es: 'Barra de granola', g: 'f', n: 's', cat: 'dulces_snacks', sub: 'barras de cereal', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('relish'), es: 'Condimento de pepinillos', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'condimentos', type: 'prepared_food', defaultState: 'as_sold', syn: ['relish'] }),
+  H({ keys: keys('horseradish sauce'), es: 'Salsa de rábano picante', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('maple syrup'), es: 'Jarabe de arce', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'endulzantes', type: 'ingredient', defaultState: 'as_sold', syn: ['sirope de arce'] }),
+
   // ---------------- Alimentos cotidianos adicionales: bebidas vegetales y básicos ----------------
   H({ keys: keys('almond milk'), es: 'Bebida de almendras', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas vegetales', defaultState: 'as_sold', syn: ['leche de almendras'] }),
   H({ keys: keys('oat milk'), es: 'Bebida de avena', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas vegetales', defaultState: 'as_sold', syn: ['leche de avena'] }),
