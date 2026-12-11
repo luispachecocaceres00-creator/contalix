@@ -96,8 +96,8 @@ export function mapUsdaFood(f: UsdaFoodDetail, datasetKey: string): MapOutcome {
     sugars: m.sugars ?? null,
     micronutrients: {
       ...nut.micronutrients,
-      ...(nut.cholesterol !== undefined ? { cholesterol: nut.cholesterol } : {}),
-      ...(nut.salt !== undefined ? { salt: nut.salt } : {}),
+      ...(nut.macros.cholesterol !== undefined ? { cholesterol: nut.macros.cholesterol } : {}),
+      ...(nut.macros.salt !== undefined ? { salt: nut.macros.salt } : {}),
     },
     portions: buildPortions(f.foodPortions),
     notes: `Importado automáticamente de ${ds.source}. Traducción por reglas (${cls.method}); ` +
