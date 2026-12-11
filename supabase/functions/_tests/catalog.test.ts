@@ -660,6 +660,21 @@ test('glosario: especias internacionales y sinónimos regionales', () => {
   }
 });
 
+test('glosario: variedades internacionales de frijoles', () => {
+  const cases: Array<[string, string]> = [
+    ['Beans, cannellini, mature seeds, raw', 'Frijoles cannellini (blanco italiano) crudos'],
+    ['Beans, flageolet, mature seeds, raw', 'Frijoles flageolet crudos'],
+    ['Beans, tepary, mature seeds, raw', 'Frijoles tepari crudos'],
+    ['Beans, scarlet runner, mature seeds, raw', 'Frijoles ayocote (runner) crudos'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'legumbres', description);
+  }
+});
+
 test('mapper: sin macros → pendiente (no se publica con datos incompletos)', () => {
   const f = { ...chickenBreast, foodNutrients: [nut(1008, '208', 'kcal', 120)] };
   const o = mapUsdaFood(f as any, 'sr_legacy');
