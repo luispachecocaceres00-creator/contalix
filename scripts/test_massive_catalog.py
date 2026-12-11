@@ -124,7 +124,7 @@ class MassiveCatalogTests(unittest.TestCase):
 
     def test_unclassified_foods_remain_pending_and_unverified(self):
         category, subcategory, food_type, is_recipe, reason = classify_food(
-            description="Mystery food item", raw_category="", categories_tags=[], is_branded=False
+            description="Quorvex specimen", raw_category="", categories_tags=[], is_branded=False
         )
         self.assertEqual(category, "comidas_preparadas")
         self.assertEqual(subcategory, "sin_clasificar")
