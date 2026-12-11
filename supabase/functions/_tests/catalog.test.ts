@@ -688,7 +688,7 @@ test('glosario: especies adicionales de pescados internacionales', () => {
     ['Fish, arctic char, raw', 'Trucha ártica cruda'],
     ['Fish, yellowfin tuna, raw', 'Atún de aleta amarilla crudo'],
     ['Fish, bluefin tuna, raw', 'Atún rojo crudo'],
-    ['Fish, albacore, raw', 'Atún blanco (albacora) crudo'],
+    ['Fish, albacore, raw', 'Albacora cruda'],
     ['Fish, skipjack tuna, raw', 'Listado (atún) crudo'],
     ['Fish, red snapper, raw', 'Pargo rojo crudo'],
     ['Fish, yellowtail snapper, raw', 'Pargo amarillo crudo'],
