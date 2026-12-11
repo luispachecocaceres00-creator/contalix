@@ -482,6 +482,25 @@ test('glosario: lechugas y verduras de hoja internacionales', () => {
   }
 });
 
+test('glosario: frutas y hortalizas adicionales', () => {
+  const cases: Array<[string, string, string]> = [
+    ['Mulberries, raw', 'Mora de morera cruda', 'frutas'],
+    ['Kumquats, raw', 'Kumquat crudo', 'frutas'],
+    ['Pomelo, raw', 'Pampelmusa cruda', 'frutas'],
+    ['Water chestnuts, raw', 'Castaña de agua cruda', 'verduras'],
+    ['Jerusalem artichoke, raw', 'Alcachofa de Jerusalén cruda', 'verduras'],
+    ['Kohlrabi, raw', 'Colinabo crudo', 'verduras'],
+    ['Ramps, raw', 'Ajo de oso crudo', 'verduras'],
+    ['Garlic scapes, raw', 'Tallos de ajo crudos', 'verduras'],
+  ];
+  for (const [description, expected, category] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, category, description);
+  }
+});
+
 test('glosario: hortalizas adicionales y variedades internacionales', () => {
   const cases: Array<[string, string]> = [
     ['Beans, snap, green, raw', 'Ejotes crudos'],
