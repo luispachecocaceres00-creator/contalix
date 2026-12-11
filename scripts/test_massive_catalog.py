@@ -137,6 +137,15 @@ class MassiveCatalogTests(unittest.TestCase):
             "source_id": "unknown-1", "review_status": "pending_review",
         })
         self.assertEqual(row["verification_level"], "unverified")
+        off_row, off_reason = map_off_product({
+            "code": "7801610012345", "product_name_es": "Producto desconocido",
+            "brands": "Marca", "categories_tags": [],
+            "nutriments": {"energy-kcal_100g": 100, "proteins_100g": 5,
+                           "carbohydrates_100g": 10, "fat_100g": 4},
+        })
+        self.assertIsNone(off_reason)
+        self.assertEqual(off_row["subcategory"], "sin_clasificar")
+        self.assertEqual(off_row["review_status"], "pending_review")
 
     def test_checkpoint_dataset_mapping_preserves_curated_and_source_priority(self):
         self.assertEqual(DATASET_PRIORITY["local_curated"], 100)
