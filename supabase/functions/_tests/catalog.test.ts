@@ -897,3 +897,26 @@ test('API: validación de entrada de búsqueda', () => {
   assert.deepEqual(parseSearchBody({ query: 'lentejas', states: ['unknown'] }).states, ['unknown']);
   assert.throws(() => parseSearchBody(null));
 });
+
+test('glosario: crustáceos y moluscos internacionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Crustaceans, crab, snow, cooked', 'Cangrejo de las nieves cocido'],
+    ['Crustaceans, crab, stone, cooked', 'Cangrejo de roca cocido'],
+    ['Crustaceans, lobster, american, cooked', 'Bogavante americano cocido'],
+    ['Crustaceans, crayfish, cooked', 'Cangrejo de río cocido'],
+    ['Crustaceans, krill, dried', 'Krill deshidratado'],
+    ['Mollusks, mussel, green-lipped, raw', 'Mejillón de labios verdes crudo'],
+    ['Mollusks, oyster, european, wild, raw', 'Ostra europea cruda'],
+    ['Mollusks, clam, hard, raw', 'Almeja dura cruda'],
+    ['Mollusks, clam, geoduck, raw', 'Almeja geoduck cruda'],
+    ['Mollusks, cockle, raw', 'Berberecho crudo'],
+    ['Mollusks, whelk, raw', 'Bígaro crudo'],
+    ['Mollusks, conch, raw', 'Caracola cruda'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'pescados_mariscos', description);
+  }
+});
