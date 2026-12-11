@@ -2364,3 +2364,18 @@ test('glosario: frutas preparadas y deshidratadas', () => {
     assert.equal(out.category, 'frutas', description);
   }
 });
+
+
+test('glosario: yogures con sabor y mezcla de leche y crema', () => {
+  const cases: Array<[string, string]> = [
+    ['Yogurt, strawberry', 'Yogur de frutilla'],
+    ['Yogurt, fruit', 'Yogur con frutas'],
+    ['Cream, half and half', 'Mezcla de leche y crema'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ': ' + out.nameEs);
+    assert.equal(out.category, 'lacteos', description);
+  }
+});
