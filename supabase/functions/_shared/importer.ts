@@ -47,6 +47,7 @@ export interface ImportRequest {
   timeBudgetMs?: number;    // presupuesto de tiempo por invocación
   restart?: boolean;        // vuelve a la página 1
   dryRun?: boolean;         // clasifica pero no escribe
+  minRequestIntervalMs?: number;
 }
 
 export interface StepResult {
@@ -92,6 +93,15 @@ export async function runUsdaStep(
   }
   let page = req.restart ? 1 : (job?.cursor?.page ?? 1);
   const stats: Record<string, number> = req.restart ? {} : { ...(job?.stats ?? {}) };
+  const minRequestIntervalMs = Math.min(Math.max(Number(req.minRequestIntervalMs ?? 3700), 0), 60000);
+  let lastRequestAt = job?.cursor?.lastRequestAt;
+  const waitForUsdaRequest = async () => {
+    if (lastRequestAt !== undefined && minRequestIntervalMs > 0) {
+      const waitMs = minRequestIntervalMs - (now() - lastRequestAt);
+      if (waitMs > 0) await new Promise((resolve) => setTimeout(resolve, waitMs));
+    }
+    lastRequestAt = now();
+  };
 
   const finish = async (status: StepResult['status'], extra: Partial<StepResult> & { err?: string } = {}) => {
     result.status = status; result.stats = stats; result.nextPage = status === 'completed' ? null : page;
@@ -100,7 +110,7 @@ export async function runUsdaStep(
     if (!req.dryRun) {
       await deps.db.saveJob(jobKey, {
         status: status === 'running' ? 'paused' : status,
-        cursor: { page }, stats, last_error: extra.err ?? null, lease_until: null,
+        cursor: { page, lastRequestAt }, stats, last_error: extra.err ?? null, lease_until: null,
         finished_at: status === 'completed' ? new Date(now()).toISOString() : null,
       });
     }
@@ -111,6 +121,7 @@ export async function runUsdaStep(
     for (let done = 0; done < maxPages; done++) {
       if (now() - started > budget) break;
 
+      await waitForUsdaRequest();
       const list = await deps.usda.listFoods(ds.dataType, page, pageSize);
       if (list.length === 0) return await finish('completed');
       addTo(stats, 'listed', list.length);
@@ -138,6 +149,7 @@ export async function runUsdaStep(
 
       for (const group of chunk(toFetch, 20)) {
         if (now() - started > budget) { break; }
+        await waitForUsdaRequest();
         const details: UsdaFoodDetail[] = await deps.usda.getFoods(group.map((f: any) => f.fdcId));
         const byId = new Map(details.map((d) => [d.fdcId, d]));
         for (const item of group) {
