@@ -391,7 +391,7 @@ test('glosario: frutas y verduras internacionales amplían nombres y sinónimos'
     ['Endive, raw', 'Endibia cruda', 'verduras'],
     ['Chicory, raw', 'Achicoria cruda', 'verduras'],
     ['Mustard greens, raw', 'Hojas de mostaza crudas', 'verduras'],
-    ['Turnip greens', 'Hojas de nabo', 'verduras'],
+    ['Turnip greens, raw', 'Hojas de nabo crudas', 'verduras'],
     ['Green onions', 'Cebollín', 'verduras'],
     ['Shallots', 'Chalota', 'verduras'],
     ['Chives', 'Cebollino', 'verduras'],
