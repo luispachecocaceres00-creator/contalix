@@ -1151,6 +1151,19 @@ test('glosario: caupí de ojo negro y edamame', () => {
   }
 });
 
+test('glosario: carnes tradicionales de otras regiones', () => {
+  const cases = [
+    ['Guinea pig, raw', 'Cuy'],
+    ['Frog legs, raw', 'Rana (ancas)'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ' → ' + out.nameEs);
+    assert.equal(out.category, 'carnes', description);
+  }
+});
+
 test('glosario: frutas tropicales adicionales', () => {
   const cases = [
     ['Mangosteen, raw', 'Mangostán'],
