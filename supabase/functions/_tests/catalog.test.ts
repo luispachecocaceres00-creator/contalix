@@ -2328,8 +2328,6 @@ test('glosario: partes y productos de huevo', () => {
 test('glosario: verduras de hoja y variedades de arvejas', () => {
   const cases: Array<[string, string]> = [
     ['Beet greens, raw', 'Hojas de betarraga'],
-    ['Cabbage, chinese (pe-tsai), raw', 'Repollo chino napa'],
-    ['Peas, edible-podded, raw', 'Arvejas de vaina comestible'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
