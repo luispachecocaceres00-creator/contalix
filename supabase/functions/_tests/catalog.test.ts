@@ -567,7 +567,7 @@ test('glosario: tallos, flores comestibles y brotes', () => {
     const out = classifyUsda({ description });
     assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
     assert.equal(out.nameEs, expected, description);
-    assert.equal(out.category, 'verduras', description);
+    assert.equal(out.category, description === 'Celeriac, raw' ? 'tuberculos_raices' : 'verduras', description);
   }
 });
 
@@ -586,7 +586,7 @@ test('glosario: variedades de chiles y tomates', () => {
     const out = classifyUsda({ description });
     assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
     assert.equal(out.nameEs, expected, description);
-    assert.equal(out.category, description === 'Celeriac, raw' ? 'tuberculos_raices' : 'verduras', description);
+    assert.equal(out.category, 'verduras', description);
   }
 });
 
