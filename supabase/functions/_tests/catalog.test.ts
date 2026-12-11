@@ -1138,6 +1138,19 @@ test('glosario: variedades internacionales de frijoles', () => {
   }
 });
 
+test('glosario: caupí de ojo negro y edamame', () => {
+  const cases = [
+    ['Cowpeas, raw', 'Caupí (frijol de ojo negro)'],
+    ['Edamame, raw', 'Edamame (soya verde)'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ' → ' + out.nameEs);
+    assert.equal(out.category, 'legumbres', description);
+  }
+});
+
 test('mapper: sin macros → pendiente (no se publica con datos incompletos)', () => {
   const f = { ...chickenBreast, foodNutrients: [nut(1008, '208', 'kcal', 120)] };
   const o = mapUsdaFood(f as any, 'sr_legacy');
