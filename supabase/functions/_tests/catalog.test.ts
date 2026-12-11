@@ -1989,6 +1989,38 @@ test('clasificador: nuevas especies marinas adicionales', () => {
   }
 });
 
+
+test('glosario: frutas tropicales adicionales y frutas sudamericanas', () => {
+  const cases: Array<[string, string]> = [
+    ['Marang, raw', 'Marang crudo'],
+    ['Pulasan, raw', 'Pulasan crudo'],
+    ['Wax apple, raw', 'Manzana de Java cruda'],
+    ['Star apple, raw', 'Caimito crudo'],
+    ['Cupuacu, raw', 'Cupuazú crudo'],
+    ['Bacuri, raw', 'Bacurí crudo'],
+    ['Acai, raw', 'Açaí crudo'],
+    ['Maqui, raw', 'Maqui crudo'],
+    ['Calafate, raw', 'Calafate crudo'],
+    ['Camu camu, raw', 'Camu camu crudo'],
+    ['Loquat, raw', 'Níspero japonés crudo'],
+    ['Medlar, raw', 'Níspero europeo crudo'],
+    ['Black sapote, raw', 'Zapote negro crudo'],
+    ['White sapote, raw', 'Zapote blanco crudo'],
+    ['Wood apple, raw', 'Manzana de madera cruda'],
+    ['Prickly pear, raw', 'Tuna (fruta) cruda'],
+    ['Granadilla, raw', 'Granadilla cruda'],
+    ['Pitanga, raw', 'Pitanga cruda'],
+    ['Cempedak, raw', 'Cempedak crudo'],
+    ['Monstera fruit, raw', 'Fruta de monstera cruda'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'frutas', description);
+  }
+});
+
 test('API: validación de entrada de búsqueda', () => {
   assert.deepEqual(parseSearchBody({ query: '  pollo  ' }), { query: 'pollo', category: null, states: null, limit: 40, offset: 0 });
   const p = parseSearchBody({ query: 'x'.repeat(500), category: "carnes'; drop table", states: ['raw', 'hack', 'cooked'], limit: 9999, offset: -5 });
