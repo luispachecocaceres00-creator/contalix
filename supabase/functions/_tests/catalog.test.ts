@@ -201,7 +201,10 @@ test('OFF: categorías se asignan a las 25 categorías canónicas en español', 
   assert.equal(sample('en:breads', 'Pan integral'), 'panes');
   assert.equal(sample('en:pastas', 'Pasta'), 'pastas');
   assert.equal(sample('en:legumes', 'Lentejas'), 'legumbres');
+  assert.equal(sample('en:lentils', 'Lentejas rojas'), 'legumbres');
   assert.equal(sample('en:fruits', 'Manzana'), 'frutas');
+  assert.equal(sample('en:berries', 'Arándanos'), 'frutas');
+  assert.equal(sample('en:spices', 'Canela'), 'salsas_condimentos');
   assert.equal(sample('en:vegetables', 'Zanahoria'), 'verduras');
   assert.equal(sample('en:oils', 'Aceite de oliva'), 'aceites_grasas');
   const water = mapOffProduct({
