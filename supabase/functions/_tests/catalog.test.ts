@@ -1944,7 +1944,7 @@ test('glosario: nuevas variedades de crustáceos y moluscos', () => {
     ['Crustaceans, crayfish, red swamp, cooked', 'Cangrejo de río rojo cocido'],
     ['Mollusks, clam, blood, raw', 'Almeja sanguínea cruda'],
     ['Mollusks, clam, venus, raw', 'Almeja venus cruda'],
-    ['Mollusks, clam, surf, Atlantic, raw', 'Almeja de surf atlántica cruda'],
+    ['Mollusks, clam, surf, raw', 'Almeja de surf cruda'],
     ['Mollusks, oyster, kumamoto, raw', 'Ostra kumamoto cruda'],
     ['Mollusks, oyster, olympia, raw', 'Ostra Olympia cruda'],
     ['Mollusks, mussel, horse, raw', 'Mejillón caballo crudo'],
