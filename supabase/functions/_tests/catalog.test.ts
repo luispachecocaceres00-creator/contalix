@@ -660,6 +660,29 @@ test('glosario: especias internacionales y sinónimos regionales', () => {
   }
 });
 
+test('glosario: pescados internacionales adicionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Fish, mahi mahi, raw', 'Dorado (mahi-mahi) crudo'],
+    ['Fish, grouper, raw', 'Mero crudo'],
+    ['Fish, grouper, red, raw', 'Mero rojo crudo'],
+    ['Fish, sea bream, raw', 'Dorada cruda'],
+    ['Fish, branzino, raw', 'Lubina cruda'],
+    ['Fish, barramundi, raw', 'Perca gigante (barramundi) cruda'],
+    ['Fish, basa, raw', 'Pangasius (basa) crudo'],
+    ['Fish, walleye, raw', 'Lucioperca cruda'],
+    ['Fish, northern pike, raw', 'Lucio crudo'],
+    ['Fish, monkfish, raw', 'Rape crudo'],
+    ['Fish, bluefish, raw', 'Anjova cruda'],
+    ['Fish, sturgeon, raw', 'Esturión crudo'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'pescados_mariscos', description);
+  }
+});
+
 test('glosario: variedades internacionales de frijoles', () => {
   const cases: Array<[string, string]> = [
     ['Beans, cannellini, mature seeds, raw', 'Frijoles cannellini (blanco italiano) secos (crudos)'],
