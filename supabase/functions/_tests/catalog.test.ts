@@ -197,6 +197,27 @@ test('clasificador: amplía alimentos habituales de lácteos, carnes, granos y d
   }
 });
 
+test('glosario: postres internacionales adicionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Baklava', 'Baklava'],
+    ['Tiramisu', 'Tiramisú'],
+    ['Panna cotta', 'Panna cotta'],
+    ['Creme brulee', 'Crème brûlée'],
+    ['Mochi', 'Mochi'],
+    ['Tres leches cake', 'Pastel de tres leches'],
+    ['Pavlova', 'Pavlova'],
+    ['Rice pudding', 'Arroz con leche'],
+    ['Bread pudding', 'Budín de pan'],
+    ['Cannoli', 'Cannoli'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'dulces_snacks', description);
+  }
+});
+
 test('glosario: variedades de lentejas por color', () => {
   const cases: Array<[string, string]> = [
     ['Lentils, red, dry', 'Lentejas rojas secas (crudas)'],
