@@ -1039,6 +1039,27 @@ test('glosario: hortalizas adicionales y variedades internacionales', () => {
   }
 });
 
+test('glosario: variedades internacionales adicionales de queso', () => {
+  const cases: Array<[string, string]> = [
+    ['Cheese, gorgonzola', 'Queso gorgonzola'],
+    ['Cheese, roquefort', 'Queso roquefort'],
+    ['Cheese, stilton', 'Queso stilton'],
+    ['Cheese, paneer', 'Queso paneer'],
+    ['Cheese, romano', 'Queso romano'],
+    ['Cheese, asiago', 'Queso asiago'],
+    ['Cheese, fontina', 'Queso fontina'],
+    ['Cheese, limburger', 'Queso limburger'],
+    ['Cheese, brick', 'Queso brick'],
+    ['Cheese, string', 'Queso en tiras'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ' → ' + out.nameEs);
+    assert.equal(out.category, 'lacteos', description);
+  }
+});
+
 test('glosario: frutos secos y semillas internacionales adicionales', () => {
   const cases: Array<[string, string]> = [
     ['Chestnuts, chinese, raw', 'Castañas chinas crudas'],
