@@ -159,6 +159,17 @@ class MassiveCatalogTests(unittest.TestCase):
                 self.assertEqual(result["prepared"], 57)
                 self.assertEqual(result["imported"], 0)
                 self.assertEqual(result["synced"], 0)
+                with patch.dict("os.environ", {
+                    "NUTREMIO_SYNC_LOCAL": "1",
+                    "SUPABASE_URL": "https://example.supabase.co",
+                    "SUPABASE_SERVICE_ROLE_KEY": "test",
+                }):
+                    with patch("import_all_catalog.supabase_upsert_foods") as upload:
+                        synced = ingest_local_legumes(db, dry_run=False)
+                upload.assert_called_once()
+                self.assertEqual(len(upload.call_args.args[2]), 57)
+                self.assertEqual(synced["imported"], 57)
+                self.assertEqual(synced["synced"], 57)
             finally:
                 db.close()
 
