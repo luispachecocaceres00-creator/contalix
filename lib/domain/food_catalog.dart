@@ -269,8 +269,13 @@ class FoodItem {
             json['name'] ??
             '')
         .toString();
-    final refAmount = (json['referenceAmount'] as num?)?.toDouble() ??
-        (json['reference_amount'] as num?)?.toDouble() ??
+    double? parseNumber(Object? value) {
+      if (value is num) return value.toDouble();
+      return double.tryParse(value?.toString() ?? '');
+    }
+
+    final refAmount = parseNumber(json['referenceAmount']) ??
+        parseNumber(json['reference_amount']) ??
         100.0;
     final refUnit =
         (json['referenceUnit'] ?? json['reference_unit'] ?? 'g').toString();
@@ -350,11 +355,11 @@ class FoodItem {
       translationStatus:
           (json['translationStatus'] ?? json['translation_status'] ?? 'verified').toString(),
       completenessScore:
-          ((json['completenessScore'] ?? json['completeness_score']) as num?)?.toInt() ?? 0,
+          parseNumber(json['completenessScore'] ?? json['completeness_score'])?.toInt() ?? 0,
       completenessLevel:
           (json['completenessLevel'] ?? json['completeness_level'])?.toString(),
       qualityScore:
-          ((json['qualityScore'] ?? json['quality_score']) as num?)?.toInt() ?? 0,
+          parseNumber(json['qualityScore'] ?? json['quality_score'])?.toInt() ?? 0,
       preparationState: state,
       preparationLabel:
           (json['preparationLabel'] ?? json['preparation_label'])?.toString() ??
