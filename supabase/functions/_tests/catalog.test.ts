@@ -760,6 +760,26 @@ test('glosario: frutas y hortalizas adicionales', () => {
   }
 });
 
+test('glosario: variedades internacionales de bayas y grosellas', () => {
+  const cases: Array<[string, string]> = [
+    ['Black currants, raw', 'Grosella negra cruda'],
+    ['Red currants, raw', 'Grosella roja cruda'],
+    ['Boysenberries, raw', 'Zarzamora de Boysen cruda'],
+    ['Loganberries, raw', 'Loganberry cruda'],
+    ['Cloudberries, raw', 'Mora de los pantanos cruda'],
+    ['Lingonberries, raw', 'Arándano rojo europeo crudo'],
+    ['Huckleberries, raw', 'Arándano negro americano crudo'],
+    ['Serviceberries, raw', 'Guillomo crudo'],
+    ['Aronia, raw', 'Aronia cruda'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'frutas', description);
+  }
+});
+
 test('glosario: frutas tropicales menos comunes y algas comestibles', () => {
   const cases: Array<[string, string, string]> = [
     ['Sugar apple, raw', 'Anón crudo', 'frutas'],
