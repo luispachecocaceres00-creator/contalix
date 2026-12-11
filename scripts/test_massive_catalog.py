@@ -150,6 +150,18 @@ class MassiveCatalogTests(unittest.TestCase):
         python_ids = {category["id"] for category in CATEGORIES}
         self.assertTrue(python_ids.issubset(off_ids), f"OFF categories missing: {sorted(python_ids - off_ids)}")
 
+    def test_local_seed_report_does_not_claim_remote_import_without_sync_flag(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            db = LocalCheckpointDB(Path(tmpdir) / "local-only.sqlite")
+            try:
+                with patch.dict("os.environ", {"NUTREMIO_SYNC_LOCAL": ""}):
+                    result = ingest_local_legumes(db, dry_run=False)
+                self.assertEqual(result["prepared"], 57)
+                self.assertEqual(result["imported"], 0)
+                self.assertEqual(result["synced"], 0)
+            finally:
+                db.close()
+
     def test_unclassified_foods_remain_pending_and_unverified(self):
         category, subcategory, food_type, is_recipe, reason = classify_food(
             description="Quorvex specimen", raw_category="", categories_tags=[], is_branded=False
