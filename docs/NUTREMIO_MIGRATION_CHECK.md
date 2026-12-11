@@ -1,17 +1,23 @@
 # Diagnóstico seguro de migraciones de Nutremio
 
-La rama de integración contiene dos archivos locales con la misma versión `202612100001`:
+La rama de integración conserva la migración legacy que ya existía en `main`:
 
-- `202612100001_catalog_v2_schema.sql`
 - `202612100001_massive_catalog_pipeline.sql`
 
-No se debe ejecutar `supabase db push`, renumerar ni importar el catálogo hasta conocer qué versiones están registradas en el proyecto remoto. El historial remoto es la fuente necesaria para elegir una secuencia compatible.
+Las migraciones nuevas del catálogo V2 se renumeraron al día siguiente para evitar colisión de versiones y mantener el orden de dependencias:
 
-## Consulta SQL en Supabase
+1. `202612110001_catalog_v2_schema.sql`
+2. `202612110002_catalog_v2_search.sql`
+3. `202612110003_catalog_v2_import.sql`
+4. `202612110004_massive_catalog_pipeline.sql`
+
+Así cada archivo tiene una versión única y la cadena V2 se ejecuta después de la migración legacy del 10 de diciembre. No se modificó ni renumeró la migración legacy.
+
+## Verificación previa en Supabase
+
+Antes de ejecutar `supabase db push`, comparar el historial remoto con las versiones locales. La consulta es de solo lectura.
 
 **Nombre de la consulta:** Diagnóstico de historial de migraciones de Nutremio
-
-Ejecutar en SQL Editor, sin modificar datos:
 
 ```sql
 select
@@ -19,10 +25,13 @@ select
   to_jsonb(m) - 'statements' as migration_metadata
 from supabase_migrations.schema_migrations as m
 where version like '20261210%'
+   or version like '20261211%'
 order by version;
 ```
 
 Para revisar el estado general del historial:
+
+**Nombre de la consulta:** Resumen del historial de migraciones de Nutremio
 
 ```sql
 select
@@ -32,11 +41,9 @@ select
 from supabase_migrations.schema_migrations;
 ```
 
-## Si el historial remoto no guarda el nombre del archivo
+Si el historial no conserva el nombre de archivo, contrastar los objetos centrales de V2. No asumir que un único objeto prueba que toda la migración se aplicó.
 
-**Nombre de la consulta:** Comprobar objetos del esquema V2 de Nutremio
-
-Esta consulta de solo lectura ayuda a determinar si los objetos centrales de V2 ya existen:
+**Nombre de la consulta:** Comprobar columnas del catálogo V2 de Nutremio
 
 ```sql
 select
@@ -65,22 +72,23 @@ select
 from pg_proc p
 join pg_namespace n on n.oid = p.pronamespace
 where n.nspname = 'public'
-  and p.proname in ('source_priority', 'import_upsert_foods', 'search_foods')
+  and p.proname in ('source_priority', 'import_upsert_foods', 'search_foods', 'search_foods_v2')
 order by p.proname;
 ```
 
-## Cómo interpretar el resultado
+## Procedimiento
 
-1. Comprobar si aparece `202612100001` y qué nombre de migración está asociado en `migration_metadata`, si está disponible.
-2. Comprobar si aparecen `202612100002`, `202612100003` y `202612100004`.
-3. Si no existe el nombre de archivo, usar las consultas de objetos para contrastar qué partes de V2 ya están instaladas; no asumir que un único objeto prueba que toda la migración se aplicó.
-4. Comparar esos resultados con los archivos locales de `supabase/migrations`.
-5. Elegir una renumeración que no vuelva a ejecutar migraciones ya aplicadas y que mantenga el orden de dependencias V2.
+1. Confirmar si `202612100001` está registrada y revisar su metadata.
+2. Confirmar si las versiones `202612110001` a `202612110004` ya están registradas.
+3. Comparar el estado real de los objetos con las migraciones nuevas.
+4. Si alguna versión V2 ya fue aplicada manualmente con un número anterior, detenerse y reconciliar el historial antes de ejecutar nuevas migraciones.
+5. Si no hay versiones V2 aplicadas, ejecutar la cadena V2 en orden mediante el flujo normal de migraciones.
 
-Todas las consultas son solo de lectura. No borrar filas del historial, no insertar versiones manualmente y no ejecutar migraciones hasta resolver la secuencia.
+No borrar filas del historial, no insertar versiones manualmente y no ejecutar importaciones masivas durante este diagnóstico.
 
 ## Estado actual
 
+- Las versiones locales nuevas son únicas; la migración legacy conserva su versión original.
 - No se han ejecutado migraciones remotas desde este trabajo.
 - No se ha iniciado una importación masiva.
 - La rama de integración permanece separada de `main`.
