@@ -169,6 +169,9 @@ export const HEADS: HeadDef[] = [
     defaultState: 'as_sold' }),
 
   // ---------------- Huevos y lácteos ----------------
+  H({ keys: keys('egg, duck'), es: 'Huevo de pato', g: 'm', n: 's', cat: 'huevos', sub: 'huevo', defaultState: 'raw' }),
+  H({ keys: keys('egg, quail'), es: 'Huevo de codorniz', g: 'm', n: 's', cat: 'huevos', sub: 'huevo', defaultState: 'raw' }),
+  H({ keys: keys('egg, goose'), es: 'Huevo de ganso', g: 'm', n: 's', cat: 'huevos', sub: 'huevo', defaultState: 'raw' }),
   H({
     keys: keys('egg', 'eggs'), es: 'Huevo de gallina', g: 'm', n: 's', cat: 'huevos', sub: 'huevo', syn: ['huevo', 'huevos'],
     cuts: {
