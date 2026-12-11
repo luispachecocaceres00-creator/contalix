@@ -424,6 +424,43 @@ test('glosario: hierbas frescas internacionales', () => {
     assert.equal(out.category, 'hierbas_especias', description);
   }
 });
+test('glosario: frutas tropicales y variedades internacionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Dragon fruit', 'Pitaya'],
+    ['Rambutan', 'Rambután'],
+    ['Longan', 'Longan'],
+    ['Sapodilla', 'Chicozapote'],
+    ['Mamey', 'Mamey'],
+    ['Breadfruit', 'Fruta de pan'],
+    ['Feijoa', 'Feijoa'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'frutas', description);
+  }
+});
+
+test('glosario: variedades internacionales de hongos', () => {
+  const cases: Array<[string, string]> = [
+    ['Mushrooms, porcini', 'Champiñones porcini'],
+    ['Mushrooms, matsutake', 'Champiñones matsutake'],
+    ['Mushrooms, straw', 'Champiñones hongo de paja'],
+    ['Mushrooms, wood ear', 'Champiñones oreja de madera'],
+    ['Mushrooms, king oyster', 'Champiñones seta de ostra rey'],
+    ['Mushrooms, shimeji', 'Champiñones shimeji'],
+    ['Mushrooms, nameko', 'Champiñones nameko'],
+    ['Mushrooms, black trumpet', 'Champiñones trompeta negra'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'hongos', description);
+  }
+});
+
 test('glosario: hortalizas adicionales y variedades internacionales', () => {
   const cases: Array<[string, string]> = [
     ['Beans, snap, green, raw', 'Ejotes crudos'],
