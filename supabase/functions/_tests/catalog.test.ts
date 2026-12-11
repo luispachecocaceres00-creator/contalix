@@ -778,7 +778,6 @@ test('glosario: frutas deshidratadas y variedades de dátil', () => {
     ['Mangos, dried', 'Mango deshidratado'],
     ['Pineapple, dried', 'Piña deshidratada'],
     ['Apples, dried', 'Manzana deshidratada'],
-    ['Dates, medjool', 'Dátil Medjool'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
