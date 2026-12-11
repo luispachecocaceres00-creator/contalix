@@ -297,7 +297,7 @@ def map_usda_record(food: dict[str, Any], dataset_slug: str) -> tuple[dict[str, 
         "quality_score": q_score,
         "quality_flags": q_flags,
         "translation_status": trans_status,
-        "review_status": "pending_review" if trans_status == "untranslated" else "approved",
+        "review_status": "pending_review" if trans_status == "untranslated" or subcategory == "sin_clasificar" else "approved",
         "search_text": search_text,
         "external_refs": [
             {"source": source_label, "sourceId": str(fdc_id), "dataset": dataset_slug, "fdcId": fdc_id, "barcode": barcode}
