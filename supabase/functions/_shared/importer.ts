@@ -2,7 +2,7 @@
 // idempotente y con control de límites. Toda la E/S entra por `deps`
 // (se prueba con dobles en memoria; en producción lo implementa index.ts).
 
-import { DATASETS, mapUsdaFood } from './mapper.ts';
+import { DATASETS, mapUsdaFood, canonicalFoodCategory } from './mapper.ts';
 import type { UsdaFoodDetail } from './mapper.ts';
 import { RateLimitError, UsdaApiError } from './usda_client.ts';
 import { classifyUsda } from './classify.ts';
@@ -256,7 +256,7 @@ export async function runReclassify(
     if (cls.status === 'approved' && q.ok) {
       updates.push({
         id: r.id, canonical_key: r.canonical_key, name_es: cls.nameEs, original_name: r.original_name,
-        food_type: cls.foodType, category: cls.category, subcategory: cls.subcategory, variety: cls.variety,
+        food_type: cls.foodType, category: canonicalFoodCategory(cls.category, cls.subcategory), subcategory: cls.subcategory, variety: cls.variety,
         preparation_state: cls.preparationState, preparation_label: cls.preparationLabel,
         synonyms: cls.synonyms, regional_names: cls.regionalNames, source: r.source,
         source_id: r.source_id, source_dataset: r.source_dataset, fdc_id: r.fdc_id,
