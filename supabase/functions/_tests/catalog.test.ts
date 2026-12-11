@@ -198,6 +198,28 @@ test('clasificador: amplía alimentos habituales de lácteos, carnes, granos y d
   }
 });
 
+test('glosario: especias tradicionales internacionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Spices, asafoetida', 'Asafétida'],
+    ['Spices, ajwain', 'Ajwain (semillas de carom)'],
+    ['Spices, nigella seed', 'Nigella (comino negro)'],
+    ['Spices, mace', 'Macis'],
+    ['Spices, juniper berries', 'Bayas de enebro'],
+    ['Spices, pink peppercorn', 'Pimienta rosa'],
+    ['Spices, Sichuan pepper', 'Pimienta de Sichuan'],
+    ['Spices, black cardamom', 'Cardamomo negro'],
+    ['Spices, green cardamom', 'Cardamomo verde'],
+    ['Spices, zaatar', 'Zaatar'],
+    ['Spices, garam masala', 'Garam masala'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'hierbas_especias', description);
+  }
+});
+
 test('glosario: cremas untables de frutos secos y frutas', () => {
   const cases: Array<[string, string]> = [
     ['Almond butter', 'Crema de almendras'],
