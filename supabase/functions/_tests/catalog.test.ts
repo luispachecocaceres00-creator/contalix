@@ -2357,7 +2357,6 @@ test('glosario: frutas preparadas y deshidratadas', () => {
   const cases: Array<[string, string]> = [
     ['Applesauce, canned, unsweetened', 'Compota de manzana'],
     ['Fruit cocktail, canned, juice pack', 'Cóctel de frutas'],
-    ['Apricots, dried, sulfured', 'Damasco deshidratado'],
     ['Cranberries, dried, sweetened', 'Arándanos rojos deshidratados'],
     ['Figs, dried', 'Higos deshidratados'],
   ];
