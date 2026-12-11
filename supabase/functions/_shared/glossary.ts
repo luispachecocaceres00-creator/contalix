@@ -180,6 +180,10 @@ export const HEADS: HeadDef[] = [
       'white': { es: 'Clara de huevo', g: 'f', n: 's', syn: ['clara'] },
     },
   }),
+  H({ keys: keys('yogurt, greek', 'greek yogurt'), es: 'Yogur griego', g: 'm', n: 's', cat: 'lacteos', sub: 'yogur', defaultState: 'as_sold', syn: ['yogur estilo griego'] }),
+  H({ keys: keys('skyr'), es: 'Skyr', g: 'm', n: 's', cat: 'lacteos', sub: 'yogur', defaultState: 'as_sold', syn: ['yogur islandés'] }),
+  H({ keys: keys('labneh', 'labne'), es: 'Labneh', g: 'm', n: 's', cat: 'lacteos', sub: 'quesos frescos', defaultState: 'as_sold', syn: ['labne', 'labné'] }),
+  H({ keys: keys('yogurt, drinkable'), es: 'Yogur bebible', g: 'm', n: 's', cat: 'lacteos', sub: 'yogur', defaultState: 'as_sold' }),
   H({ keys: keys('yogurt', 'yoghurt'), es: 'Yogur', g: 'm', n: 's', cat: 'lacteos', sub: 'yogur', syn: ['yogurt', 'yoghurt'], defaultState: 'as_sold' }),
   H({ keys: keys('butter'), es: 'Mantequilla', g: 'f', n: 's', cat: 'lacteos', sub: 'mantequilla', type: 'ingredient', syn: ['manteca'], defaultState: 'as_sold' }),
   H({
