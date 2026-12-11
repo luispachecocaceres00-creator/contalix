@@ -191,6 +191,11 @@ export const HEADS: HeadDef[] = [
       'provolone': { es: 'Queso provolone' }, 'gouda': { es: 'Queso gouda' }, 'edam': { es: 'Queso edam' },
       'gruyere': { es: 'Queso gruyère' }, 'muenster': { es: 'Queso muenster' }, 'goat': { es: 'Queso de cabra' },
       'monterey': { es: 'Queso Monterey Jack' }, 'colby': { es: 'Queso colby' }, 'havarti': { es: 'Queso havarti' },
+      'halloumi': { es: 'Queso halloumi' }, 'mascarpone': { es: 'Queso mascarpone' },
+      'quark': { es: 'Queso quark' }, 'queso fresco': { es: 'Queso fresco' },
+      'cotija': { es: 'Queso cotija' }, 'oaxaca': { es: 'Queso Oaxaca' },
+      'panela': { es: 'Queso panela' }, 'asadero': { es: 'Queso asadero' },
+      'manchego': { es: 'Queso manchego' }, 'queso blanco': { es: 'Queso blanco' },
     },
   }),
   H({
