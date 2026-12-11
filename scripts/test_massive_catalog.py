@@ -122,6 +122,22 @@ class MassiveCatalogTests(unittest.TestCase):
         self.assertEqual(api_page_checkpoint(4, 100, 100, False), (4, False, True))
         self.assertEqual(api_page_checkpoint(4, 40, 40, True), (4, True, True))
 
+    def test_unclassified_foods_remain_pending_and_unverified(self):
+        category, subcategory, food_type, is_recipe, reason = classify_food(
+            description="Mystery food item", raw_category="", categories_tags=[], is_branded=False
+        )
+        self.assertEqual(category, "comidas_preparadas")
+        self.assertEqual(subcategory, "sin_clasificar")
+        self.assertEqual(food_type, "generic")
+        self.assertFalse(is_recipe)
+        self.assertIsNone(reason)
+        row = catalog_v2_payload({
+            "id": "unknown-food", "canonical_key": "unknown-food",
+            "name_es": "Producto desconocido", "dataset": "sr_legacy",
+            "source_id": "unknown-1", "review_status": "pending_review",
+        })
+        self.assertEqual(row["verification_level"], "unverified")
+
     def test_checkpoint_dataset_mapping_preserves_curated_and_source_priority(self):
         self.assertEqual(DATASET_PRIORITY["local_curated"], 100)
         self.assertEqual(DATASET_PRIORITY["foundation"], 90)
