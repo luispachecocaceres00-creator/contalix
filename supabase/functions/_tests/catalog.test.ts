@@ -325,6 +325,24 @@ test('glosario: variedades de lentejas por color', () => {
   }
 });
 
+test('glosario: cafés, tés e infusiones internacionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Espresso', 'Café espresso'],
+    ['Cappuccino', 'Capuchino'],
+    ['Cafe latte', 'Café latte'],
+    ['Matcha', 'Té matcha'],
+    ['Yerba mate', 'Yerba mate'],
+    ['Chai tea', 'Té chai'],
+    ['Kombucha', 'Kombucha'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'bebidas', description);
+  }
+});
+
 test('glosario: leches de distintas especies', () => {
   const cases: Array<[string, string]> = [
     ['Milk, goat', 'Leche de cabra'],
