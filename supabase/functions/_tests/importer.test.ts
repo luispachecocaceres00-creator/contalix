@@ -98,7 +98,7 @@ function fakeUsda(opts: { failOnGetAt?: number; rateLimitOnList?: number } = {})
 
 test('importación: clasifica sin fichas manuales, separa aprobados/pendientes/rechazados y registra', async () => {
   const db = new FakeDb();
-  const r = await runUsdaStep({ usda: fakeUsda(), db }, { dataset: 'sr_legacy', pageSize: 10, maxPages: 1 });
+  const r = await runUsdaStep({ usda: fakeUsda(), db }, { dataset: 'sr_legacy', pageSize: 10, maxPages: 1 , minRequestIntervalMs: 0 });
   assert.equal(r.status, 'completed');
   assert.equal(db.foods.size, 4);                                  // 3 aprobados + 1 pendiente (el plato se rechaza)
   assert.equal(db.foods.get('1')!.review_status, 'approved');
@@ -113,18 +113,18 @@ test('importación: clasifica sin fichas manuales, separa aprobados/pendientes/r
 test('importación: paginación por lotes y reanudación con cursor', async () => {
   const db = new FakeDb();
   const usda = fakeUsda();
-  const a = await runUsdaStep({ usda, db }, { dataset: 'sr_legacy', pageSize: 2, maxPages: 1 });
+  const a = await runUsdaStep({ usda, db }, { dataset: 'sr_legacy', pageSize: 2, maxPages: 1 , minRequestIntervalMs: 0 });
   assert.equal(a.status, 'running'); assert.equal(a.nextPage, 2);
   assert.equal(db.foods.size, 2);
-  const b = await runUsdaStep({ usda, db }, { dataset: 'sr_legacy', pageSize: 2, maxPages: 5 });
+  const b = await runUsdaStep({ usda, db }, { dataset: 'sr_legacy', pageSize: 2, maxPages: 5 , minRequestIntervalMs: 0 });
   assert.equal(b.status, 'completed'); assert.equal(db.foods.size, 4);
 });
 
 test('importación: idempotente (segunda pasada no re-descarga ni duplica)', async () => {
   const db = new FakeDb(); const usda = fakeUsda();
-  await runUsdaStep({ usda, db }, { dataset: 'sr_legacy', pageSize: 10 });
+  await runUsdaStep({ usda, db }, { dataset: 'sr_legacy', pageSize: 10 , minRequestIntervalMs: 0 });
   const before = usda.requests;
-  const again = await runUsdaStep({ usda, db }, { dataset: 'sr_legacy', pageSize: 10, restart: true });
+  const again = await runUsdaStep({ usda, db }, { dataset: 'sr_legacy', pageSize: 10, restart: true , minRequestIntervalMs: 0 });
   assert.equal(db.foods.size, 4);
   assert.equal(again.stats.already_present, 5);
   assert.equal(usda.requests - before, 1);                          // solo el listado; ni detalle ni re-descarga de rechazados
@@ -132,19 +132,19 @@ test('importación: idempotente (segunda pasada no re-descarga ni duplica)', asy
 
 test('importación: límite de API → rate_limited, el cursor NO avanza y se puede reanudar', async () => {
   const db = new FakeDb();
-  const r1 = await runUsdaStep({ usda: fakeUsda({ rateLimitOnList: 2 }), db }, { dataset: 'sr_legacy', pageSize: 2, maxPages: 5 });
+  const r1 = await runUsdaStep({ usda: fakeUsda({ rateLimitOnList: 2 }), db }, { dataset: 'sr_legacy', pageSize: 2, maxPages: 5 , minRequestIntervalMs: 0 });
   assert.equal(r1.status, 'rate_limited'); assert.equal(r1.retryAfterSeconds, 1800);
   assert.equal(db.jobs.get('usda:sr_legacy')!.cursor.page, 2);       // quedó en la página 2
-  const r2 = await runUsdaStep({ usda: fakeUsda(), db }, { dataset: 'sr_legacy', pageSize: 2, maxPages: 5 });
+  const r2 = await runUsdaStep({ usda: fakeUsda(), db }, { dataset: 'sr_legacy', pageSize: 2, maxPages: 5 , minRequestIntervalMs: 0 });
   assert.equal(r2.status, 'completed'); assert.equal(db.foods.size, 4);
 });
 
 test('importación: error de API (503) → failed, sin pérdida, reanudable', async () => {
   const db = new FakeDb();
-  const r1 = await runUsdaStep({ usda: fakeUsda({ failOnGetAt: 1 }), db }, { dataset: 'sr_legacy', pageSize: 10 });
+  const r1 = await runUsdaStep({ usda: fakeUsda({ failOnGetAt: 1 }), db }, { dataset: 'sr_legacy', pageSize: 10 , minRequestIntervalMs: 0 });
   assert.equal(r1.status, 'failed'); assert.match(r1.error!, /503/);
   assert.equal(db.foods.size, 0); assert.equal(db.jobs.get('usda:sr_legacy')!.cursor.page, 1);
-  const r2 = await runUsdaStep({ usda: fakeUsda(), db }, { dataset: 'sr_legacy', pageSize: 10 });
+  const r2 = await runUsdaStep({ usda: fakeUsda(), db }, { dataset: 'sr_legacy', pageSize: 10 , minRequestIntervalMs: 0 });
   assert.equal(r2.status, 'completed'); assert.equal(db.foods.size, 4);
 });
 
@@ -152,7 +152,7 @@ test('importación: lease ocupado → busy (no hay ejecuciones simultáneas); dr
   const db = new FakeDb(); db.leaseTaken = true;
   assert.equal((await runUsdaStep({ usda: fakeUsda(), db }, { dataset: 'sr_legacy' })).status, 'busy');
   const db2 = new FakeDb();
-  const d = await runUsdaStep({ usda: fakeUsda(), db: db2 }, { dataset: 'sr_legacy', pageSize: 10, dryRun: true });
+  const d = await runUsdaStep({ usda: fakeUsda(), db: db2 }, { dataset: 'sr_legacy', pageSize: 10, dryRun: true , minRequestIntervalMs: 0 });
   assert.equal(db2.foods.size, 0); assert.equal(db2.upsertCalls, 0); assert.equal(d.stats.approved_candidates, 3);
 });
 
@@ -169,13 +169,13 @@ test('importación: error por fila no avanza el cursor y permite reintentar', as
     }
     return result;
   };
-  const first = await runUsdaStep({ usda: fakeUsda(), db }, { dataset: 'sr_legacy', pageSize: 10, maxPages: 1 });
+  const first = await runUsdaStep({ usda: fakeUsda(), db }, { dataset: 'sr_legacy', pageSize: 10, maxPages: 1 , minRequestIntervalMs: 0 });
   assert.equal(first.status, 'running');
   assert.equal(first.nextPage, 1);
   assert.equal(db.jobs.get('usda:sr_legacy')!.cursor.page, 1);
   assert.equal(db.log.get('1')!.outcome, 'error');
 
-  const retry = await runUsdaStep({ usda: fakeUsda(), db }, { dataset: 'sr_legacy', pageSize: 10, maxPages: 1 });
+  const retry = await runUsdaStep({ usda: fakeUsda(), db }, { dataset: 'sr_legacy', pageSize: 10, maxPages: 1 , minRequestIntervalMs: 0 });
   assert.equal(retry.status, 'completed');
   assert.equal(db.foods.size, 4);
 });
