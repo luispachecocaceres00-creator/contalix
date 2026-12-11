@@ -801,6 +801,24 @@ test('glosario: frutas y hortalizas adicionales', () => {
   }
 });
 
+test('glosario: variedades de cítricos internacionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Blood oranges, raw', 'Naranja sanguina cruda'],
+    ['Cara cara oranges, raw', 'Naranja Cara Cara cruda'],
+    ['Yuzu, raw', 'Yuzu crudo'],
+    ['Calamansi, raw', 'Calamondín crudo'],
+    ['Bergamot, raw', 'Bergamota cruda'],
+    ['Citron, raw', 'Cidra cruda'],
+    ['Finger lime, raw', 'Lima dedo cruda'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'frutas', description);
+  }
+});
+
 test('glosario: variedades internacionales de bayas y grosellas', () => {
   const cases: Array<[string, string]> = [
     ['Black currants, raw', 'Grosella negra cruda'],
