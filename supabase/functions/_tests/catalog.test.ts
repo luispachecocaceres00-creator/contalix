@@ -197,6 +197,29 @@ test('clasificador: amplía alimentos habituales de lácteos, carnes, granos y d
   }
 });
 
+test('glosario: salsas y condimentos internacionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Worcestershire sauce', 'Salsa inglesa'],
+    ['Fish sauce', 'Salsa de pescado'],
+    ['Oyster sauce', 'Salsa de ostras'],
+    ['Hoisin sauce', 'Salsa hoisin'],
+    ['Teriyaki sauce', 'Salsa teriyaki'],
+    ['Sriracha', 'Salsa sriracha'],
+    ['Gochujang', 'Pasta de chile gochujang'],
+    ['Chutney', 'Chutney'],
+    ['Guacamole', 'Guacamole'],
+    ['Tzatziki', 'Salsa tzatziki'],
+    ['Chimichurri', 'Chimichurri'],
+    ['Aioli', 'Alioli'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'salsas_condimentos', description);
+  }
+});
+
 test('glosario: granos tradicionales y variedades de fideos', () => {
   const cases: Array<[string, string]> = [
     ['Rice, wild, raw', 'Arroz silvestre seco (crudo)'],
