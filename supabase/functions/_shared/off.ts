@@ -20,8 +20,8 @@ const OFF_MICROS: Array<[string, string, 'mg' | 'ug' | 'g']> = [
 ];
 
 const EXCLUDED_CATEGORY_TAGS = [
-  'en:meals', 'en:prepared-meals', 'en:pizzas', 'en:sandwiches', 'en:soups', 'en:salads',
-  'en:ready-meals', 'en:pizza-pies-and-quiches', 'en:infant-formulae', 'en:baby-foods',
+  // Las fórmulas infantiles requieren criterios de composición y edad específicos.
+  'en:infant-formulae',
 ];
 
 const CATEGORY_MAP: Array<[string, string, string]> = [
@@ -32,6 +32,11 @@ const CATEGORY_MAP: Array<[string, string, string]> = [
   ['en:plant-based-beverages', 'cafe_te_vegetales', 'bebidas vegetales'], ['en:plant-milks', 'cafe_te_vegetales', 'bebidas vegetales'], ['en:vegetable-milks', 'cafe_te_vegetales', 'bebidas vegetales'],
   ['en:teas', 'cafe_te_vegetales', 'té'], ['en:herbal-teas', 'cafe_te_vegetales', 'infusiones'], ['en:coffees', 'cafe_te_vegetales', 'café'],
   ['en:beverages', 'refrescos', 'bebidas'],
+  // Comidas preparadas comerciales: se incluyen como alimentos, no como recetas caseras.
+  ['en:meals', 'comidas_preparadas', 'comidas preparadas'], ['en:prepared-meals', 'comidas_preparadas', 'platos preparados'],
+  ['en:ready-meals', 'comidas_preparadas', 'platos preparados'], ['en:pizzas', 'comidas_preparadas', 'pizzas'],
+  ['en:sandwiches', 'comidas_preparadas', 'sándwiches'], ['en:soups', 'comidas_preparadas', 'sopas'],
+  ['en:salads', 'comidas_preparadas', 'ensaladas'], ['en:pizza-pies-and-quiches', 'comidas_preparadas', 'pizzas y tartas saladas'],
   ['en:cheeses', 'quesos', 'quesos'], ['en:cheese', 'quesos', 'queso'],
   ['en:yogurts', 'lacteos', 'yogur'], ['en:milks', 'lacteos', 'leche'],
   ['en:milk', 'lacteos', 'leche'], ['en:dairies', 'lacteos', 'lácteos'],
@@ -53,7 +58,7 @@ const CATEGORY_MAP: Array<[string, string, string]> = [
   ['en:vegetable', 'verduras', 'verdura'], ['en:leafy-vegetables', 'verduras', 'hojas verdes'],
   ['en:nuts', 'frutos_secos_semillas', 'frutos secos'], ['en:seeds', 'frutos_secos_semillas', 'semillas'],
   ['en:snacks', 'dulces_snacks', 'snacks'], ['en:biscuits', 'dulces_snacks', 'galletas'],
-  ['en:chocolates', 'dulces_snacks', 'chocolates'], ['en:chocolate-products', 'dulces_snacks', 'chocolates'], ['en:desserts', 'dulces_snacks', 'postres'],
+  ['en:chocolates', 'dulces_snacks', 'chocolates'], ['en:candies', 'dulces_snacks', 'caramelos'], ['en:confectioneries', 'dulces_snacks', 'confitería'], ['en:chocolate-products', 'dulces_snacks', 'chocolates'], ['en:desserts', 'dulces_snacks', 'postres'],
   ['en:ice-creams', 'dulces_snacks', 'helados'],
   ['en:oils', 'aceites_grasas', 'aceites'], ['en:vegetable-oils', 'aceites_grasas', 'aceites vegetales'],
   ['en:fats', 'aceites_grasas', 'grasas'], ['en:butters', 'aceites_grasas', 'mantequillas'],
