@@ -801,6 +801,21 @@ test('glosario: frutas y hortalizas adicionales', () => {
   }
 });
 
+test('glosario: tubérculos y raíces adicionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Arrowroot, raw', 'Arrurruz crudo'],
+    ['Konjac, raw', 'Konjac crudo'],
+    ['Tiger nuts, raw', 'Chufas crudas'],
+    ['Ube, raw', 'Ñame morado (ube) crudo'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'tuberculos_raices', description);
+  }
+});
+
 test('glosario: variedades de cítricos internacionales', () => {
   const cases: Array<[string, string]> = [
     ['Blood oranges, raw', 'Naranja sanguina cruda'],
