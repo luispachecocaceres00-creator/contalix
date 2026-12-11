@@ -216,7 +216,7 @@ def map_off_product(product: dict[str, Any]) -> tuple[dict[str, Any] | None, str
         "quality_score": q_score,
         "quality_flags": q_flags,
         "translation_status": trans_status,
-        "review_status": "pending_review" if trans_status == "untranslated" else "approved",
+        "review_status": "pending_review" if trans_status == "untranslated" or subcategory == "sin_clasificar" else "approved",
         "search_text": search_text,
         "external_refs": [
             {"source": "Open Food Facts", "sourceId": barcode, "dataset": "openfoodfacts", "barcode": barcode}
