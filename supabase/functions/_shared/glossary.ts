@@ -920,6 +920,9 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('epazote'), es: 'Epazote', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw', syn: ['paico mexicano'] }),
   H({ keys: keys('summer savory'), es: 'Ajedrea', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
   H({ keys: keys('lovage'), es: 'Levístico', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('chervil, fresh', 'chervil'), es: 'Perifollo fresco', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('sorrel, raw', 'sorrel'), es: 'Acedera', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw', syn: ['vinagrera'] }),
+  H({ keys: keys('fenugreek leaves'), es: 'Hojas de fenogreco', g: 'f', n: 'p', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw', syn: ['hojas de alholva'] }),
   H({ keys: keys('lemongrass'), es: 'Hierba limón', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw', syn: ['limoncillo', 'zacate limón', 'citronela culinaria'] }),
 
   // ---------------- Bebidas ----------------
