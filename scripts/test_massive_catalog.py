@@ -114,6 +114,8 @@ class MassiveCatalogTests(unittest.TestCase):
         })
         self.assertEqual(curated["source_dataset"], "curated_seed")
         self.assertEqual(curated["verification_level"], "curated")
+        self.assertEqual(curated["translation_method"], "manual")
+        self.assertEqual(curated["translation_confidence"], 1.0)
         self.assertEqual(catalog_v2_payload({"dataset": "openfoodfacts"})["source_dataset"], "open_food_facts")
         self.assertEqual(row["review_status"], "approved")
         self.assertEqual(row["verification_level"], "auto_rules")
