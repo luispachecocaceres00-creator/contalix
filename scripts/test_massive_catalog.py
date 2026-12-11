@@ -77,6 +77,25 @@ def make_usda_item(
 
 
 class MassiveCatalogTests(unittest.TestCase):
+    def test_migration_versions_are_unique_and_v2_order_is_stable(self):
+        migration_dir = ROOT_DIR / "supabase" / "migrations"
+        versions = {}
+        for path in migration_dir.glob("*.sql"):
+            version = path.name.split("_", 1)[0]
+            if re.fullmatch(r"\d{14}", version):
+                self.assertNotIn(version, versions, f"Migration version collision: {version}")
+                versions[version] = path.name
+        self.assertEqual(
+            [versions.get(v) for v in ("202612110001", "202612110002", "202612110003", "202612110004")],
+            [
+                "202612110001_catalog_v2_schema.sql",
+                "202612110002_catalog_v2_search.sql",
+                "202612110003_catalog_v2_import.sql",
+                "202612110004_massive_catalog_pipeline.sql",
+            ],
+        )
+        self.assertEqual(versions.get("202612100001"), "202612100001_massive_catalog_pipeline.sql")
+
     def test_v2_rpc_skips_usda_rows_referenced_by_curated_seeds(self):
         migration = (ROOT_DIR / "supabase" / "migrations" / "202612110003_catalog_v2_import.sql").read_text(encoding="utf-8")
         self.assertIn("curated.source_dataset = 'curated_seed'", migration)
