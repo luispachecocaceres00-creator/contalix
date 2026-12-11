@@ -18,7 +18,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from import_all_catalog import ingest_local_legumes
-from import_openfoodfacts_bulk import map_off_product, run_openfoodfacts_import
+from import_openfoodfacts_bulk import fetch_off_page, map_off_product, run_openfoodfacts_import
 from import_usda_bulk import map_usda_record, run_usda_import
 from nutremio_catalog_core import (
     CATEGORIES,
@@ -76,6 +76,21 @@ def make_usda_item(
 
 
 class MassiveCatalogTests(unittest.TestCase):
+    def test_openfoodfacts_uses_documented_country_filter_parameter(self):
+        class FakeResponse:
+            def __enter__(self):
+                return self
+            def __exit__(self, *_args):
+                return False
+            def read(self):
+                return b'{"products": [], "count": 0}'
+
+        with patch("import_openfoodfacts_bulk.urllib.request.urlopen", return_value=FakeResponse()) as mocked:
+            fetch_off_page(1, 10, countries_tag="spain,chile")
+        request = mocked.call_args.args[0]
+        self.assertIn("countries_tags_en=spain%2Cchile", request.full_url)
+        self.assertNotIn("countries_tags=", request.full_url)
+
     def test_api_partial_page_checkpoint_replays_page_without_skipping_items(self):
         self.assertEqual(api_page_checkpoint(4, 100, 25, False), (3, False, False))
         self.assertEqual(api_page_checkpoint(4, 100, 100, False), (4, False, True))
