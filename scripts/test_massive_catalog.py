@@ -82,7 +82,7 @@ class MassiveCatalogTests(unittest.TestCase):
         versions = {}
         for path in migration_dir.glob("*.sql"):
             version = path.name.split("_", 1)[0]
-            if re.fullmatch(r"\d{14}", version):
+            if re.fullmatch(r"\d{12}", version):
                 self.assertNotIn(version, versions, f"Migration version collision: {version}")
                 versions[version] = path.name
         self.assertEqual(
