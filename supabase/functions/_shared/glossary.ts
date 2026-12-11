@@ -114,6 +114,26 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('spices, chili flakes', 'spices, crushed red pepper'), es: 'Ají seco triturado', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'especias', type: 'ingredient', defaultState: 'as_sold', syn: ['hojuelas de chile', 'ají en hojuelas'] }),
   H({ keys: keys('spices, smoked paprika'), es: 'Pimentón ahumado', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'especias', type: 'ingredient', defaultState: 'as_sold' }),
 
+  // ---------------- Bebidas, caldos, salsas y básicos de despensa ----------------
+  H({ keys: keys('coffee, espresso'), es: 'Café espresso', g: 'm', n: 's', cat: 'bebidas', sub: 'café', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('coffee, cappuccino'), es: 'Cappuccino', g: 'm', n: 's', cat: 'bebidas', sub: 'café', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('coffee, latte'), es: 'Café latte', g: 'm', n: 's', cat: 'bebidas', sub: 'café', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('cocoa, hot'), es: 'Chocolate caliente', g: 'm', n: 's', cat: 'bebidas', sub: 'bebidas calientes', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('broth, chicken'), es: 'Caldo de pollo', g: 'm', n: 's', cat: 'comidas_preparadas', sub: 'caldos', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('broth, beef'), es: 'Caldo de vacuno', g: 'm', n: 's', cat: 'comidas_preparadas', sub: 'caldos', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('broth, vegetable'), es: 'Caldo de verduras', g: 'm', n: 's', cat: 'comidas_preparadas', sub: 'caldos', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('bouillon cube'), es: 'Cubo de caldo', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'concentrados de caldo', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('mustard, prepared'), es: 'Mostaza preparada', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'aderezos', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('pickles, cucumber'), es: 'Pepinillos encurtidos', g: 'm', n: 'p', cat: 'salsas_condimentos', sub: 'encurtidos', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('olives, green'), es: 'Aceitunas verdes', g: 'f', n: 'p', cat: 'salsas_condimentos', sub: 'encurtidos', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('olives, ripe'), es: 'Aceitunas negras', g: 'f', n: 'p', cat: 'salsas_condimentos', sub: 'encurtidos', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('salad dressing, ranch'), es: 'Aderezo ranch', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'aderezos', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('salad dressing, italian'), es: 'Aderezo italiano', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'aderezos', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('salad dressing, caesar'), es: 'Aderezo César', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'aderezos', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('salsa, ready-to-serve'), es: 'Salsa mexicana', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('jam, strawberry'), es: 'Mermelada de frutilla', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'mermeladas', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('sugar, brown'), es: 'Azúcar rubia', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'endulzantes', type: 'ingredient', defaultState: 'as_sold' }),
+
   // ---------------- Carnes y aves ----------------
   H({
     keys: keys('chicken', 'chicken, broilers or fryers', 'chicken, broiler or fryers', 'chicken, broilers or fryers, meat only'),
