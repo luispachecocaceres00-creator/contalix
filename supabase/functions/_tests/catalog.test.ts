@@ -272,7 +272,7 @@ test('glosario: postres y platos tradicionales internacionales', () => {
 test('glosario: lácteos y leches fermentadas', () => {
   const cases: Array<[string, string]> = [
     ['Cream', 'Crema de leche'],
-    ['Sour cream', 'Crema agria'],
+    ['Sour cream', 'Crema ácida'],
     ['Buttermilk', 'Suero de mantequilla'],
     ['Kefir', 'Kéfir'],
     ['Condensed milk', 'Leche condensada'],
