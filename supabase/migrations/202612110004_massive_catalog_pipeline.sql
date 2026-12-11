@@ -1,5 +1,5 @@
 -- ============================================================
--- NUTREMIO - MIGRACION CATÁLOGO MASIVO Y TRAZABILIDAD (202612110004)
+-- NUTREMIO - MIGRACION 4/4: CATÁLOGO MASIVO Y TRAZABILIDAD (202612110004)
 -- Aditiva, idempotente y no destructiva: conserva registros existentes
 -- y es compatible tanto con foods_schema.sql como con catalog_v2_*.sql.
 -- ============================================================
