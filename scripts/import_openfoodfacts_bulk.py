@@ -30,6 +30,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from nutremio_catalog_core import (
     LocalCheckpointDB,
+    api_page_checkpoint,
     assess_quality,
     classify_food,
     extract_off_nutrition,
