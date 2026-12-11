@@ -935,6 +935,11 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
                   'USDA FoodData Central: datos CC0 1.0. https://fdc.nal.usda.gov',
                   style: TextStyle(fontSize: 11, color: _muted),
                 ),
+                SizedBox(height: 4),
+                Text(
+                  'CIQUAL / ANSES: tabla francesa de composición nutricional. https://ciqual.anses.fr',
+                  style: TextStyle(fontSize: 11, color: _muted),
+                ),
               ],
             ),
           ),
