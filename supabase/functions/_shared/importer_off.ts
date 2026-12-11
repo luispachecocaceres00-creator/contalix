@@ -52,6 +52,7 @@ export async function runOffStep(deps: { off: OffPort; db: ImportDb }, req: OffR
   let page = req.restart ? 1 : (job?.cursor?.page ?? 1);
   const stats: Record<string, number> = req.restart ? {} : { ...(job?.stats ?? {}) };
   const add = (k: string, v: number) => { stats[k] = (stats[k] ?? 0) + v; };
+  let lastRequestAt = job?.cursor?.lastRequestAt;
 
   const finish = async (status: StepResult['status'], error?: string, retry?: number) => {
     Object.assign(result, { status, stats, nextPage: status === 'completed' ? null : page, error, retryAfterSeconds: retry });
@@ -69,7 +70,6 @@ export async function runOffStep(deps: { off: OffPort; db: ImportDb }, req: OffR
 
   try {
     const minRequestIntervalMs = Math.min(Math.max(Number(req.minRequestIntervalMs ?? 6100), 0), 60000);
-    let lastRequestAt = job?.cursor?.lastRequestAt;
     for (let i = 0; i < maxPages; i++) {
       if ((stats.listed ?? 0) >= maxItems) return await finish('completed');
       if (lastRequestAt !== undefined && minRequestIntervalMs > 0) {
