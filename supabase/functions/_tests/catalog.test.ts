@@ -2174,3 +2174,33 @@ test('glosario: alimentos cotidianos adicionales en distintas familias', () => {
     assert.equal(out.category, category, description);
   }
 });
+
+
+test('glosario: bebidas y básicos habituales de despensa', () => {
+  const cases: Array<[string, string, string]> = [
+    ['coffee, espresso', 'Café espresso', 'bebidas'],
+    ['coffee, cappuccino', 'Cappuccino', 'bebidas'],
+    ['coffee, latte', 'Café latte', 'bebidas'],
+    ['cocoa, hot', 'Chocolate caliente', 'bebidas'],
+    ['broth, chicken', 'Caldo de pollo', 'comidas_preparadas'],
+    ['broth, beef', 'Caldo de vacuno', 'comidas_preparadas'],
+    ['broth, vegetable', 'Caldo de verduras', 'comidas_preparadas'],
+    ['bouillon cube', 'Cubo de caldo', 'salsas_condimentos'],
+    ['mustard, prepared', 'Mostaza preparada', 'salsas_condimentos'],
+    ['pickles, cucumber', 'Pepinillos encurtidos', 'salsas_condimentos'],
+    ['olives, green', 'Aceitunas verdes', 'salsas_condimentos'],
+    ['olives, ripe', 'Aceitunas negras', 'salsas_condimentos'],
+    ['salad dressing, ranch', 'Aderezo ranch', 'salsas_condimentos'],
+    ['salad dressing, italian', 'Aderezo italiano', 'salsas_condimentos'],
+    ['salad dressing, caesar', 'Aderezo César', 'salsas_condimentos'],
+    ['salsa, ready-to-serve', 'Salsa mexicana', 'salsas_condimentos'],
+    ['jam, strawberry', 'Mermelada de frutilla', 'salsas_condimentos'],
+    ['sugar, brown', 'Azúcar rubia', 'salsas_condimentos'],
+  ];
+  for (const [description, expected, category] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ': ' + out.nameEs);
+    assert.equal(out.category, category, description);
+  }
+});
