@@ -67,7 +67,7 @@ $$;
 -- Como el catálogo es información pública para usuarios autenticados, la
 -- función se ejecuta con los privilegios de su propietario y aplica
 -- ella misma el mismo filtro que la política RLS
--- (review_status = 'approved' and is_recipe = false).
+-- (review_status = 'approved', is_recipe = false y traducción verificada).
 -- Solo `authenticated` puede ejecutarla (REVOKE a public/anon abajo).
 -- ------------------------------------------------------------
 create or replace function public.search_foods_v2(
@@ -156,6 +156,7 @@ begin
       from public.foods f
       where f.review_status = 'approved'
         and f.is_recipe = false
+        and coalesce(f.translation_status, 'verified') in ('verified', 'translated')
         and ($2::text is null or f.category = $2)
         and ($3::text[] is null or f.preparation_state = any ($3))
     $q$ || v_where || $q$
@@ -189,6 +190,7 @@ begin
       from public.foods f
       where f.review_status = 'approved'
         and f.is_recipe = false
+        and coalesce(f.translation_status, 'verified') in ('verified', 'translated')
         and (p_category is null or f.category = p_category)
         and (p_states is null or f.preparation_state = any (p_states))
         and v_q operator(public.<%) f.name_normalized   -- usa el índice trigram
