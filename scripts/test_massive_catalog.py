@@ -174,7 +174,7 @@ class MassiveCatalogTests(unittest.TestCase):
             ("curated_seed", 100), ("usda_foundation", 90), ("usda_sr_legacy", 80),
             ("ciqual", 75), ("usda_fndds", 60), ("open_food_facts", 40), ("usda_branded", 30),
         ):
-            self.assertRegex(schema_sql, rf"when '{dataset}'\\s+then {priority}")
+            self.assertRegex(schema_sql, rf"when '{dataset}'\s+then {priority}")
         self.assertEqual(checkpoint_dataset_name("curated_seed"), "local_curated")
         self.assertEqual(checkpoint_dataset_name("usda_branded"), "branded")
         self.assertEqual(checkpoint_dataset_name("ciqual"), "ciqual")
