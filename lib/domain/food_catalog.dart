@@ -19,6 +19,7 @@ enum PreparationState {
   pickled('pickled', 'Encurtido'),
   smoked('smoked', 'Ahumado'),
   prepared('prepared', 'Preparado'),
+  asSold('as_sold', 'Tal como se vende'),
   unknown('unknown', 'Sin especificar');
 
   const PreparationState(this.code, this.label);
@@ -153,6 +154,7 @@ class FoodItem {
     this.brandName,
     this.isBranded = false,
     this.isRecipe = false,
+    this.isProxyData = false,
     this.translationStatus = 'verified',
     this.completenessScore = 0,
     this.completenessLevel,
@@ -186,6 +188,7 @@ class FoodItem {
   final String? brandName;
   final bool isBranded;
   final bool isRecipe;
+  final bool isProxyData;
   final String translationStatus;
   final int completenessScore;
   final String? completenessLevel;
@@ -337,7 +340,7 @@ class FoodItem {
       canonicalKey: (json['canonicalKey'] ?? json['canonical_key'])?.toString(),
       fdcId: fdcIdInt != null && fdcIdInt > 0 ? fdcIdInt : null,
       barcode: json['barcode']?.toString(),
-      dataset: json['dataset']?.toString(),
+      dataset: (json['dataset'] ?? json['source_dataset'])?.toString(),
       name: (json['displayName'] ?? json['name_es'] ?? json['name'] ?? 'Alimento').toString(),
       dataType: sourceStr,
       category: json['category']?.toString(),
@@ -358,6 +361,7 @@ class FoodItem {
               state.label,
       brandName: (json['brandName'] ?? json['brand_name'])?.toString(),
       isBranded: (json['isBranded'] ?? json['is_branded']) == true,
+      isProxyData: (json['isProxyData'] ?? json['is_proxy_data']) == true,
       synonyms: (json['synonyms'] as List? ?? [])
           .map((e) => e.toString())
           .toList(),
