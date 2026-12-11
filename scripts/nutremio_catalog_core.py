@@ -1002,6 +1002,7 @@ def catalog_v2_payload(row: dict[str, Any]) -> dict[str, Any]:
         "fndds": "usda_fndds",
         "openfoodfacts": "open_food_facts",
         "branded": "usda_branded",
+        "local_curated": "curated_seed",
     }.get(dataset, dataset)
     translation_status = str(payload.get("translation_status") or "verified")
     review_status = str(payload.get("review_status") or (
@@ -1013,8 +1014,10 @@ def catalog_v2_payload(row: dict[str, Any]) -> dict[str, Any]:
     payload["source_dataset"] = dataset
     payload["review_status"] = review_status
     verification_level = str(payload.get("verification_level") or "auto_rules")
-    # El proceso automático nunca puede declarar un alimento como curado.
-    if verification_level not in ("auto_rules", "unverified"):
+    # Solo el catálogo local revisado y versionado puede entrar como curado.
+    if dataset == "curated_seed":
+        verification_level = "curated"
+    elif verification_level not in ("auto_rules", "unverified"):
         verification_level = "auto_rules" if review_status == "approved" else "unverified"
     payload["verification_level"] = verification_level
     payload["translation_method"] = payload.get("translation_method") or (
