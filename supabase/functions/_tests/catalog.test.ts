@@ -217,6 +217,23 @@ test('glosario: carnes de caza y aves no habituales internacionales', () => {
   }
 });
 
+test('glosario: aves de caza y aves alternativas', () => {
+  const cases: Array<[string, string]> = [
+    ['Guinea fowl, raw', 'Gallina de Guinea cruda'],
+    ['Partridge, raw', 'Perdiz cruda'],
+    ['Grouse, raw', 'Urogallo crudo'],
+    ['Pigeon, raw', 'Pichón crudo'],
+    ['Squab, raw', 'Pichón crudo'],
+    ['Wild turkey, raw', 'Pavo silvestre crudo'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'carnes', description);
+  }
+});
+
 test('mapper: subfamilias USDA se guardan en categorías canónicas', () => {
   const samples: Array<[string, string]> = [
     ['Cheese, cheddar', 'quesos'],
