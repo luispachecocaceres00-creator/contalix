@@ -219,7 +219,8 @@ begin
 
         -- Micronutrientes: solo claves que aún no existen.
         v_micro_new := v_micro_new - coalesce(
-          (select array_agg(k) from jsonb_object_keys(e.micronutrients) as k),
+          (select array_agg(keys.key)
+             from jsonb_object_keys(e.micronutrients) as keys(key)),
           '{}'::text[]);
 
         if e.review_status = 'pending_review'
