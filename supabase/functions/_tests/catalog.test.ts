@@ -197,6 +197,26 @@ test('clasificador: amplía alimentos habituales de lácteos, carnes, granos y d
   }
 });
 
+test('glosario: jugos de frutas y verduras internacionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Pineapple juice', 'Jugo de piña'],
+    ['Cranberry juice', 'Jugo de arándano rojo'],
+    ['Grapefruit juice', 'Jugo de pomelo'],
+    ['Pomegranate juice', 'Jugo de granada'],
+    ['Mango juice', 'Jugo de mango'],
+    ['Guava juice', 'Jugo de guayaba'],
+    ['Carrot juice', 'Jugo de zanahoria'],
+    ['Beet juice', 'Jugo de betabel'],
+    ['Prune juice', 'Jugo de ciruela pasa'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'bebidas', description);
+  }
+});
+
 test('glosario: panes y bollería internacionales', () => {
   const cases: Array<[string, string]> = [
     ['Bread, pita', 'Pan pita'],
