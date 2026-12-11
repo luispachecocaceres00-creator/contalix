@@ -2021,6 +2021,24 @@ test('glosario: frutas tropicales adicionales y frutas sudamericanas', () => {
   }
 });
 
+test('glosario: variedades adicionales de frutos secos', () => {
+  const cases: Array<[string, string]> = [
+    ['Nuts, walnuts, black, raw', 'Nueces negras'],
+    ['Nuts, pine nuts, raw', 'Piñones'],
+    ['Nuts, pecans, raw', 'Nueces pecanas'],
+    ['Nuts, pistachio nuts, raw', 'Pistachos'],
+    ['Nuts, brazilnuts, raw', 'Nueces de Brasil'],
+    ['Nuts, chestnuts, european, roasted', 'Castañas europeas tostadas'],
+    ['Nuts, chestnuts, chinese, roasted', 'Castañas chinas tostadas'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ': ' + out.nameEs);
+    assert.equal(out.category, 'frutos_secos_semillas', description);
+  }
+});
+
 test('API: validación de entrada de búsqueda', () => {
   assert.deepEqual(parseSearchBody({ query: '  pollo  ' }), { query: 'pollo', category: null, states: null, limit: 40, offset: 0 });
   const p = parseSearchBody({ query: 'x'.repeat(500), category: "carnes'; drop table", states: ['raw', 'hack', 'cooked'], limit: 9999, offset: -5 });
