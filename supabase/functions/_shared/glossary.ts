@@ -703,7 +703,7 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('french fries'), es: 'Papas fritas', g: 'f', n: 'p', cat: 'comidas_preparadas', sub: 'acompañamientos', defaultState: 'cooked', syn: ['patatas fritas'] }),
 
   // ---------------- Dulces y postres tradicionales ----------------
-  H({ keys: keys('dulce de leche'), es: 'Dulce de leche', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'dulces untables', defaultState: 'as_sold', syn: ['manjar', 'arequipe', 'cajeta', ' doce de leite'] }),
+  H({ keys: keys('dulce de leche'), es: 'Dulce de leche', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'dulces untables', defaultState: 'as_sold', syn: ['manjar', 'arequipe', 'cajeta', 'doce de leite'] }),
   H({ keys: keys('marshmallow'), es: 'Malvavisco', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'confitería', defaultState: 'as_sold', syn: ['malvaviscos', 'nube', 'bombón'] }),
   H({ keys: keys('gummy candy'), es: 'Gomitas', g: 'f', n: 'p', cat: 'dulces_snacks', sub: 'confitería', defaultState: 'as_sold', syn: ['gominolas'] }),
   H({ keys: keys('chewing gum'), es: 'Chicle', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'confitería', defaultState: 'as_sold', syn: ['goma de mascar'] }),
