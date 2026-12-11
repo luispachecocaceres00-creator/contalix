@@ -80,11 +80,13 @@ class MassiveCatalogTests(unittest.TestCase):
     def test_migration_versions_are_unique_and_v2_order_is_stable(self):
         migration_dir = ROOT_DIR / "supabase" / "migrations"
         versions = {}
-        for path in migration_dir.glob("*.sql"):
-            version = path.name.split("_", 1)[0]
-            if re.fullmatch(r"\d{12}", version):
+        migration_files = list(migration_dir.glob("*.sql"))
+        self.assertTrue(migration_files, f"No migration files found in {migration_dir}")
+        for migration_path in migration_files:
+            version = migration_path.stem.split("_", 1)[0]
+            if len(version) == 12 and version.isdigit():
                 self.assertNotIn(version, versions, f"Migration version collision: {version}")
-                versions[version] = path.name
+                versions[version] = migration_path.name
         self.assertEqual(
             [versions.get(v) for v in ("202612110001", "202612110002", "202612110003", "202612110004")],
             [
