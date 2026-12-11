@@ -842,14 +842,14 @@ class LocalCheckpointDB:
         barcode = row.get("barcode")
         brand = normalize_ascii(row.get("brand_name")) if row.get("is_branded") else "generic"
         semantic_key = f"{row['category']}|{normalize_ascii(row['name_es'])}|{row['preparation_state']}|{brand}"
-        priority = DATASET_PRIORITY.get(row["dataset"], 50) * 1000 + int(row["completeness_score"])
+        priority = DATASET_PRIORITY.get(row["dataset"], 10) * 1000 + int(row["completeness_score"])
 
         existing = self.conn.execute(
             "SELECT id, dataset, completeness_score, calories, protein, carbs, fat FROM seen_foods WHERE id=?",
             (fid,),
         ).fetchone()
         if existing:
-            ex_pri = DATASET_PRIORITY.get(existing[1], 50) * 1000 + int(existing[2])
+            ex_pri = DATASET_PRIORITY.get(existing[1], 10) * 1000 + int(existing[2])
             if priority <= ex_pri:
                 return False
 
@@ -859,7 +859,7 @@ class LocalCheckpointDB:
                 (canonical_key,),
             ).fetchone()
             if c_match and c_match[0] != fid:
-                c_pri = DATASET_PRIORITY.get(c_match[1], 50) * 1000 + int(c_match[2])
+                c_pri = DATASET_PRIORITY.get(c_match[1], 10) * 1000 + int(c_match[2])
                 if priority <= c_pri:
                     return False
 
@@ -875,7 +875,7 @@ class LocalCheckpointDB:
                 # solo bloqueamos fuentes externas (ej. USDA) contra filas ya registradas por ese fdc_id.
                 if row["dataset"] == "local_curated" and f_match[1] == "local_curated":
                     continue
-                f_pri = DATASET_PRIORITY.get(f_match[1], 50) * 1000 + int(f_match[2])
+                f_pri = DATASET_PRIORITY.get(f_match[1], 10) * 1000 + int(f_match[2])
                 if priority <= f_pri:
                     return False
 
@@ -885,7 +885,7 @@ class LocalCheckpointDB:
                 (barcode, f"%|%|{row['preparation_state']}|%"),
             ).fetchone()
             if b_match and b_match[0] != fid:
-                b_pri = DATASET_PRIORITY.get(b_match[1], 50) * 1000 + int(b_match[2])
+                b_pri = DATASET_PRIORITY.get(b_match[1], 10) * 1000 + int(b_match[2])
                 if priority <= b_pri:
                     return False
 
@@ -906,7 +906,7 @@ class LocalCheckpointDB:
                 if val_new is not None and val_old is not None and abs(val_new - val_old) > 3.0:
                     compatible = False
             if compatible:
-                s_pri = DATASET_PRIORITY.get(sr[1], 50) * 1000 + int(sr[2])
+                s_pri = DATASET_PRIORITY.get(sr[1], 10) * 1000 + int(sr[2])
                 if priority <= s_pri:
                     return False
 
