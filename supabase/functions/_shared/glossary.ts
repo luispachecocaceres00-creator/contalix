@@ -325,7 +325,12 @@ export const HEADS: HeadDef[] = [
   ...fruit(['feijoa'], 'Feijoa', 'f', 'feijoa', ['guayabo del Brasil']),
   ...fruit(['mulberries', 'mulberry'], 'Mora de morera', 'f', 'mora', ['moral']),
   ...fruit(['kumquats'], 'Kumquat', 'm', 'kumquat', ['quinoto']),
-  ...fruit(['pomelo'], 'Pampelmusa', 'f', 'pampelmusa', ['pomelo chino']),
+  ...fruit(['tamarillo'], 'Tamarillo', 'm', 'tamarillo', ['tomate de árbol']),
+  ...fruit(['lucuma'], 'Lúcuma', 'f', 'lúcuma'),
+  ...fruit(['acerola'], 'Acerola', 'f', 'acerola', ['cereza de Barbados']),
+  ...fruit(['jaboticaba'], 'Jabuticaba', 'f', 'jabuticaba'),
+  ...fruit(['nance'], 'Nance', 'm', 'nance', ['nanche', 'changunga']),
+  ...fruit(['pummelo'], 'Pampelmusa', 'f', 'pampelmusa', ['pomelo chino']),
 
 
   // ---------------- Verduras, tubérculos y hongos ----------------
