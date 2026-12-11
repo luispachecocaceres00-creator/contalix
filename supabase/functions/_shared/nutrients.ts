@@ -375,3 +375,90 @@ export function assessNutritionQuality(
     qualityFlags: flags,
   };
 }
+
+
+// API estable consumida por el mapper V2 y por las pruebas del catálogo.
+// Acepta tanto el formato USDA "full" (nutrient.id) como "abridged" (nutrientId/value).
+export function convert(
+  value: number,
+  fromUnit: string,
+  targetUnit: 'kcal' | 'g' | 'mg' | 'ug',
+  iuPerUg?: number,
+): number | undefined {
+  const from = fromUnit.trim().toLowerCase();
+  if (!Number.isFinite(value) || value < 0) return undefined;
+  if (from === 'iu' || from === 'ui') {
+    if (targetUnit !== 'ug' || !iuPerUg || iuPerUg <= 0) return undefined;
+    return value / iuPerUg;
+  }
+  const converted = convertUnit(value, from, targetUnit);
+  return converted === null ? undefined : converted;
+}
+
+export interface ExtractedNutrition {
+  calories?: number;
+  energySource?: 'measured' | 'kj' | 'atwater';
+  macros: Record<string, number>;
+  micronutrients: Record<string, number>;
+  missing: string[];
+}
+
+const USDA_NUMBER_TO_ID: Record<string, number> = {
+  '203': 1003, '204': 1004, '205': 1005, '208': 1008,
+  '268': 1062, '957': 2047, '958': 2048,
+};
+
+export function extractNutrition(foodNutrients: unknown[]): ExtractedNutrition {
+  const normalized = (Array.isArray(foodNutrients) ? foodNutrients : []).map((item) => {
+    if (!item || typeof item !== 'object') return item;
+    const rec = { ...(item as Record<string, unknown>) };
+    const nested = rec.nutrient && typeof rec.nutrient === 'object'
+      ? { ...(rec.nutrient as Record<string, unknown>) }
+      : {};
+    const number = String(rec.number ?? nested.number ?? '');
+    if (rec.nutrientId === undefined && nested.id === undefined && USDA_NUMBER_TO_ID[number] !== undefined) {
+      rec.nutrientId = USDA_NUMBER_TO_ID[number];
+    }
+    if (number === '324' && Number(rec.nutrientId ?? nested.id) === 1110) {
+      const amount = Number(rec.amount ?? rec.value);
+      if (Number.isFinite(amount) && String(rec.unitName ?? nested.unitName ?? '').toLowerCase() === 'iu') {
+        rec.amount = amount / 40;
+        rec.unitName = 'ug';
+        rec.value = amount / 40;
+      }
+    }
+    if (Object.keys(nested).length) rec.nutrient = nested;
+    return rec;
+  });
+
+  const flat = extractUsdaNutrition(normalized as unknown[]);
+  const macros: Record<string, number> = {};
+  for (const key of [
+    'protein', 'carbohydrates', 'fat', 'saturatedFat', 'monounsaturatedFat',
+    'polyunsaturatedFat', 'fiber', 'sugars', 'cholesterol', 'salt',
+  ] as const) {
+    const value = flat[key];
+    if (value !== null) macros[key] = value;
+  }
+  const energyIds = normalized.map((item) => {
+    if (!item || typeof item !== 'object') return null;
+    const rec = item as Record<string, unknown>;
+    const nested = rec.nutrient && typeof rec.nutrient === 'object'
+      ? rec.nutrient as Record<string, unknown> : {};
+    const id = Number(rec.nutrientId ?? nested.id);
+    return Number.isFinite(id) ? id : null;
+  });
+  const energySource = energyIds.includes(1008) ? 'measured'
+    : energyIds.includes(1062) ? 'kj'
+    : energyIds.some((id) => id === 2047 || id === 2048) ? 'atwater'
+    : undefined;
+  const missing = ['calories', 'protein', 'carbohydrates', 'fat', 'fiber']
+    .filter((key) => key === 'calories' ? flat.calories === null : !(key in macros));
+  return {
+    ...(flat.calories === null ? {} : { calories: flat.calories }),
+    ...(energySource ? { energySource } : {}),
+    macros,
+    micronutrients: flat.micronutrients,
+    missing,
+  };
+}
