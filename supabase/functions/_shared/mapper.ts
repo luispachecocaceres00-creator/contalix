@@ -45,7 +45,7 @@ export function mapUsdaFood(f: UsdaFoodDetail, datasetKey: string): MapOutcome {
     return { kind: 'rejected', reason: cls.reason ?? 'rechazado', unknownTerms: [] };
   }
 
-  const nut = extractNutrition(f.foodNutrients);
+  const nut = extractNutrition(f.foodNutrients ?? []);
   const quality = checkQuality({ calories: nut.calories, macros: nut.macros, micronutrients: nut.micronutrients });
   if (quality.fatal.length) {
     return { kind: 'rejected', reason: `datos_imposibles:${quality.fatal.join(',')}`, unknownTerms: [] };
