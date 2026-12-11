@@ -957,6 +957,10 @@ test('glosario: harinas alternativas de cereales y legumbres', () => {
     ['Oat flour', 'Harina de avena'],
     ['Buckwheat flour', 'Harina de trigo sarraceno'],
     ['Chickpea flour', 'Harina de garbanzo'],
+    ['Soy flour', 'Harina de soya'],
+    ['Potato flour', 'Harina de papa'],
+    ['Cassava flour', 'Harina de yuca'],
+    ['Coconut flour', 'Harina de coco'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
