@@ -198,6 +198,22 @@ test('clasificador: amplía alimentos habituales de lácteos, carnes, granos y d
   }
 });
 
+test('glosario: huevas y caviar', () => {
+  const cases: Array<[string, string]> = [
+    ['Fish roe', 'Huevas de pescado'],
+    ['Caviar', 'Caviar'],
+    ['Salmon roe', 'Huevas de salmón'],
+    ['Cod roe', 'Huevas de bacalao'],
+    ['Lumpfish roe', 'Huevas de lumpo'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'pescados_mariscos', description);
+  }
+});
+
 test('glosario: especias tradicionales internacionales', () => {
   const cases: Array<[string, string]> = [
     ['Spices, asafoetida', 'Asafétida'],
