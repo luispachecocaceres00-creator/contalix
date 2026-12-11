@@ -203,7 +203,7 @@ def map_off_product(product: dict[str, Any]) -> tuple[dict[str, Any] | None, str
         "fdc_id": None,
         "barcode": barcode,
         "dataset": "openfoodfacts",
-        "source_description": raw_name,
+        "source_description": original_name,
         "reference_unit": "g",
         "reference_amount": 100,
         "calories": macros["calories"],
