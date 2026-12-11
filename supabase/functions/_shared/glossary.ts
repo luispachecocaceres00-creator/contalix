@@ -156,6 +156,27 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('sausage, pork'), es: 'Salchicha de cerdo', g: 'f', n: 's', cat: 'carnes', sub: 'embutidos', type: 'prepared_food', defaultState: 'as_sold' }),
   H({ keys: keys('bacon, cooked'), es: 'Tocino cocido', g: 'm', n: 's', cat: 'carnes', sub: 'embutidos', type: 'prepared_food', defaultState: 'as_sold' }),
 
+  
+  // ---------------- Lácteos, bebidas y preparaciones de consumo frecuente ----------------
+  H({ keys: keys('yogurt, plain'), es: 'Yogur natural', g: 'm', n: 's', cat: 'lacteos', sub: 'yogur', defaultState: 'as_sold', syn: ['yogurt natural'] }),
+  H({ keys: keys('yogurt, vanilla'), es: 'Yogur de vainilla', g: 'm', n: 's', cat: 'lacteos', sub: 'yogur', defaultState: 'as_sold' }),
+  H({ keys: keys('cream cheese'), es: 'Queso crema', g: 'm', n: 's', cat: 'lacteos', sub: 'quesos frescos', defaultState: 'as_sold', syn: ['queso de untar'] }),
+  H({ keys: keys('cottage cheese'), es: 'Queso cottage', g: 'm', n: 's', cat: 'lacteos', sub: 'quesos frescos', defaultState: 'as_sold', syn: ['queso granulado'] }),
+  H({ keys: keys('chocolate milk'), es: 'Leche chocolatada', g: 'f', n: 's', cat: 'lacteos', sub: 'leches saborizadas', defaultState: 'as_sold', syn: ['leche con chocolate'] }),
+  H({ keys: keys('lime juice'), es: 'Jugo de lima', g: 'm', n: 's', cat: 'bebidas', sub: 'jugos', defaultState: 'as_sold', syn: ['zumo de lima'] }),
+  H({ keys: keys('fruit smoothie'), es: 'Batido de frutas', g: 'm', n: 's', cat: 'bebidas', sub: 'batidos', type: 'prepared_food', defaultState: 'as_sold', syn: ['licuado de frutas'] }),
+  H({ keys: keys('vegetable juice'), es: 'Jugo de verduras', g: 'm', n: 's', cat: 'bebidas', sub: 'jugos', defaultState: 'as_sold', syn: ['zumo de verduras'] }),
+  H({ keys: keys('rice cereal'), es: 'Cereal de arroz', g: 'm', n: 's', cat: 'cereales', sub: 'cereales de desayuno', defaultState: 'as_sold' }),
+  H({ keys: keys('instant oatmeal'), es: 'Avena instantánea', g: 'f', n: 's', cat: 'cereales', sub: 'avena', defaultState: 'as_sold' }),
+  H({ keys: keys('whipped cream'), es: 'Crema batida', g: 'f', n: 's', cat: 'lacteos', sub: 'cremas', defaultState: 'as_sold', syn: ['nata montada', 'crema chantilly'] }),
+  H({ keys: keys('salsa verde'), es: 'Salsa verde', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('potato salad'), es: 'Ensalada de papas', g: 'f', n: 's', cat: 'comidas_preparadas', sub: 'ensaladas preparadas', type: 'prepared_food', defaultState: 'as_sold', syn: ['ensalada de patatas'] }),
+  H({ keys: keys('coleslaw'), es: 'Ensalada de repollo', g: 'f', n: 's', cat: 'comidas_preparadas', sub: 'ensaladas preparadas', type: 'prepared_food', defaultState: 'as_sold', syn: ['ensalada de col'] }),
+  H({ keys: keys('chicken nuggets'), es: 'Nuggets de pollo', g: 'm', n: 'p', cat: 'comidas_preparadas', sub: 'pollo preparado', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('fish sticks'), es: 'Bastones de pescado', g: 'm', n: 'p', cat: 'comidas_preparadas', sub: 'pescado preparado', type: 'prepared_food', defaultState: 'as_sold', syn: ['palitos de pescado'] }),
+  H({ keys: keys('meatballs'), es: 'Albóndigas', g: 'f', n: 'p', cat: 'comidas_preparadas', sub: 'carnes preparadas', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('fried chicken'), es: 'Pollo frito', g: 'm', n: 's', cat: 'comidas_preparadas', sub: 'pollo preparado', type: 'prepared_food', defaultState: 'as_sold' }),
+
   // ---------------- Carnes y aves ----------------
   H({
     keys: keys('chicken', 'chicken, broilers or fryers', 'chicken, broiler or fryers', 'chicken, broilers or fryers, meat only'),
