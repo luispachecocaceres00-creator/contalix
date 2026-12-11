@@ -1,5 +1,5 @@
 -- ============================================================
--- NUTREMIO · Migración 1/3 · Catálogo universal v2 (esquema)
+-- NUTREMIO · Migración 1/4 · Catálogo universal v2 (esquema)
 --
 -- Qué hace (todo aditivo; no borra ni modifica datos nutricionales):
 --   * Añade estado de revisión (aprobado / pendiente / duplicado / rechazado)
@@ -13,7 +13,7 @@
 --   * Amplía la precisión decimal (numeric(8,2) -> numeric(12,3)) para no
 --     perder micronutrientes pequeños. Ampliar la escala no altera valores.
 --
--- Orden de ejecución: schema.sql -> foods_schema.sql -> 202612090001 -> ESTA.
+-- Orden de ejecución: schema.sql -> foods_schema.sql -> migraciones anteriores (incluida 202612100001) -> esta migración V2.
 -- Es idempotente: se puede ejecutar más de una vez.
 -- ============================================================
 
@@ -76,7 +76,7 @@ alter table public.foods add constraint foods_preparation_state_check
   check (preparation_state in (
     'raw','dry_raw','cooked','boiled','steamed','baked','grilled','roasted',
     'fried','dried','canned_drained','canned_liquid','frozen','sprouted_raw',
-    'fermented','pickled','smoked','prepared','as_sold'
+    'fermented','pickled','smoked','prepared','as_sold','unknown'
   ));
 
 -- ------------------------------------------------------------
