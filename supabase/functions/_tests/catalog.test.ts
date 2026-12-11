@@ -205,7 +205,9 @@ test('OFF: categorías se asignan a las 25 categorías canónicas en español', 
   assert.equal(sample('en:cheeses', 'Queso'), 'quesos');
   assert.equal(sample('en:sausages', 'Salchicha'), 'embutidos');
   assert.equal(sample('en:poultry', 'Pollo'), 'aves');
+  assert.equal(sample('en:chicken', 'Pollo'), 'aves');
   assert.equal(sample('en:breads', 'Pan integral'), 'panes');
+  assert.equal(sample('en:bread', 'Pan'), 'panes');
   assert.equal(sample('en:pastas', 'Pasta'), 'pastas');
   assert.equal(sample('en:legumes', 'Lentejas'), 'legumbres');
   assert.equal(sample('en:lentils', 'Lentejas rojas'), 'legumbres');
