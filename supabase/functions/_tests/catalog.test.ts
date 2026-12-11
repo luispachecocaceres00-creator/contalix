@@ -2379,3 +2379,19 @@ test('glosario: yogures con sabor y mezcla de leche y crema', () => {
     assert.equal(out.category, 'lacteos', description);
   }
 });
+
+
+test('glosario: variedades adicionales de yogur con fruta', () => {
+  const cases: Array<[string, string]> = [
+    ['Yogurt, blueberry', 'Yogur de arándanos'],
+    ['Yogurt, peach', 'Yogur de durazno'],
+    ['Yogurt, cherry', 'Yogur de cereza'],
+    ['Yogurt, raspberry', 'Yogur de frambuesa'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ': ' + out.nameEs);
+    assert.equal(out.category, 'lacteos', description);
+  }
+});
