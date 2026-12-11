@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { extractNutrition, convert } from '../_shared/nutrients.ts';
 import { classifyUsda } from '../_shared/classify.ts';
+import { HEADS } from '../_shared/glossary.ts';
 import { checkQuality } from '../_shared/quality.ts';
 import { mapUsdaFood } from '../_shared/mapper.ts';
 import { buildPortions } from '../_shared/portions.ts';
@@ -770,6 +771,17 @@ test('glosario: hierbas frescas internacionales', () => {
     assert.equal(out.category, 'hierbas_especias', description);
   }
 });
+test('glosario: no contiene claves principales duplicadas', () => {
+  const keys = HEADS.flatMap((head) => head.keys);
+  const seen = new Set<string>();
+  const duplicates = new Set<string>();
+  for (const key of keys) {
+    if (seen.has(key)) duplicates.add(key);
+    seen.add(key);
+  }
+  assert.deepEqual([...duplicates], []);
+});
+
 test('glosario: evita colisiones entre platos, embutidos y tubérculos', () => {
   const hotDog = classifyUsda({ description: 'Hot dog' });
   assert.equal(hotDog.status, 'approved');
