@@ -222,6 +222,23 @@ test('cliente USDA: máx. 20 fdcIds por solicitud', async () => {
 });
 
 // ---------- Open Food Facts ----------
+test('OFF: reinicio no vuelve a procesar productos ya existentes o rechazados', async () => {
+  const db = new FakeDb();
+  const off = { async search() {
+    return [{
+      code: '78000077', product_name_es: 'Producto 77', product_name: 'Product 77',
+      lang: 'es', brands: 'Marca',
+      nutriments: { 'energy-kcal_100g': 100, proteins_100g: 5, carbohydrates_100g: 10, fat_100g: 4 },
+    }];
+  } };
+  const first = await runOffStep({ off, db }, { country: 'chile', pageSize: 10, maxPages: 1, restart: true });
+  assert.equal(first.status, 'completed');
+  const second = await runOffStep({ off, db }, { country: 'chile', pageSize: 10, maxPages: 1, restart: true });
+  assert.equal(second.status, 'completed');
+  assert.equal(second.stats.already_present, 1);
+  assert.equal(db.foods.size, 1);
+});
+
 test('OFF: importa por páginas, aprueba productos válidos y se reanuda', async () => {
   const mk = (i: number, es = true) => ({ code: String(78000000 + i), product_name_es: es ? `Producto ${i}` : undefined, product_name: `Product ${i}`, lang: es ? 'es' : 'en', brands: 'Marca',
     nutriments: { 'energy-kcal_100g': 100, proteins_100g: 5, carbohydrates_100g: 10, fat_100g: 4 } });
