@@ -196,7 +196,7 @@ begin
           r->>'source_dataset', r->>'source_id',
           coalesce(r->>'original_name', r->>'name_es'),
           'duplicate', 'El FDC ID ya está representado por una semilla curada.',
-          array(select jsonb_array_elements_text(coalesce(r->'unknown_terms','[]'::jsonb)))
+          case when jsonb_typeof(r->'unknown_terms') = 'array' then array(select jsonb_array_elements_text(r->'unknown_terms')) else '{}'::text[] end
         )
         on conflict (source_dataset, source_id) do update set
           original_name = excluded.original_name,
@@ -257,7 +257,7 @@ begin
             verification_level = coalesce(r->>'verification_level', verification_level),
             translation_method = r->>'translation_method',
             translation_confidence = (r->>'translation_confidence')::numeric,
-            unknown_terms = array(select jsonb_array_elements_text(coalesce(r->'unknown_terms','[]'::jsonb))),
+            unknown_terms = case when jsonb_typeof(r->'unknown_terms') = 'array' then array(select jsonb_array_elements_text(r->'unknown_terms')) else '{}'::text[] end,
             calories = coalesce(calories, (r->>'calories')::numeric),
             protein = coalesce(protein, (r->>'protein')::numeric),
             carbohydrates = coalesce(carbohydrates, (r->>'carbohydrates')::numeric),
@@ -310,7 +310,7 @@ begin
             r->>'source_dataset', r->>'source_id',
             coalesce(r->>'original_name', r->>'name_es'),
             'pending_review', 'El alimento sigue pendiente de revisión automática.',
-            array(select jsonb_array_elements_text(coalesce(r->'unknown_terms','[]'::jsonb)))
+            case when jsonb_typeof(r->'unknown_terms') = 'array' then array(select jsonb_array_elements_text(r->'unknown_terms')) else '{}'::text[] end
           )
           on conflict (source_dataset, source_id) do update set
             original_name = excluded.original_name,
@@ -325,7 +325,7 @@ begin
             r->>'source_dataset', r->>'source_id',
             coalesce(r->>'original_name', r->>'name_es'),
             'duplicate', 'La fila ya está clasificada como duplicada.',
-            array(select jsonb_array_elements_text(coalesce(r->'unknown_terms','[]'::jsonb)))
+            case when jsonb_typeof(r->'unknown_terms') = 'array' then array(select jsonb_array_elements_text(r->'unknown_terms')) else '{}'::text[] end
           )
           on conflict (source_dataset, source_id) do update set
             original_name = excluded.original_name,
@@ -397,7 +397,7 @@ begin
           (r->>'source_dataset' = 'curated_seed'),
           coalesce((r->>'is_proxy_data')::boolean, false),
           r->>'translation_method', (r->>'translation_confidence')::numeric,
-          array(select jsonb_array_elements_text(coalesce(r->'unknown_terms','[]'::jsonb)))
+          case when jsonb_typeof(r->'unknown_terms') = 'array' then array(select jsonb_array_elements_text(r->'unknown_terms')) else '{}'::text[] end
         );
 
         if v_status = 'approved' then v_ins_ok := v_ins_ok + 1;
@@ -415,7 +415,7 @@ begin
             case when v_status = 'duplicate'
                  then 'La clave de identidad ya existe en otro alimento aprobado.'
                  else 'El clasificador dejó el alimento pendiente de revisión.' end,
-            array(select jsonb_array_elements_text(coalesce(r->'unknown_terms','[]'::jsonb)))
+            case when jsonb_typeof(r->'unknown_terms') = 'array' then array(select jsonb_array_elements_text(r->'unknown_terms')) else '{}'::text[] end
           )
           on conflict (source_dataset, source_id) do update set
             original_name = excluded.original_name,
@@ -436,7 +436,7 @@ begin
         coalesce(r->>'source_id', md5(r::text)),
         coalesce(r->>'original_name', r->>'name_es'),
         'error', sqlerrm,
-        array(select jsonb_array_elements_text(coalesce(r->'unknown_terms','[]'::jsonb)))
+        case when jsonb_typeof(r->'unknown_terms') = 'array' then array(select jsonb_array_elements_text(r->'unknown_terms')) else '{}'::text[] end
       )
       on conflict (source_dataset, source_id) do update set
         original_name = excluded.original_name,
