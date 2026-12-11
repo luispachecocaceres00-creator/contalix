@@ -1828,7 +1828,7 @@ test('clasificador: nuevas variedades internacionales de legumbres', () => {
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
     assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
-    assert.match(out.nameEs, new RegExp('^' + expected));
+    assert.ok(out.nameEs.startsWith(expected), description + ': ' + out.nameEs);
     assert.equal(out.category, 'legumbres');
   }
 });
