@@ -1093,6 +1093,12 @@ test('glosario: frutos secos y semillas internacionales adicionales', () => {
     ['Watermelon seed kernels, dried', 'Semillas de sandía crudas'],
     ['Lotus seeds, dried', 'Semillas de loto crudas'],
     ['Perilla seeds', 'Semillas de perilla crudas'],
+    ['Almonds, dry roasted', 'Almendras tostadas'],
+    ['Cashew nuts, dry roasted', 'Castañas de cajú tostadas (anacardos)'],
+    ['Hazelnuts, dry roasted', 'Avellanas tostadas'],
+    ['Pecans, dry roasted', 'Nueces pecanas tostadas'],
+    ['Pistachio nuts, dry roasted', 'Pistachos tostados'],
+    ['Macadamia nuts, dry roasted', 'Nueces de macadamia tostadas'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
