@@ -951,7 +951,8 @@ def supabase_sync_existing_keys(
         "Authorization": f"Bearer {service_role_key}",
         "Accept": "application/json",
     }
-    cols = "id,canonical_key,fdc_id,barcode,category,name_es,preparation_state,brand_name,is_branded,dataset,completeness_score,calories,protein,carbohydrates,fat"
+    # El esquema V2 ya no expone los campos legacy barcode/dataset/completeness_score.
+    cols = "id,canonical_key,fdc_id,category,name_es,preparation_state,brand_name,is_branded,source_dataset,calories,protein,carbohydrates,fat"
     while True:
         endpoint = f"{supabase_url.rstrip('/')}/rest/v1/foods?select={cols}&order=id.asc&limit={page_size}&offset={offset}"
         req = urllib.request.Request(endpoint, headers=headers, method="GET")
@@ -964,14 +965,14 @@ def supabase_sync_existing_keys(
                 "id": r["id"],
                 "canonical_key": r.get("canonical_key"),
                 "fdc_id": r.get("fdc_id"),
-                "barcode": r.get("barcode"),
+                "barcode": None,
                 "category": r.get("category") or "comidas_preparadas",
                 "name_es": r.get("name_es") or "",
                 "preparation_state": r.get("preparation_state") or "unknown",
                 "brand_name": r.get("brand_name"),
                 "is_branded": bool(r.get("is_branded")),
-                "dataset": r.get("dataset") or "local_curated",
-                "completeness_score": int(r.get("completeness_score") or 80),
+                "dataset": r.get("source_dataset") or "local_curated",
+                "completeness_score": 80,
                 "calories": r.get("calories"),
                 "protein": r.get("protein"),
                 "carbohydrates": r.get("carbohydrates"),
@@ -986,44 +987,89 @@ def supabase_sync_existing_keys(
     return total
 
 
+def catalog_v2_payload(row: dict[str, Any]) -> dict[str, Any]:
+    """Convierte el formato interno legacy al contrato de import_upsert_foods V2."""
+    payload = dict(row)
+    dataset = str(payload.get("source_dataset") or payload.get("dataset") or "nutremio_local")
+    translation_status = str(payload.get("translation_status") or "verified")
+    review_status = str(payload.get("review_status") or (
+        "pending_review" if translation_status in ("untranslated", "needs_review") else "approved"
+    ))
+    if review_status not in ("approved", "pending_review"):
+        review_status = "pending_review"
+
+    payload["source_dataset"] = dataset
+    payload["review_status"] = review_status
+    payload["verification_level"] = str(payload.get("verification_level") or "auto_rules")
+    payload["translation_method"] = payload.get("translation_method") or (
+        "source_es" if translation_status == "verified" and payload.get("original_language") == "es"
+        else "glossary_v1" if translation_status in ("translated", "verified")
+        else "needs_review"
+    )
+    if payload.get("translation_confidence") is None:
+        if translation_status == "verified":
+            payload["translation_confidence"] = 1.0
+        elif translation_status == "translated":
+            payload["translation_confidence"] = 0.85
+    payload["unknown_terms"] = payload.get("unknown_terms") or []
+    payload["synonyms"] = payload.get("synonyms") or []
+    payload["regional_names"] = payload.get("regional_names") or []
+    payload["micronutrients"] = payload.get("micronutrients") or {}
+    payload["portions"] = payload.get("portions") or []
+    payload["source_description"] = payload.get("source_description") or payload.get("original_name") or payload.get("name_es")
+    payload.pop("dataset", None)
+    # Estos campos pertenecen al antiguo esquema de calidad y no forman parte del contrato V2.
+    for legacy in ("barcode", "completeness_score", "completeness_level", "quality_score",
+                   "quality_flags", "translation_status", "search_text", "external_refs",
+                   "cholesterol", "salt"):
+        payload.pop(legacy, None)
+    return payload
+
+
 def supabase_upsert_foods(
     supabase_url: str,
     service_role_key: str,
     rows: list[dict[str, Any]],
     max_retries: int = 4,
 ) -> None:
+    """Inserta por el RPC V2; nunca hace upsert directo sobre public.foods."""
     if not rows:
         return
-    endpoint = f"{supabase_url.rstrip('/')}/rest/v1/foods?on_conflict=id"
-    payload = json.dumps(rows, ensure_ascii=False).encode("utf-8")
+    endpoint = f"{supabase_url.rstrip('/')}/rest/v1/rpc/import_upsert_foods"
     headers = {
         "apikey": service_role_key,
         "Authorization": f"Bearer {service_role_key}",
         "Content-Type": "application/json",
-        "Prefer": "resolution=merge-duplicates,return=minimal",
+        "Accept": "application/json",
     }
-    for attempt in range(max_retries + 1):
-        req = urllib.request.Request(endpoint, data=payload, headers=headers, method="POST")
-        try:
-            with urllib.request.urlopen(req, timeout=45) as resp:
-                if resp.status in (200, 201, 204):
-                    return
-        except urllib.error.HTTPError as err:
-            if err.code == 409 and len(rows) > 1:
-                for single in rows:
-                    try:
-                        supabase_upsert_foods(supabase_url, service_role_key, [single], max_retries=2)
-                    except RuntimeError:
-                        # Omite conflicto individual de canonical_key sin abortar el lote
-                        continue
-                return
-            if err.code in (429, 500, 502, 503, 504) and attempt < max_retries:
-                time.sleep(min(2 ** attempt, 20))
-                continue
-            detail = err.read().decode("utf-8", errors="replace")
-            raise RuntimeError(f"Supabase upsert HTTP {err.code}: {detail}") from err
-        except urllib.error.URLError as err:
-            if attempt < max_retries:
-                time.sleep(min(2 ** attempt, 20))
-                continue
-            raise RuntimeError(f"Supabase network error: {err}") from err
+    normalized = [catalog_v2_payload(row) for row in rows]
+    # El RPC limita cada llamada a 500 filas.
+    for offset in range(0, len(normalized), 500):
+        chunk = normalized[offset:offset + 500]
+        payload = json.dumps({"p_rows": chunk}, ensure_ascii=False).encode("utf-8")
+        for attempt in range(max_retries + 1):
+            req = urllib.request.Request(endpoint, data=payload, headers=headers, method="POST")
+            try:
+                with urllib.request.urlopen(req, timeout=60) as resp:
+                    body = resp.read().decode("utf-8", errors="replace")
+                    result = json.loads(body) if body else {}
+                errors = result.get("errors", []) if isinstance(result, dict) else []
+                if errors:
+                    preview = "; ".join(
+                        f"{e.get('source_id', '?')}: {e.get('error', 'error')}" for e in errors[:5]
+                    )
+                    raise RuntimeError(
+                        f"import_upsert_foods rechazó {len(errors)} fila(s): {preview}"
+                    )
+                break
+            except urllib.error.HTTPError as err:
+                if err.code in (429, 500, 502, 503, 504) and attempt < max_retries:
+                    time.sleep(min(2 ** attempt, 20))
+                    continue
+                detail = err.read().decode("utf-8", errors="replace")
+                raise RuntimeError(f"Supabase RPC import_upsert_foods HTTP {err.code}: {detail}") from err
+            except urllib.error.URLError as err:
+                if attempt < max_retries:
+                    time.sleep(min(2 ** attempt, 20))
+                    continue
+                raise RuntimeError(f"Supabase network error: {err}") from err
