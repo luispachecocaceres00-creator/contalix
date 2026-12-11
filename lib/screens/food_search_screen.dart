@@ -932,7 +932,8 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'USDA FoodData Central: datos CC0 1.0. https://fdc.nal.usda.gov',
+                  'USDA FoodData Central: datos CC0 1.0. https://fdc.nal.usda.gov · '
+                  'https://creativecommons.org/publicdomain/zero/1.0/',
                   style: TextStyle(fontSize: 11, color: _muted),
                 ),
                 SizedBox(height: 4),
