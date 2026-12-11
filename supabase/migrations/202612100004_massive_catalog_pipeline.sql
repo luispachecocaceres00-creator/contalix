@@ -290,11 +290,11 @@ as $$
          or review_status = 'pending_review'
     ),
     'by_dataset', coalesce((
-      select jsonb_object_agg(coalesce(dataset, 'unknown'), cnt)
+      select jsonb_object_agg(dataset_key, cnt)
       from (
-        select dataset, count(*) as cnt
+        select coalesce(source_dataset, dataset, 'unknown') as dataset_key, count(*) as cnt
         from public.foods
-        group by dataset
+        group by coalesce(source_dataset, dataset, 'unknown')
       ) s
     ), '{}'::jsonb),
     'by_category', coalesce((
