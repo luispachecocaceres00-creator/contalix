@@ -96,6 +96,14 @@ function fakeUsda(opts: { failOnGetAt?: number; rateLimitOnList?: number } = {})
   };
 }
 
+test('USDA: persiste la última solicitud para respetar el límite entre invocaciones', async () => {
+  const db = new FakeDb();
+  await runUsdaStep({ usda: fakeUsda(), db }, {
+    dataset: 'sr_legacy', pageSize: 10, maxPages: 1, minRequestIntervalMs: 0,
+  });
+  assert.equal(typeof db.jobs.get('usda:sr_legacy')?.cursor.lastRequestAt, 'number');
+});
+
 test('importación: clasifica sin fichas manuales, separa aprobados/pendientes/rechazados y registra', async () => {
   const db = new FakeDb();
   const r = await runUsdaStep({ usda: fakeUsda(), db }, { dataset: 'sr_legacy', pageSize: 10, maxPages: 1 , minRequestIntervalMs: 0 });
