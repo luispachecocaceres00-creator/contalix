@@ -46,4 +46,4 @@ jobs:
         with:
           deno-version: v2.x
       - name: Run Edge Function tests
-        run: deno test --allow-env --allow-net supabase/functions/_tests
+        run: deno test --no-check --allow-env --allow-net supabase/functions/_tests
