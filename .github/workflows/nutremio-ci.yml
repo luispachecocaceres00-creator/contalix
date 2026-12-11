@@ -4,10 +4,15 @@ on:
   push:
     branches:
       - main
-      - integracion/**
   pull_request:
     branches:
       - main
+
+# Una sola ejecución vigente por PR: evita acumular dos workflows (push + pull_request)
+# por cada commit y cancela la ejecución anterior cuando llega un commit más nuevo.
+concurrency:
+  group: nutremio-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
