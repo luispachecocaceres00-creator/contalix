@@ -231,6 +231,21 @@ test('glosario: especies de pescado y variantes USDA se traducen sin perder esta
   }
 });
 
+test('glosario: variedades de crustáceos y moluscos se clasifican en pescados y mariscos', () => {
+  const cases: Array<[string, string]> = [
+    ['Crustaceans, crab, dungeness, cooked', 'Cangrejo Dungeness cocido'],
+    ['Crustaceans, lobster, spiny, raw', 'Langosta espinosa cruda'],
+    ['Mollusks, clam, softshell, raw', 'Almejas de concha blanda crudas'],
+    ['Mollusks, mussel, mediterranean, cooked', 'Mejillones mediterráneos cocidos'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'pescados_mariscos');
+  }
+});
+
 test('mapper: sin macros → pendiente (no se publica con datos incompletos)', () => {
   const f = { ...chickenBreast, foodNutrients: [nut(1008, '208', 'kcal', 120)] };
   const o = mapUsdaFood(f as any, 'sr_legacy');
