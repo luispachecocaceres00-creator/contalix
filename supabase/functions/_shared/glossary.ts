@@ -503,6 +503,41 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('cocoa, dry powder, unsweetened'), es: 'Cacao en polvo sin azúcar', g: 'm', n: 's', cat: 'otros_ingredientes', sub: 'cacao', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('seaweed, kelp', 'seaweed, kelp, raw'), es: 'Alga kelp', g: 'f', n: 's', cat: 'verduras', sub: 'algas', defaultState: 'raw', syn: ['cochayuyo', 'algas'] }),
   H({ keys: keys('seaweed, spirulina', 'seaweed, spirulina, dried'), es: 'Espirulina', g: 'f', n: 's', cat: 'verduras', sub: 'algas', defaultState: 'dried' }),
+  // ---------------- Alimentos adicionales de uso habitual ----------------
+  // Lácteos que USDA publica como cabezas independientes.
+  H({ keys: keys('cream'), es: 'Crema de leche', g: 'f', n: 's', cat: 'lacteos', sub: 'crema', defaultState: 'as_sold', syn: ['nata'] }),
+  H({ keys: keys('sour cream'), es: 'Crema ácida', g: 'f', n: 's', cat: 'lacteos', sub: 'crema', defaultState: 'as_sold' }),
+  H({ keys: keys('kefir'), es: 'Kéfir', g: 'm', n: 's', cat: 'lacteos', sub: 'fermentado', defaultState: 'fermented' }),
+  H({ keys: keys('buttermilk'), es: 'Suero de mantequilla', g: 'm', n: 's', cat: 'lacteos', sub: 'lacteo', defaultState: 'as_sold' }),
+  H({ keys: keys('whey'), es: 'Suero de leche', g: 'm', n: 's', cat: 'lacteos', sub: 'suero', defaultState: 'as_sold' }),
+
+  // Granos enteros y maíz seco (el maíz dulce ya se clasifica como verdura).
+  H({ keys: keys('corn'), es: 'Maíz', g: 'm', n: 's', cat: 'cereales_granos', sub: 'maíz', rawIsDry: true, syn: ['choclo seco', 'grano de maíz'] }),
+  H({ keys: keys('wheat'), es: 'Trigo', g: 'm', n: 's', cat: 'cereales_granos', sub: 'trigo', rawIsDry: true }),
+
+  // Carnes y vísceras que suelen aparecer como alimentos independientes.
+  H({ keys: keys('bison'), es: 'Bisonte', g: 'm', n: 's', cat: 'carnes', sub: 'bisonte' }),
+  H({ keys: keys('venison'), es: 'Ciervo', g: 'm', n: 's', cat: 'carnes', sub: 'ciervo', syn: ['venado'] }),
+  H({ keys: keys('liver'), es: 'Hígado', g: 'm', n: 's', cat: 'carnes', sub: 'vísceras', subMode: 'noun', defaultState: 'raw' }),
+  H({ keys: keys('heart'), es: 'Corazón', g: 'm', n: 's', cat: 'carnes', sub: 'vísceras', subMode: 'noun', defaultState: 'raw' }),
+  H({ keys: keys('kidney', 'kidneys'), es: 'Riñón', g: 'm', n: 's', cat: 'carnes', sub: 'vísceras', defaultState: 'raw' }),
+  H({ keys: keys('tongue'), es: 'Lengua', g: 'f', n: 's', cat: 'carnes', sub: 'vísceras', defaultState: 'raw' }),
+  H({ keys: keys('tripe'), es: 'Guatitas de vacuno', g: 'f', n: 'p', cat: 'carnes', sub: 'vísceras', syn: ['callos', 'mondongo'] }),
+
+  // Aceites y grasas vegetales.
+  H({ keys: keys('olive oil'), es: 'Aceite de oliva', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'aceite', defaultState: 'as_sold' }),
+  H({ keys: keys('canola oil'), es: 'Aceite de canola', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'aceite', defaultState: 'as_sold' }),
+  H({ keys: keys('sunflower oil'), es: 'Aceite de maravilla', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'aceite', defaultState: 'as_sold', syn: ['aceite de girasol'] }),
+  H({ keys: keys('coconut oil'), es: 'Aceite de coco', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'aceite', defaultState: 'as_sold' }),
+
+  // Bebidas e ingredientes de cocina.
+  H({ keys: keys('coffee'), es: 'Café', g: 'm', n: 's', cat: 'bebidas', sub: 'café', defaultState: 'as_sold' }),
+  H({ keys: keys('tea'), es: 'Té', g: 'm', n: 's', cat: 'bebidas', sub: 'té', defaultState: 'as_sold' }),
+  H({ keys: keys('vinegar'), es: 'Vinagre', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'vinagre', defaultState: 'as_sold' }),
+  H({ keys: keys('mayonnaise'), es: 'Mayonesa', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsa', defaultState: 'as_sold' }),
+  H({ keys: keys('chocolate'), es: 'Chocolate', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'chocolate', defaultState: 'as_sold' }),
+  H({ keys: keys('sugar'), es: 'Azúcar', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'azúcar', defaultState: 'as_sold' }),
+
 ];
 
 function fruit(k: string[], es: string, g: Gender, sub: string, syn: string[] = []): HeadDef[] {
