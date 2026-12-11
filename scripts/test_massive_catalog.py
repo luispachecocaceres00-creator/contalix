@@ -355,8 +355,13 @@ class MassiveCatalogTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             db = LocalCheckpointDB(Path(tmpdir) / "cp.sqlite")
             try:
-                local_res = ingest_local_legumes(db, dry_run=True)
+                seed_jsonl = Path(tmpdir) / "seed.jsonl"
+                local_res = ingest_local_legumes(db, dry_run=True, output_jsonl=seed_jsonl)
                 self.assertEqual(local_res["imported"], 57)
+                seed_rows = [json.loads(line) for line in seed_jsonl.read_text(encoding="utf-8").splitlines()]
+                proxy_rows = [row for row in seed_rows if row.get("is_proxy_data")]
+                self.assertGreater(len(proxy_rows), 0)
+                self.assertTrue(all(row["fdc_id"] in (172420, 174284) for row in proxy_rows))
 
                 # fdcId 172420 pertenece a "lentejas-verdes-secas" en data/legumes_catalog.json
                 usda_dup, reason = map_usda_record(
