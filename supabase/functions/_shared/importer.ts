@@ -33,7 +33,9 @@ export interface ImportDb {
   existingStatuses(dataset: string, sourceIds: string[]): Promise<Record<string, string>>;
   upsertFoods(rows: Record<string, unknown>[]): Promise<{
     inserted_approved: number; inserted_pending: number; inserted_duplicate: number;
-    filled: number; promoted: number; unchanged: number; errors: Array<{ source_id: string; error: string }>;
+    filled: number; promoted: number; unchanged: number;
+    pending_source_ids: string[]; duplicate_source_ids: string[];
+    errors: Array<{ source_id: string; error: string }>;
   }>;
   logEntries(entries: LogEntry[]): Promise<void>;
   clearLog(dataset: string, sourceIds: string[]): Promise<void>;
@@ -178,19 +180,26 @@ export async function runUsdaStep(
       }
 
       if (!req.dryRun) {
+        const pendingSourceIds = new Set<string>();
+        const duplicateSourceIds = new Set<string>();
         for (const batch of chunk(rows, 100)) {
           const r = await deps.db.upsertFoods(batch);
           addTo(stats, 'inserted_approved', r.inserted_approved);
           addTo(stats, 'inserted_pending', r.inserted_pending);
           addTo(stats, 'inserted_duplicate', r.inserted_duplicate);
           addTo(stats, 'filled', r.filled); addTo(stats, 'promoted', r.promoted); addTo(stats, 'unchanged', r.unchanged);
+          for (const id of r.pending_source_ids ?? []) pendingSourceIds.add(String(id));
+          for (const id of r.duplicate_source_ids ?? []) duplicateSourceIds.add(String(id));
           for (const e of r.errors) {
             addTo(stats, 'errors', 1);
             logs.push(logEntry(ds.dataset, e.source_id, null, 'error', e.error.slice(0, 300), [], jobKey));
           }
         }
         if (logs.length) await deps.db.logEntries(logs);
-        const resolved = approvedIds.filter((id) => !logs.some((l) => l.source_id === id));
+        const resolved = approvedIds.filter((id) =>
+          !pendingSourceIds.has(id) && !duplicateSourceIds.has(id)
+          && !logs.some((l) => l.source_id === id)
+        );
         if (resolved.length) await deps.db.clearLog(ds.dataset, resolved);
       }
 
@@ -260,7 +269,12 @@ export async function runReclassify(
   if (!req.dryRun && updates.length) {
     const r = await deps.db.upsertFoods(updates);
     promoted = r.promoted;
-    await deps.db.clearLog(req.dataset, updates.map((u) => String(u.source_id)));
+    const unresolved = new Set([
+      ...(r.pending_source_ids ?? []), ...(r.duplicate_source_ids ?? []),
+      ...r.errors.map((e) => String(e.source_id)),
+    ]);
+    const resolvedIds = updates.map((u) => String(u.source_id)).filter((id) => !unresolved.has(id));
+    await deps.db.clearLog(req.dataset, resolvedIds);
   } else promoted = updates.length;
   return {
     examined: rows.length, promoted, stillPending,
