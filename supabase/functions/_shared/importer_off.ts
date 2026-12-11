@@ -92,6 +92,17 @@ export async function runOffStep(deps: { off: OffPort; db: ImportDb }, req: OffR
           add('inserted_approved', r.inserted_approved); add('inserted_pending', r.inserted_pending);
           add('inserted_duplicate', r.inserted_duplicate); add('filled', r.filled); add('unchanged', r.unchanged);
           add('errors', r.errors.length);
+          for (const e of r.errors) {
+            logs.push({
+              source_dataset: 'open_food_facts',
+              source_id: e.source_id,
+              original_name: null,
+              outcome: 'error',
+              reason: e.error.slice(0, 300),
+              unknown_terms: [],
+              job_key: jobKey,
+            });
+          }
         }
         if (logs.length) await deps.db.logEntries(logs);
       }
