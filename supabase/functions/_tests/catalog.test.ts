@@ -378,7 +378,7 @@ test('glosario: variedades de crustáceos y moluscos se clasifican en pescados y
 
 test('glosario: frutas y verduras internacionales amplían nombres y sinónimos', () => {
   const cases: Array<[string, string, string]> = [
-    ['Jackfruit', 'Yaca', 'frutas'],
+    ['Jackfruit, raw', 'Yaca', 'frutas'],
     ['Starfruit', 'Carambola', 'frutas'],
     ['Quince', 'Membrillo', 'frutas'],
     ['Tamarind', 'Tamarindo', 'frutas'],
