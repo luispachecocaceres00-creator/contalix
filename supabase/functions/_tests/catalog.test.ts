@@ -793,6 +793,20 @@ test('glosario: evita colisiones entre platos, embutidos y tubérculos', () => {
   assert.equal(celeriac.category, 'tuberculos_raices');
 });
 
+test('glosario: levadura nutricional y agentes leudantes', () => {
+  const cases: Array<[string, string]> = [
+    ['Yeast, nutritional', 'Levadura nutricional'],
+    ['Baking powder', 'Polvo de hornear'],
+    ['Baking soda', 'Bicarbonato de sodio'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'otros_ingredientes', description);
+  }
+});
+
 test('glosario: vainilla y semillas de mostaza', () => {
   const cases: Array<[string, string]> = [
     ['Vanilla extract', 'Extracto de vainilla'],
