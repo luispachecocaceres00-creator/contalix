@@ -20,34 +20,34 @@
 Nota honesta: el riesgo de duplicado local/remoto queda mitigado porque el upsert reutiliza filas de la semilla por `fdc_id`.
 
 ## 2. Arquitectura
-- **Fuentes**: USDA Foundation, SR Legacy, FNDDS (etapas) + Open Food Facts (productos comerciales). USDA Branded no se implementa (volumen y nombres de marca en inglés).
+- **Fuentes**: USDA Foundation, SR Legacy, FNDDS y Branded, además de Open Food Facts para productos comerciales. Las Edge Functions cubren Foundation, SR Legacy y FNDDS; USDA Branded se procesa mediante el importador Python bulk/API, no mediante la Edge Function actual.
 - **Traducción**: traductor por reglas (glosario EN→ES, sin IA). Término desconocido → `pending_review` (oculto). Platos/recetas → `rejected`.
-- **Estados de revisión**: `review_status` approved/pending_review/duplicate/rejected; `verification_level` curated/auto_rules/unverified (el importador nunca marca "curated"); `locked` protege datos curados.
+- **Estados de revisión**: `review_status` approved/pending_review/duplicate/rejected; las 57 semillas locales revisadas se importan como `curated` y `locked`; las fuentes automáticas reciben `auto_rules` si pasan los controles o `unverified` si quedan pendientes.
 - **Importación**: `import_upsert_foods` idempotente, rellena solo nulos, nunca sobrescribe datos completos; cursor en `import_jobs`; registro en `food_import_log`; lease anti-concurrencia; aislamiento de errores por fila.
 - **Búsqueda**: `search_foods_v2` (SECURITY DEFINER con filtro explícito aprobado/no receta): AND por palabras, singular/plural, acentos, sinónimos/regionales, tolerancia a errores, ranking exacto > alias > prefijo; genérico antes que marca; una fila por identidad.
 - **Flutter**: Edge `buscar-alimentos` → fallback RPC; formato único `mapCatalogRow`; nutrientes ausentes = null (≠ 0).
 
 ## 3. Archivos nuevos/modificados
-- SQL: `supabase/migrations/202612110001_catalog_v2_schema.sql`, `..._search.sql`, `..._import.sql`; tests `supabase/tests/`.
+- SQL V2: `202612110001_catalog_v2_schema.sql`, `202612110002_catalog_v2_search.sql`, `202612110003_catalog_v2_import.sql` y `202612110004_massive_catalog_pipeline.sql`. La migración legacy `202612100001_massive_catalog_pipeline.sql` conserva su versión anterior. Tests SQL: `supabase/tests/`.
 - Edge: `_shared/*` (nutrients, glossary, classify, quality, mapper, portions, usda_client, importer, off, importer_off, db_supabase, auth, catalog_api), `buscar-alimentos`, `detalle-alimento`, `importar-usda`, `importar-openfoodfacts`.
 - Script: `scripts/run-import.mjs`.
 - Dart: `lib/domain/food_catalog.dart`, `lib/domain/nutrition.dart`, `lib/services/food_repository.dart`, `lib/screens/food_search_screen.dart`; test `test/catalog_integration_test.dart`.
 - Recomendado borrar luego: `main.dart` y `services/auth_service.dart` sueltos en la raíz (copias obsoletas) y renombrar el paquete `contalix`.
 
 ## 4. Secretos
-- `USDA_API_KEY`: ya configurada, no hacer nada.
-- **Nuevo**: `USDA_IMPORT_SECRET` (texto largo aleatorio tuyo): `supabase secrets set USDA_IMPORT_SECRET=<valor>`.
-- `SUPABASE_SERVICE_ROLE_KEY` solo vive en el entorno de las Edge Functions. Nunca en Flutter ni en GitHub.
+- `USDA_API_KEY`: necesaria para importar USDA por API; no se necesita para leer los archivos bulk oficiales.
+- `USDA_IMPORT_SECRET`: secreto aleatorio para autorizar las Edge Functions de importación; se configura en Supabase y se envía como `x-import-secret` desde `scripts/run-import.mjs`.
+- `SUPABASE_URL` y `SUPABASE_ANON_KEY` se usan para llamar las Edge Functions desde `scripts/run-import.mjs`. `SUPABASE_SERVICE_ROLE_KEY` solo se usa en el entorno servidor o en el importador Python local; nunca en Flutter, GitHub ni archivos versionados.
 
 ## 5. Despliegue (tras tu autorización y con copia de seguridad)
 1. Respaldo de la base.
-2. Aplicar en orden: 202612110001 → 202612110002 → 202612110003 (aditivas, idempotentes, sin borrados).
+2. Aplicar en orden: 202612110001 → 202612110002 → 202612110003 → 202612110004. Antes, comparar el historial remoto siguiendo `docs/NUTREMIO_MIGRATION_CHECK.md`; no ejecutar si hay una versión ya aplicada con otro contenido.
 3. `supabase functions deploy buscar-alimentos detalle-alimento importar-usda importar-openfoodfacts`
 
 ## 6. Importación por etapas
 Variables: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `USDA_IMPORT_SECRET`.
 1. `node scripts/run-import.mjs foundation --dry-run` (revisar) → sin `--dry-run`.
-2. `sr_legacy` → `fndds` → `off:chile`.
+2. `sr_legacy` → `fndds` → `off:chile`. Para USDA Branded en la carga inicial, usar `scripts/import_usda_bulk.py --dataset branded --mode bulk-json --input <archivo-oficial.zip>` con `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` protegidas.
 3. `reclassify:<dataset>` tras ampliar el glosario; revisar la vista `import_unknown_terms`.
 4. Vista `catalog_coverage` para ver avance. Se puede reanudar; `--restart` reinicia el cursor.
 
