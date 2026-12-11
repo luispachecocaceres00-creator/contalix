@@ -1093,12 +1093,17 @@ test('glosario: frutos secos y semillas internacionales adicionales', () => {
     ['Watermelon seed kernels, dried', 'Semillas de sandía crudas'],
     ['Lotus seeds, dried', 'Semillas de loto crudas'],
     ['Perilla seeds', 'Semillas de perilla crudas'],
-    ['Almonds, dry roasted', 'Almendras tostadas'],
-    ['Cashew nuts, dry roasted', 'Castañas de cajú tostadas (anacardos)'],
-    ['Hazelnuts, dry roasted', 'Avellanas tostadas'],
-    ['Pecans, dry roasted', 'Nueces pecanas tostadas'],
-    ['Pistachio nuts, dry roasted', 'Pistachos tostados'],
-    ['Macadamia nuts, dry roasted', 'Nueces de macadamia tostadas'],
+    ['Almonds, dry roasted', 'Almendras tostadas crudas'],
+    ['Cashew nuts, dry roasted', 'Castañas de cajú tostadas (anacardos) crudas'],
+    ['Hazelnuts, dry roasted', 'Avellanas tostadas crudas'],
+    ['Pecans, dry roasted', 'Nueces pecanas tostadas crudas'],
+    ['Pistachio nuts, dry roasted', 'Pistachos tostados crudos'],
+    ['Macadamia nuts, dry roasted', 'Nueces de macadamia tostadas crudas'],
+    ['Brazilnuts, dry roasted', 'Nueces de Brasil tostadas crudas'],
+    ['Pine nuts, dry roasted', 'Piñones tostados crudos'],
+    ['Seeds, sunflower seed kernels, dry roasted', 'Semillas de girasol tostadas crudas'],
+    ['Seeds, pumpkin and squash seed kernels, roasted', 'Semillas de zapallo tostadas (pepitas) crudas'],
+    ['Seeds, sesame seeds, toasted', 'Semillas de sésamo tostadas (ajonjolí) crudas'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
