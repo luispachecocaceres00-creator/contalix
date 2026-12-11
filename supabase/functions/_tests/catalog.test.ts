@@ -378,7 +378,7 @@ test('glosario: variedades de crustáceos y moluscos se clasifican en pescados y
 
 test('glosario: frutas y verduras internacionales amplían nombres y sinónimos', () => {
   const cases: Array<[string, string, string]> = [
-    ['Jackfruit, raw', 'Yaca', 'frutas'],
+    ['Jackfruit, raw', 'Yaca cruda', 'frutas'],
     ['Starfruit', 'Carambola', 'frutas'],
     ['Quince', 'Membrillo', 'frutas'],
     ['Tamarind', 'Tamarindo', 'frutas'],
@@ -408,7 +408,7 @@ test('glosario: frutas y verduras internacionales amplían nombres y sinónimos'
 
 test('glosario: hortalizas adicionales y variedades internacionales', () => {
   const cases: Array<[string, string]> = [
-    ['Beans, snap, green', 'Ejotes'],
+    ['Beans, snap, green, raw', 'Ejotes crudos'],
     ['Beans, snap, yellow', 'Ejotes amarillos'],
     ['Peas, green', 'Guisantes'],
     ['Peas, edible-podded', 'Tirabeques'],
