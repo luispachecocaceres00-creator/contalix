@@ -159,6 +159,9 @@ export const HEADS: HeadDef[] = [
   
   // ---------------- Lácteos, bebidas y preparaciones de consumo frecuente ----------------
   H({ keys: keys('yogurt, plain'), es: 'Yogur natural', g: 'm', n: 's', cat: 'lacteos', sub: 'yogur', defaultState: 'as_sold', syn: ['yogurt natural'] }),
+  H({ keys: keys('yogurt, strawberry'), es: 'Yogur de frutilla', g: 'm', n: 's', cat: 'lacteos', sub: 'yogur', defaultState: 'as_sold', syn: ['yogur de fresa'] }),
+  H({ keys: keys('yogurt, fruit'), es: 'Yogur con frutas', g: 'm', n: 's', cat: 'lacteos', sub: 'yogur', defaultState: 'as_sold' }),
+  H({ keys: keys('cream, half and half'), es: 'Mezcla de leche y crema', g: 'f', n: 's', cat: 'lacteos', sub: 'crema', defaultState: 'as_sold' }),
   H({ keys: keys('yogurt, vanilla'), es: 'Yogur de vainilla', g: 'm', n: 's', cat: 'lacteos', sub: 'yogur', defaultState: 'as_sold' }),
   H({ keys: keys('cream cheese'), es: 'Queso crema', g: 'm', n: 's', cat: 'lacteos', sub: 'quesos frescos', defaultState: 'as_sold', syn: ['queso de untar'] }),
   H({ keys: keys('cottage cheese'), es: 'Queso cottage', g: 'm', n: 's', cat: 'lacteos', sub: 'quesos frescos', defaultState: 'as_sold', syn: ['queso granulado'] }),
