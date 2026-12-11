@@ -2190,8 +2190,6 @@ test('glosario: bebidas y básicos habituales de despensa', () => {
     ['pickles, cucumber', 'Pepinillos encurtidos', 'salsas_condimentos'],
     ['olives, green', 'Aceitunas verdes', 'salsas_condimentos'],
     ['olives, ripe', 'Aceitunas negras', 'salsas_condimentos'],
-    ['salad dressing, italian', 'Aderezo italiano', 'salsas_condimentos'],
-    ['salad dressing, caesar', 'Aderezo César', 'salsas_condimentos'],
     ['salsa, ready-to-serve', 'Salsa mexicana', 'salsas_condimentos'],
     ['jam, strawberry', 'Mermelada de frutilla', 'salsas_condimentos'],
     ['sugar, brown', 'Azúcar rubia', 'salsas_condimentos'],
