@@ -316,6 +316,13 @@ export const HEADS: HeadDef[] = [
   ...fruit(['cape gooseberries', 'goldenberries'], 'Uchuva', 'f', 'uchuva', ['aguaymanto', 'uvilla']),
   ...fruit(['currants'], 'Grosella', 'f', 'grosella', ['zarzaparrilla']),
   ...fruit(['elderberries'], 'Baya de saúco', 'f', 'saúco'),
+  ...fruit(['dragon fruit', 'pitaya'], 'Pitaya', 'f', 'pitaya', ['fruta del dragón']),
+  ...fruit(['rambutan'], 'Rambután', 'm', 'rambután'),
+  ...fruit(['longan'], 'Longan', 'm', 'longan'),
+  ...fruit(['sapodilla'], 'Chicozapote', 'm', 'chicozapote', ['níspero']),
+  ...fruit(['mamey'], 'Mamey', 'm', 'mamey'),
+  ...fruit(['breadfruit'], 'Fruta de pan', 'f', 'fruta de pan', ['panapén']),
+  ...fruit(['feijoa'], 'Feijoa', 'f', 'feijoa', ['guayabo del Brasil']),
 
 
   // ---------------- Verduras, tubérculos y hongos ----------------
@@ -426,6 +433,12 @@ export const HEADS: HeadDef[] = [
       'white': { es: 'blanco' }, 'brown, italian, or crimini': { es: 'marrón (cremini)' },
       'portabella': { es: 'portobello' }, 'shiitake': { es: 'shiitake' }, 'oyster': { es: 'ostra (orellana)' },
       'enoki': { es: 'enoki' }, 'maitake': { es: 'maitake' }, 'morel': { es: 'morilla' }, 'chanterelle': { es: 'rebozuelo (chanterelle)' },
+      'porcini': { es: 'porcini', syn: ['hongo porcini', 'boleto'] },
+      'matsutake': { es: 'matsutake' }, 'straw': { es: 'hongo de paja' },
+      'wood ear': { es: 'oreja de madera', syn: ['hongo oreja de madera'] },
+      'king oyster': { es: 'seta de ostra rey', syn: ['seta rey'] },
+      'shimeji': { es: 'shimeji' }, 'nameko': { es: 'nameko' },
+      'black trumpet': { es: 'trompeta negra' },
     },
   }),
 
