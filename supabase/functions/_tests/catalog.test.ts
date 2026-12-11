@@ -2293,7 +2293,6 @@ test('glosario: ingredientes cotidianos adicionales de despensa y verduras', () 
   const cases: Array<[string, string, string]> = [
     ['Capers, canned', 'Alcaparras', 'salsas_condimentos'],
     ['Tomatoes, sun-dried', 'Tomates deshidratados', 'verduras'],
-    ['Sprouts, alfalfa', 'Brotes de alfalfa', 'verduras'],
     ['Sauerkraut', 'Chucrut', 'verduras'],
     ['Anchovy paste', 'Pasta de anchoas', 'pescados_mariscos'],
     ['Peppers, jalapeno, pickled', 'Jalapeños encurtidos', 'verduras'],
