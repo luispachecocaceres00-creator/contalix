@@ -222,6 +222,26 @@ test('cliente USDA: máx. 20 fdcIds por solicitud', async () => {
 });
 
 // ---------- Open Food Facts ----------
+test('OFF: persiste la última solicitud para respetar el límite entre invocaciones', async () => {
+  const db = new FakeDb();
+  const off = { async search() {
+    return [{
+      code: '78000088', product_name_es: 'Producto 88', product_name: 'Product 88',
+      lang: 'es', brands: 'Marca', categories_tags: ['en:legumes'],
+      nutriments: { 'energy-kcal_100g': 100, proteins_100g: 5, carbohydrates_100g: 10, fat_100g: 4 },
+    }];
+  } };
+  await runOffStep({ off, db }, {
+    country: 'chile', pageSize: 1, maxPages: 1, restart: true, minRequestIntervalMs: 0,
+  });
+  const saved = db.jobs.get('off:chile:all')?.cursor.lastRequestAt;
+  assert.equal(typeof saved, 'number');
+  await runOffStep({ off, db }, {
+    country: 'chile', pageSize: 1, maxPages: 1, restart: true, minRequestIntervalMs: 0,
+  });
+  assert.equal(typeof db.jobs.get('off:chile:all')?.cursor.lastRequestAt, 'number');
+});
+
 test('OFF: reinicio no vuelve a procesar productos ya existentes o rechazados', async () => {
   const db = new FakeDb();
   const off = { async search() {
