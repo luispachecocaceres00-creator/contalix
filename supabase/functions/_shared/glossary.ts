@@ -269,7 +269,12 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('barley flour'), es: 'Harina de cebada', g: 'f', n: 's', cat: 'cereales', sub: 'harinas', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('millet flour'), es: 'Harina de mijo', g: 'f', n: 's', cat: 'cereales', sub: 'harinas', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('sorghum flour'), es: 'Harina de sorgo', g: 'f', n: 's', cat: 'cereales', sub: 'harinas', type: 'ingredient', defaultState: 'as_sold' }),
-  H({ keys: keys('wheat germ', 'wheat germ, crude'), es: 'Germen de trigo', g: 'm', n: 's', cat: 'cereales', sub: 'trigo', type: 'ingredient', defaultState: 'as_sold' }),
+
+  H({ keys: keys('almond flour'), es: 'Harina de almendras', g: 'f', n: 's', cat: 'cereales', sub: 'harinas', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('quinoa flour'), es: 'Harina de quinoa', g: 'f', n: 's', cat: 'cereales', sub: 'harinas', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('amaranth flour'), es: 'Harina de amaranto', g: 'f', n: 's', cat: 'cereales', sub: 'harinas', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('teff flour'), es: 'Harina de teff', g: 'f', n: 's', cat: 'cereales', sub: 'harinas', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('tapioca flour'), es: 'Harina de tapioca', g: 'f', n: 's', cat: 'cereales', sub: 'harinas', type: 'ingredient', defaultState: 'as_sold' }),  H({ keys: keys('wheat germ', 'wheat germ, crude'), es: 'Germen de trigo', g: 'm', n: 's', cat: 'cereales', sub: 'trigo', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('wheat bran', 'wheat bran, crude'), es: 'Salvado de trigo', g: 'm', n: 's', cat: 'cereales', sub: 'trigo', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('oat bran'), es: 'Salvado de avena', g: 'm', n: 's', cat: 'cereales', sub: 'avena', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('cornmeal'), es: 'Harina de maíz', g: 'f', n: 's', cat: 'cereales', sub: 'maíz', type: 'ingredient', defaultState: 'as_sold', syn: ['polenta'] }),
