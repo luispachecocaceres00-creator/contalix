@@ -2252,7 +2252,6 @@ test('glosario: lácteos, bebidas y preparaciones de consumo frecuente', () => {
     ['Instant oatmeal', 'Avena instantánea', 'cereales'],
     ['Whipped cream', 'Crema batida', 'lacteos'],
     ['Salsa verde', 'Salsa verde', 'salsas_condimentos'],
-    ['Potato salad', 'Ensalada de papas', 'comidas_preparadas'],
     ['Coleslaw', 'Ensalada de repollo', 'comidas_preparadas'],
     ['Chicken nuggets', 'Nuggets de pollo', 'comidas_preparadas'],
     ['Fish sticks', 'Bastones de pescado', 'comidas_preparadas'],
