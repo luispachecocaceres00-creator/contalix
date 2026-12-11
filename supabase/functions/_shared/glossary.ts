@@ -805,6 +805,12 @@ export const HEADS: HeadDef[] = [
       'cardamom': { es: 'Cardamomo', g: 'm', n: 's' }, 'fennel seed': { es: 'Hinojo (semillas)', g: 'm', n: 's' },
 
       'sage': { es: 'Salvia', g: 'f', n: 's' }, 'parsley': { es: 'Perejil', g: 'm', n: 's' }, 'dill weed': { es: 'Eneldo', g: 'm', n: 's' },
+      'asafoetida': { es: 'Asafétida', g: 'f', n: 's' }, 'ajwain': { es: 'Ajwain (semillas de carom)', g: 'm', n: 's' },
+      'nigella seed': { es: 'Nigella (comino negro)', g: 'f', n: 's' }, 'mace': { es: 'Macis', g: 'm', n: 's' },
+      'juniper berries': { es: 'Bayas de enebro', g: 'f', n: 'p' }, 'pink peppercorn': { es: 'Pimienta rosa', g: 'f', n: 's' },
+      'sichuan pepper': { es: 'Pimienta de Sichuan', g: 'f', n: 's' }, 'black cardamom': { es: 'Cardamomo negro', g: 'm', n: 's' },
+      'green cardamom': { es: 'Cardamomo verde', g: 'm', n: 's' }, 'zaatar': { es: 'Zaatar', g: 'm', n: 's', syn: ['zaatar', 'za’atar'] },
+      'garam masala': { es: 'Garam masala', g: 'm', n: 's' },
     },
   }),
   H({ keys: keys('white pepper', 'pepper, white'), es: 'Pimienta blanca', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'especias', type: 'ingredient', defaultState: 'as_sold' }),
