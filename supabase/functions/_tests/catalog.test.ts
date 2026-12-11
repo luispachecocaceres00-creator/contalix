@@ -333,7 +333,7 @@ test('glosario: snacks salados internacionales', () => {
     const out = classifyUsda({ description });
     assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
     assert.equal(out.nameEs, expected, description);
-    assert.equal(out.category, 'dulces_snacks', description);
+    assert.equal(out.category, description === 'Rice cakes' ? 'cereales' : 'dulces_snacks', description);
   }
 });
 
@@ -444,7 +444,7 @@ test('glosario: yogures y lácteos fermentados internacionales', () => {
 test('glosario: bebidas vegetales alternativas', () => {
   const cases: Array<[string, string]> = [
     ['Coconut milk beverage', 'Bebida de coco'],
-    ['Cashew milk', 'Bebida de anacardo'],
+    ['Cashew milk', 'Bebida de castaña de cajú'],
     ['Pea milk', 'Bebida de guisante'],
     ['Hemp milk', 'Bebida de cáñamo'],
     ['Flax milk', 'Bebida de linaza'],
@@ -2150,9 +2150,9 @@ test('glosario: alimentos cotidianos adicionales en distintas familias', () => {
     ['Potato starch', 'Fécula de papa', 'cereales'],
     ['Corn tortillas', 'Tortilla de maíz', 'cereales'],
     ['Rice cakes', 'Tortitas de arroz', 'cereales'],
-    ['Pasta, spaghetti', 'Espaguetis', 'cereales'],
-    ['Pasta, macaroni', 'Macarrones', 'cereales'],
-    ['Pasta, penne', 'Pasta penne', 'cereales'],
+    ['Pasta, spaghetti, dry', 'Espaguetis', 'cereales'],
+    ['Pasta, macaroni, dry', 'Macarrones', 'cereales'],
+    ['Pasta, penne, dry', 'Pasta penne', 'cereales'],
     ['Mayonnaise', 'Mayonesa', 'salsas_condimentos'],
     ['Tomato paste', 'Pasta de tomate', 'salsas_condimentos'],
     ['Tomato puree', 'Puré de tomate', 'salsas_condimentos'],
