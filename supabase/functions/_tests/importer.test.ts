@@ -19,6 +19,16 @@ test('adaptador Supabase: transforma filas legacy al contrato V2 y conserva micr
   assert.equal(row.translation_method, 'glossary_v1');
   assert.equal(row.translation_confidence, 0.85);
   assert.deepEqual(row.micronutrients, { iron: 0.4, cholesterol: 55, salt: 0.2 });
+  const offRow = toCatalogV2Payload({
+    id: 'off-12345678', canonical_key: 'off-12345678', name_es: 'Producto',
+    source_id: '12345678', source_dataset: 'open_food_facts', original_language: 'en',
+    review_status: 'pending_review', verification_level: 'unverified',
+    translation_method: 'none', translation_confidence: 0.3, unknown_terms: ['nombre'],
+  });
+  assert.equal(offRow.translation_method, 'none');
+  assert.equal(offRow.translation_confidence, 0.3);
+  assert.equal(offRow.verification_level, 'unverified');
+  assert.deepEqual(offRow.unknown_terms, ['nombre']);
   assert.equal('dataset' in row, false);
   assert.equal('translation_status' in row, false);
   assert.equal('completeness_score' in row, false);
