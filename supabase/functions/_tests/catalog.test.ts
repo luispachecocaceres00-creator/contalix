@@ -274,7 +274,7 @@ test('glosario: lácteos y leches fermentadas', () => {
     ['Cream', 'Crema de leche'],
     ['Sour cream', 'Crema ácida'],
     ['Buttermilk', 'Suero de mantequilla'],
-    ['Kefir', 'Kéfir'],
+    ['Kefir', 'Kéfir fermentado'],
     ['Condensed milk', 'Leche condensada'],
     ['Evaporated milk', 'Leche evaporada'],
     ['Whey', 'Suero de leche'],
