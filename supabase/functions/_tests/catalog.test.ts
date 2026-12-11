@@ -94,6 +94,27 @@ test('clasificador: cortes reconocibles (pechuga, osobuco, chuleta, molleja)', (
   assert.match(classifyUsda({ description: 'Chicken, gizzard, all classes, raw' }).nameEs, /^Molleja de pollo/);
 });
 
+test('clasificador: nuevos cortes habituales de vacuno y cerdo', () => {
+  const cases: Array<[string, RegExp]> = [
+    ['Beef, brisket, separable lean and fat, raw', /^Pecho de vacuno/],
+    ['Beef, chuck, separable lean only, raw', /^Aguja de vacuno/],
+    ['Beef, rib eye steak, separable lean and fat, raw', /^Entrecot de vacuno/],
+    ['Beef, sirloin, separable lean only, raw', /^Solomillo de vacuno/],
+    ['Beef, flank, separable lean and fat, raw', /^Falda de vacuno/],
+    ['Beef, skirt steak, separable lean and fat, raw', /^Entraña de vacuno/],
+    ['Pork, fresh, belly, separable lean and fat, raw', /^Panceta de cerdo/],
+    ['Pork, fresh, jowl, separable lean and fat, raw', /^Papada de cerdo/],
+    ['Pork, fresh, hock, separable lean and fat, raw', /^Codillo de cerdo/],
+    ['Pork, fresh, feet, raw', /^Manitas de cerdo/],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.match(out.nameEs, expected, description);
+    assert.equal(out.category, 'carnes', description);
+  }
+});
+
 test('clasificador: verdura fresca "snap beans" NO es legumbre seca', () => {
   const c = classifyUsda({ description: 'Beans, snap, green, raw' });
   assert.equal(c.preparationState, 'raw');
