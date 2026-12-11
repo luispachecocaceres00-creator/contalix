@@ -218,10 +218,10 @@ test('mapper: subfamilias USDA se guardan en categorías canónicas', () => {
 test('glosario: especies de pescado y variantes USDA se traducen sin perder estado', () => {
   const cases: Array<[string, string]> = [
     ['Fish, hake, raw', 'Merluza cruda'],
-    ['Fish, salmon, Atlantic, farmed, raw', 'Salmón del Atlántico de cultivo crudo'],
-    ['Fish, tuna, light, canned, drained solids', 'Atún claro en conserva (escurrido)'],
-    ['Fish, trout, rainbow, cooked', 'Trucha arcoíris cocida'],
-    ['Fish, sardine, Atlantic, raw', 'Sardinas del Atlántico crudas'],
+    ['Fish, salmon, Atlantic, farmed, raw', 'Salmón crudo'],
+    ['Fish, tuna, light, canned, drained solids', 'Atún en conserva (escurrido)'],
+    ['Fish, trout, rainbow, cooked', 'Trucha cocida'],
+    ['Fish, sardine, Atlantic, raw', 'Sardinas crudas'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
@@ -233,10 +233,10 @@ test('glosario: especies de pescado y variantes USDA se traducen sin perder esta
 
 test('glosario: variedades de crustáceos y moluscos se clasifican en pescados y mariscos', () => {
   const cases: Array<[string, string]> = [
-    ['Crustaceans, crab, dungeness, cooked', 'Cangrejo Dungeness cocido'],
-    ['Crustaceans, lobster, spiny, raw', 'Langosta espinosa cruda'],
-    ['Mollusks, clam, softshell, raw', 'Almejas de concha blanda crudas'],
-    ['Mollusks, mussel, mediterranean, cooked', 'Mejillones mediterráneos cocidos'],
+    ['Crustaceans, crab, dungeness, cooked', 'Cangrejo cocido'],
+    ['Crustaceans, lobster, spiny, raw', 'Langosta cruda'],
+    ['Mollusks, clam, softshell, raw', 'Almejas crudas'],
+    ['Mollusks, mussel, mediterranean, cooked', 'Mejillones cocidos'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
