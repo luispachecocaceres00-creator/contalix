@@ -153,7 +153,8 @@ def ingest_local_legumes(
             for r in rows:
                 fh.write(json.dumps(r, ensure_ascii=False) + "\n")
 
-    if not dry_run and rows and os.environ.get("NUTREMIO_SYNC_LOCAL") == "1":
+    should_sync = not dry_run and os.environ.get("NUTREMIO_SYNC_LOCAL") == "1"
+    if should_sync and rows:
         supabase_url = os.environ.get("SUPABASE_URL", "")
         service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
         if not supabase_url or not service_key:
@@ -169,14 +170,17 @@ def ingest_local_legumes(
             checkpoint_db.conn.commit()
             raise
 
+    reported_imported = len(rows) if dry_run or should_sync else 0
     checkpoint_db.save_checkpoint(
         "local", "local_curated", "legumes_catalog.json",
-        len(foods), True, len(foods), len(rows), duplicates, 0,
+        len(foods), True, len(foods), reported_imported, duplicates, 0,
     )
     return {
         "dataset": "local_curated",
         "processed": len(foods),
-        "imported": len(rows),
+        "prepared": len(rows),
+        "imported": reported_imported,
+        "synced": len(rows) if should_sync else 0,
         "duplicates": duplicates,
         "discarded": 0,
         "errors": 0,
