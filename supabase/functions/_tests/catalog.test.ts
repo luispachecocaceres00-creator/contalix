@@ -279,6 +279,31 @@ test('OFF: categorías se asignan a las 25 categorías canónicas en español', 
   if (water.kind === 'row') assert.equal(water.row.reference_unit, 'ml');
 });
 
+test('OFF: categorías cubren las familias importables del catálogo', () => {
+  const cases: Array<[string, string]> = [
+    ['en:milks', 'lacteos'], ['en:cheeses', 'quesos'], ['en:breads', 'panes'],
+    ['en:flours', 'harinas_panaderia'], ['en:breakfast-cereals', 'cereales_granos'],
+    ['en:pastas', 'pastas'], ['en:meats', 'carnes'], ['en:poultry', 'aves'],
+    ['en:sausages', 'embutidos'], ['en:seafood', 'pescados_mariscos'],
+    ['en:eggs', 'huevos'], ['en:legumes', 'legumbres'], ['en:fruits', 'frutas'],
+    ['en:vegetables', 'verduras'], ['en:nuts', 'frutos_secos_semillas'],
+    ['en:oils', 'aceites_grasas'], ['en:juices', 'jugos'],
+    ['en:carbonated-drinks', 'refrescos'], ['en:diet-sodas', 'bebidas_sin_azucar'],
+    ['en:teas', 'cafe_te_vegetales'], ['en:chocolates', 'dulces_snacks'],
+    ['en:sauces', 'salsas_condimentos'], ['en:frozen-foods', 'congelados_conservas'],
+    ['en:dietary-supplements', 'suplementos'],
+  ];
+  for (const [tag, expected] of cases) {
+    const out = mapOffProduct({
+      code: '7801610001234', product_name_es: 'Producto de prueba', brands: 'Marca', lang: 'es',
+      categories_tags: [tag],
+      nutriments: { 'energy-kcal_100g': 100, proteins_100g: 5, carbohydrates_100g: 10, fat_100g: 4 },
+    });
+    assert.equal(out.kind, 'row', tag);
+    if (out.kind === 'row') assert.equal(out.row.category, expected, tag);
+  }
+});
+
 test('OFF: sodio en g → mg, sal como respaldo, kJ → kcal', () => {
   const o = mapOffProduct({
     code: '7801610001234', product_name_es: 'Coca-Cola', brands: 'Coca-Cola', lang: 'es',
