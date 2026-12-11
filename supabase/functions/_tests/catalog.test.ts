@@ -203,7 +203,7 @@ test('glosario: carnes de caza y aves no habituales internacionales', () => {
     ['Reindeer, raw', 'Reno crudo'],
     ['Caribou, raw', 'Reno crudo'],
     ['Wild boar, raw', 'Jabalí crudo'],
-    ['Ostrich, raw', 'Avestruz cruda'],
+    ['Ostrich, raw', 'Avestruz crudo'],
     ['Emu, raw', 'Emú crudo'],
     ['Pheasant, raw', 'Faisán crudo'],
     ['Alligator, raw', 'Aligátor crudo'],
