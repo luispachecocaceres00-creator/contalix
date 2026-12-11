@@ -180,6 +180,20 @@ begin
         raise exception 'review_status de importación debe ser approved o pending_review';
       end if;
 
+      -- Un FDC ID compartido por semillas curadas representa una referencia proxy.
+      -- No crear una segunda fila USDA: Python aplica la misma regla en su checkpoint.
+      if r->>'source_dataset' <> 'curated_seed'
+         and nullif(r->>'fdc_id','') is not null
+         and exists (
+           select 1 from public.foods curated
+           where curated.source_dataset = 'curated_seed'
+             and curated.fdc_id = (r->>'fdc_id')::integer
+         ) then
+        v_ins_dup := v_ins_dup + 1;
+        v_ids_in := v_ids_in || to_jsonb(r->>'source_id');
+        continue;
+      end if;
+
       -- ¿Existe ya? Por origen, por FDC ID, por id o por clave canónica.
       select f.* into e
       from public.foods f
