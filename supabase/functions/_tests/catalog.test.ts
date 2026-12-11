@@ -506,6 +506,34 @@ test('glosario: frutas y hortalizas adicionales', () => {
   }
 });
 
+test('glosario: frutas tropicales menos comunes y algas comestibles', () => {
+  const cases: Array<[string, string, string]> = [
+    ['Sugar apple, raw', 'Anón crudo', 'frutas'],
+    ['Custard apple, raw', 'Anona cruda', 'frutas'],
+    ['Salak, raw', 'Salak crudo', 'frutas'],
+    ['Santol, raw', 'Santol crudo', 'frutas'],
+    ['Canistel, raw', 'Canistel crudo', 'frutas'],
+    ['Bael, raw', 'Bael crudo', 'frutas'],
+    ['Bilimbi, raw', 'Bilimbi crudo', 'frutas'],
+    ['Rose apple, raw', 'Manzana de agua cruda', 'frutas'],
+    ['Wax jambu, raw', 'Jambú crudo', 'frutas'],
+    ['Breadnut, raw', 'Nuez de pan cruda', 'frutas'],
+    ['Seaweed, wakame, raw', 'Wakame crudo', 'verduras'],
+    ['Seaweed, nori, raw', 'Nori crudo', 'verduras'],
+    ['Seaweed, kelp, raw', 'Kombu crudo', 'verduras'],
+    ['Seaweed, laver, raw', 'Laver crudo', 'verduras'],
+    ['Seaweed, dulse, raw', 'Dulse cruda', 'verduras'],
+    ['Seaweed, spirulina, raw', 'Espirulina cruda', 'verduras'],
+    ['Seaweed, chlorella, raw', 'Clorela cruda', 'verduras'],
+  ];
+  for (const [description, expected, category] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, category, description);
+  }
+});
+
 test('glosario: variedades de chiles y tomates', () => {
   const cases: Array<[string, string]> = [
     ['Peppers, habanero, raw', 'Chile habanero crudo'],
