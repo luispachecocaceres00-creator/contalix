@@ -197,6 +197,26 @@ test('clasificador: amplía alimentos habituales de lácteos, carnes, granos y d
   }
 });
 
+test('glosario: carnes de caza y aves no habituales internacionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Elk, raw', 'Uapití crudo'],
+    ['Reindeer, raw', 'Reno crudo'],
+    ['Caribou, raw', 'Reno crudo'],
+    ['Wild boar, raw', 'Jabalí crudo'],
+    ['Ostrich, raw', 'Avestruz cruda'],
+    ['Emu, raw', 'Emú crudo'],
+    ['Pheasant, raw', 'Faisán crudo'],
+    ['Alligator, raw', 'Aligátor crudo'],
+    ['Kangaroo, raw', 'Canguro crudo'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'carnes', description);
+  }
+});
+
 test('mapper: subfamilias USDA se guardan en categorías canónicas', () => {
   const samples: Array<[string, string]> = [
     ['Cheese, cheddar', 'quesos'],
