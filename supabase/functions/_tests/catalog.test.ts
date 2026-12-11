@@ -2201,3 +2201,40 @@ test('glosario: bebidas y básicos habituales de despensa', () => {
     assert.equal(out.category, category, description);
   }
 });
+
+
+test('glosario: preparaciones habituales de cereales, legumbres, huevos y carnes', () => {
+  const cases: Array<[string, string, string]> = [
+    ['oatmeal, cooked', 'Avena cocida', 'cereales'],
+    ['pancakes', 'Panqueques', 'cereales'],
+    ['waffles', 'Waffles', 'cereales'],
+    ['French toast', 'Tostadas francesas', 'cereales'],
+    ['bagel', 'Bagel', 'cereales'],
+    ['pita bread', 'Pan pita', 'cereales'],
+    ['cornbread', 'Pan de maíz', 'cereales'],
+    ['rice, brown, cooked', 'Arroz integral cocido', 'cereales'],
+    ['rice, white, cooked', 'Arroz blanco cocido', 'cereales'],
+    ['quinoa, cooked', 'Quinua cocida', 'cereales'],
+    ['beans, baked', 'Porotos horneados', 'legumbres'],
+    ['peas, split, cooked', 'Arvejas partidas cocidas', 'legumbres'],
+    ['lentils, canned', 'Lentejas en conserva', 'legumbres'],
+    ['chickpeas, canned', 'Garbanzos en conserva', 'legumbres'],
+    ['tofu, firm', 'Tofu firme', 'legumbres'],
+    ['egg, fried', 'Huevo frito', 'huevos'],
+    ['egg, poached', 'Huevo pochado', 'huevos'],
+    ['egg, scrambled', 'Huevos revueltos', 'huevos'],
+    ['egg, omelet', 'Tortilla de huevo', 'huevos'],
+    ['chicken, breast, roasted', 'Pechuga de pollo asada', 'carnes'],
+    ['turkey, breast, roasted', 'Pechuga de pavo asada', 'carnes'],
+    ['beef, ground, cooked', 'Carne molida de vacuno cocida', 'carnes'],
+    ['pork, ground, cooked', 'Carne molida de cerdo cocida', 'carnes'],
+    ['sausage, pork', 'Salchicha de cerdo', 'carnes'],
+    ['bacon, cooked', 'Tocino cocido', 'carnes'],
+  ];
+  for (const [description, expected, category] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ': ' + out.nameEs);
+    assert.equal(out.category, category, description);
+  }
+});
