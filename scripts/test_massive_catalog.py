@@ -77,6 +77,20 @@ def make_usda_item(
 
 
 class MassiveCatalogTests(unittest.TestCase):
+    def test_v2_import_persists_pending_duplicate_and_error_logs(self):
+        migration = (
+            ROOT_DIR / "supabase" / "migrations"
+            / "202612110003_catalog_v2_import.sql"
+        ).read_text(encoding="utf-8")
+        self.assertGreaterEqual(
+            migration.count("insert into public.food_import_log"),
+            4,
+        )
+        for outcome in ("'pending_review'", "'duplicate'", "'error'"):
+            self.assertIn(outcome, migration)
+        self.assertIn("on conflict (source_dataset, source_id) do update", migration)
+        self.assertIn("delete from public.food_import_log", migration)
+
     def test_v2_import_removes_existing_micronutrient_keys_by_text_array(self):
         migration = (
             ROOT_DIR / "supabase" / "migrations"
