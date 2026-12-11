@@ -317,7 +317,7 @@ export const HEADS: HeadDef[] = [
        'tepary': { es: 'tepari' }, 'scarlet runner': { es: 'ayocote (runner)' },
       'mayocoba': { es: 'mayocoba (peruano)' }, 'peruano': { es: 'peruano (mayocoba)' },
       'anasazi': { es: 'anasazi' }, 'jacob cattle': { es: 'Jacob\'s cattle' },
-      'yellow eye': { es: 'ojo amarillo' }, 'christmas lima': { es: 'lima navideño' },
+      'yellow eye': { es: 'amarillo' }, 'christmas lima': { es: 'lima navideño' },
       'urad': { es: 'urad (frijol negro mungo)' }, 'moth': { es: 'moth (frijol polilla)' },
       'bambara': { es: 'bambara (maní de tierra)' }, 'winged': { es: 'alado' },
       'hyacinth': { es: 'de jacinto (lablab)' }, 'rice bean': { es: 'frijol arroz' },
