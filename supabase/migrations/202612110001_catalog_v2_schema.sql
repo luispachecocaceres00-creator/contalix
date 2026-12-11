@@ -84,7 +84,7 @@ alter table public.foods add constraint foods_preparation_state_check
 -- ------------------------------------------------------------
 alter table public.foods
   add column if not exists review_status text not null default 'approved',
-  add column if not exists verification_level text not null default 'curated',
+  add column if not exists verification_level text not null default 'unverified',
   add column if not exists locked boolean not null default false,
   add column if not exists source_dataset text,
   add column if not exists source_category text,
@@ -225,19 +225,83 @@ create trigger trg_foods_prepare_row
 -- ------------------------------------------------------------
 -- Backfill de filas existentes (las 57 legumbres semilla).
 -- ------------------------------------------------------------
+-- Solo los 57 IDs del catálogo local se consideran semillas curadas.
+-- No asumir que todas las filas preexistentes de foods son semillas: podrían
+-- ser importaciones antiguas o registros añadidos por la aplicación.
 update public.foods
 set source_dataset = case
       when source ilike '%Foundation%' then 'usda_foundation'
       when source ilike '%SR Legacy%'  then 'usda_sr_legacy'
       when source ilike '%FNDDS%'      then 'usda_fndds'
       when source ilike '%CIQUAL%'     then 'ciqual'
-      else 'curated_seed'
+      else 'legacy_unclassified'
     end
 where source_dataset is null;
 
 update public.foods
-set translation_method = 'manual'
-where translation_method is null and verification_level = 'curated';
+set source_dataset = 'curated_seed',
+    verification_level = 'curated',
+    translation_method = coalesce(translation_method, 'manual'),
+    locked = true
+where id = any(array[
+  'lentejas-verdes-secas',
+  'lentejas-verdes-cocidas',
+  'lentejas-pardinas-secas',
+  'lentejas-pardinas-cocidas',
+  'lentejas-marrones-secas',
+  'lentejas-marrones-cocidas',
+  'lentejas-negras-beluga-secas',
+  'lentejas-negras-beluga-cocidas',
+  'lentejas-rojas-secas',
+  'lentejas-rojas-cocidas',
+  'lentejas-amarillas-secas',
+  'lentejas-amarillas-cocidas',
+  'lentejas-germinadas-crudas',
+  'porotos-negros-secos',
+  'porotos-negros-cocidos',
+  'porotos-negros-conserva',
+  'porotos-blancos-secos',
+  'porotos-blancos-cocidos',
+  'porotos-blancos-conserva',
+  'porotos-blancos-great-northern-secos',
+  'porotos-rojos-kidney-secos',
+  'porotos-rojos-kidney-cocidos',
+  'porotos-rojos-kidney-conserva',
+  'porotos-pintos-secos',
+  'porotos-pintos-cocidos',
+  'porotos-pintos-conserva',
+  'porotos-mung-secos',
+  'porotos-mung-cocidos',
+  'brotes-poroto-mung-crudos',
+  'porotos-aduki-secos',
+  'porotos-aduki-cocidos',
+  'porotos-cranberry-tortola-secos',
+  'porotos-cranberry-tortola-cocidos',
+  'porotos-caupi-ojo-negro-secos',
+  'porotos-caupi-ojo-negro-cocidos',
+  'porotos-lima-pallares-inmaduros-crudos',
+  'porotos-refritos-conserva',
+  'garbanzos-secos',
+  'garbanzos-cocidos',
+  'garbanzos-conserva-escurridos',
+  'hummus-garbanzos-preparado',
+  'arvejas-verdes-enteras-crudas',
+  'arvejas-verdes-enteras-cocidas',
+  'arvejas-verdes-congeladas',
+  'arvejas-verdes-conserva-escurridas',
+  'arvejas-verdes-partidas-secas',
+  'arvejas-verdes-partidas-cocidas',
+  'arvejas-amarillas-partidas-secas',
+  'arvejas-amarillas-partidas-cocidas',
+  'soya-grano-seco',
+  'soya-grano-cocido',
+  'edamame-soya-tierna-congelada',
+  'edamame-soya-tierna-cocida',
+  'habas-secas-crudas',
+  'habas-secas-cocidas',
+  'lupinos-altramuces-secos',
+  'lupinos-altramuces-cocidos'
+]::text[]);
 
 -- Fuerza el trigger para rellenar search_document, identity_key, etc.
 update public.foods set name_es = name_es;
@@ -259,7 +323,8 @@ where f.source_dataset is not null
 
 -- Las filas importadas antes de esta migración y aprobadas a mano están
 -- protegidas: el importador solo puede completar nutrientes vacíos.
-update public.foods set locked = true where verification_level = 'curated';
+-- Las semillas curadas se bloquean explícitamente por sus 57 IDs conocidos.
+-- No bloquear indiscriminadamente registros legacy.
 
 -- ------------------------------------------------------------
 -- Índices
