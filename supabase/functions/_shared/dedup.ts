@@ -54,13 +54,13 @@ export interface CatalogCandidate {
 
 // Debe coincidir con public.source_priority() y los importadores Python.
 const DATASET_PRIORITY: Record<string, number> = {
-  local_curated: 100,
-  foundation: 90,
-  sr_legacy: 80,
+  local_curated: 100, curated_seed: 100,
+  foundation: 90, usda_foundation: 90,
+  sr_legacy: 80, usda_sr_legacy: 80,
   ciqual: 75,
-  fndds: 60,
-  openfoodfacts: 40,
-  branded: 30,
+  fndds: 60, usda_fndds: 60,
+  openfoodfacts: 40, open_food_facts: 40,
+  branded: 30, usda_branded: 30,
 };
 
 function normText(s: string | null | undefined): string {
