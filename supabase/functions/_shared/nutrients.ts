@@ -420,6 +420,8 @@ export function extractNutrition(foodNutrients: unknown[]): ExtractedNutrition {
       rec.nutrientId = USDA_NUMBER_TO_ID[number];
     }
     if (number === '324' && Number(rec.nutrientId ?? nested.id) === 1110) {
+      // USDA nutrient 1110 is vitamin D in IU; the normalized catalog stores µg.
+      rec.nutrientId = 1114;
       const amount = Number(rec.amount ?? rec.value);
       if (Number.isFinite(amount) && String(rec.unitName ?? nested.unitName ?? '').toLowerCase() === 'iu') {
         rec.amount = amount / 40;
