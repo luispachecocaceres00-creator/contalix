@@ -197,6 +197,21 @@ test('clasificador: amplía alimentos habituales de lácteos, carnes, granos y d
   }
 });
 
+test('glosario: variedades de lentejas por color', () => {
+  const cases: Array<[string, string]> = [
+    ['Lentils, red, dry', 'Lentejas rojas secas (crudas)'],
+    ['Lentils, green, dry', 'Lentejas verdes secas (crudas)'],
+    ['Lentils, black, dry', 'Lentejas negras secas (crudas)'],
+    ['Lentils, yellow, dry', 'Lentejas amarillas secas (crudas)'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'legumbres', description);
+  }
+});
+
 test('glosario: yogures y lácteos fermentados internacionales', () => {
   const cases: Array<[string, string]> = [
     ['Yogurt, Greek', 'Yogur griego'],
