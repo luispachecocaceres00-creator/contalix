@@ -321,5 +321,6 @@ test('API: validación de entrada de búsqueda', () => {
   const p = parseSearchBody({ query: 'x'.repeat(500), category: "carnes'; drop table", states: ['raw', 'hack', 'cooked'], limit: 9999, offset: -5 });
   assert.equal(p.query.length, 120); assert.equal(p.category, null); assert.deepEqual(p.states, ['raw', 'cooked']);
   assert.equal(p.limit, 100); assert.equal(p.offset, 0);
+  assert.deepEqual(parseSearchBody({ query: 'lentejas', states: ['unknown'] }).states, ['unknown']);
   assert.throws(() => parseSearchBody(null));
 });
