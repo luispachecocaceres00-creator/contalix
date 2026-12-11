@@ -132,6 +132,7 @@ export function mapOffProduct(p: OffProduct): OffOutcome {
   const display = name || nameAny;
   const liquid = tags.some((tag) => [
     'en:beverages', 'en:waters', 'en:juices', 'en:carbonated-drinks', 'en:sodas',
+    'en:diet-sodas', 'en:sugar-free-beverages',
     'en:plant-based-beverages', 'en:teas', 'en:coffees',
   ].includes(tag));
   const row: Record<string, unknown> = {
