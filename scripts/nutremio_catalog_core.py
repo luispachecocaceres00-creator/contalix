@@ -371,7 +371,7 @@ def classify_food(
         return ("suplementos", "proteina" if ("protein" in desc or "proteina" in desc) else "suplemento_nutricional", default_type, False, None)
 
     if re.search(r"\b(pizza|hamburger|burger|hamburguesa|cheeseburger|sandwich|burrito|taco|quesadilla|empanada|casserole|stew|guiso|cazuela|paella|risotto|soup|sopa|pot pie|entree|ready meal|plato preparado)\b", desc):
-        return ("comidas_preparadas", "sin_clasificar", "branded" if is_branded else "generic", False, None)
+        return ("comidas_preparadas", "plato_preparado", "branded" if is_branded else "prepared_food", False, None)
 
     if re.search(r"\b(cheese|queso|quesillo|cheddar|mozzarella|parmesan|parmesano|feta|gouda|brie|camembert|ricotta|cottage cheese|roquefort|manchego|provolone|emmental|gruyere|chanco|gauda|mascarpone|cream cheese|queso crema|queso fresco)\b", combined):
         sub = "queso_fresco_blando" if re.search(r"\b(fresco|quesillo|ricotta|cottage|crema|mascarpone|mozzarella)\b", combined) else (
@@ -448,7 +448,7 @@ def classify_food(
     if re.search(r"\b(tomato|tomate|potato|papa|patata|sweet potato|camote|onion|cebolla|garlic|ajo|carrot|zanahoria|lettuce|lechuga|spinach|espinaca|broccoli|brocoli|cauliflower|coliflor|cabbage|repollo|zucchini|pumpkin|zapallo|cucumber|pepino|pimiento|eggplant|berenjena|celery|apio|asparagus|mushroom|champinon|artichoke|chard|kale|vegetables and vegetable products|vegetables)\b", combined):
         return ("verduras", "verdura", default_type, False, None)
 
-    return ("comidas_preparadas", "plato_preparado", "branded" if is_branded else "prepared_food", False, None)
+    return ("comidas_preparadas", "sin_clasificar", "branded" if is_branded else "generic", False, None)
 
 
 def extract_preparation_state(text: str, category: str, is_branded: bool = False) -> str:
