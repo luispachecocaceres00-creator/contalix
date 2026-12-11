@@ -474,7 +474,7 @@ export const HEADS: HeadDef[] = [
       'scallop': { es: 'Ostiones', g: 'm', n: 'p', syn: ['ostión', 'vieiras'] },
       'squid, mixed species': { es: 'Calamar', g: 'm', n: 's', syn: ['calamares'] },
       'squid': { es: 'Calamar', g: 'm', n: 's', syn: ['calamares'] },
-      'octopus, common': { es: 'Pulpo', g: 'm', n: 's },
+      'octopus, common': { es: 'Pulpo', g: 'm', n: 's' },
       'octopus': { es: 'Pulpo', g: 'm', n: 's' },
       'cuttlefish': { es: 'Jibia', g: 'f', n: 's', syn: ['sepia'] },
       'jibia': { es: 'Jibia', g: 'f', n: 's' },
