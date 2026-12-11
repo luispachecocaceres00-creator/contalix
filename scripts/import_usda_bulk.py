@@ -317,7 +317,7 @@ def run_usda_import(
     dry_run: bool = False,
     output_jsonl: Path | None = None,
     discarded_log: Path | None = None,
-    rate_limit_delay: float = 0.25,
+    rate_limit_delay: float = 3.7,
 ) -> dict[str, Any]:
     supabase_url = os.environ.get("SUPABASE_URL", "")
     service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
