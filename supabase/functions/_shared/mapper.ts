@@ -30,6 +30,28 @@ export type MapOutcome =
   | { kind: 'row'; row: Record<string, unknown>; status: 'approved' | 'pending_review'; reason?: string; unknownTerms: string[] }
   | { kind: 'rejected'; reason: string; unknownTerms: string[] };
 
+// El glosario usa familias internas más específicas que las 25 categorías
+// visibles de Nutremio. Normalizamos aquí para que ninguna importación cree
+// categorías paralelas que el buscador y la interfaz no muestran.
+export function canonicalFoodCategory(category: string, subcategory: string): string {
+  if (category === 'cereales') return 'cereales_granos';
+  if (category === 'hongos' || category === 'tuberculos_raices') return 'verduras';
+  if (category === 'hierbas_especias') return 'salsas_condimentos';
+  if (category === 'otros_ingredientes') {
+    return /cacao|endulzante|azucar|miel/i.test(subcategory) ? 'dulces_snacks' : 'salsas_condimentos';
+  }
+  if (category === 'bebidas') {
+    if (/jugo/i.test(subcategory)) return 'jugos';
+    if (/alcohol/i.test(subcategory)) return 'otros';
+    return 'cafe_te_vegetales';
+  }
+  if (category === 'carnes') {
+    if (/pollo|pavo|pato|ganso|codorniz/i.test(subcategory)) return 'aves';
+    if (/embutido/i.test(subcategory)) return 'embutidos';
+  }
+  return category;
+}
+
 function categoryText(f: UsdaFoodDetail): string | undefined {
   if (typeof f.foodCategory === 'string') return f.foodCategory;
   return f.foodCategory?.description ?? f.wweiaFoodCategory?.wweiaFoodCategoryDescription;
@@ -67,7 +89,7 @@ export function mapUsdaFood(f: UsdaFoodDetail, datasetKey: string): MapOutcome {
     food_type: cls.foodType,
     popularity_score: 0,
     is_recipe: false,
-    category: cls.category,
+    category: canonicalFoodCategory(cls.category, cls.subcategory),
     subcategory: cls.subcategory,
     variety: cls.variety,
     preparation_state: cls.preparationState,
