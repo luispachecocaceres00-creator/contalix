@@ -2058,6 +2058,25 @@ test('glosario: aceites vegetales adicionales', () => {
   }
 });
 
+test('glosario: bayas y frutos pequeños adicionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Bilberries, raw', 'Arándano silvestre europeo'],
+    ['Dewberries, raw', 'Zarzamora rastrera'],
+    ['Marionberries, raw', 'Mora marion'],
+    ['Tayberries, raw', 'Tayberry'],
+    ['Salmonberries, raw', 'Frambuesa de Alaska'],
+    ['Juneberries, raw', 'Baya de junio'],
+    ['Buffalo berries, raw', 'Baya de búfalo'],
+    ['Sea buckthorn berries, raw', 'Espino amarillo'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ': ' + out.nameEs);
+    assert.equal(out.category, 'frutas', description);
+  }
+});
+
 test('API: validación de entrada de búsqueda', () => {
   assert.deepEqual(parseSearchBody({ query: '  pollo  ' }), { query: 'pollo', category: null, states: null, limit: 40, offset: 0 });
   const p = parseSearchBody({ query: 'x'.repeat(500), category: "carnes'; drop table", states: ['raw', 'hack', 'cooked'], limit: 9999, offset: -5 });
