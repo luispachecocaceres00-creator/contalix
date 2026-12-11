@@ -2412,3 +2412,20 @@ test('glosario: jugos y néctares de frutas adicionales', () => {
     assert.equal(out.category, 'bebidas', description);
   }
 });
+
+
+test('glosario: fiambres y embutidos internacionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Bologna, beef', 'Mortadela de vacuno'],
+    ['Mortadella', 'Mortadela'],
+    ['Pastrami', 'Pastrami'],
+    ['Pepperoni', 'Pepperoni'],
+    ['Prosciutto', 'Prosciutto'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ': ' + out.nameEs);
+    assert.equal(out.category, 'carnes', description);
+  }
+});
