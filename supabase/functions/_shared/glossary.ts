@@ -385,7 +385,7 @@ export const HEADS: HeadDef[] = [
   ...veg(['green onions', 'scallions'], 'Cebollín', 'm', 'cebollín', ['cebolla de verdeo', 'cebolleta']),
   ...veg(['shallots'], 'Chalota', 'f', 'chalota', ['escalonia']),
   ...veg(['chives'], 'Cebollino', 'm', 'cebollino', ['ciboulette']),
-  ...veg(['bamboo shoots'], 'Brotes de bambú', 'm', 'brotes de bambú'),
+  ...veg(['bamboo shoots'], 'Brotes de bambú', 'm', 'brotes de bambú', [], 'p'),
   ...veg(['hearts of palm'], 'Palmito', 'm', 'palmito'),
 
   // Hortalizas adicionales y variedades habituales
@@ -423,7 +423,7 @@ export const HEADS: HeadDef[] = [
   ...veg(['sprouts, alfalfa'], 'Brotes de alfalfa', 'm', 'brotes', [], 'p'),
   ...veg(['sprouts, mung bean'], 'Brotes de frijol mungo', 'm', 'brotes', ['brotes de soya verde']),
   ...veg(['bean sprouts'], 'Brotes de frijol', 'm', 'brotes', ['dientes de frijol']),
-  ...veg(['bamboo shoots, canned'], 'Brotes de bambú en conserva', 'm', 'brotes de bambú'),
+  ...veg(['bamboo shoots, canned'], 'Brotes de bambú en conserva', 'm', 'brotes de bambú', [], 'p'),
   ...veg(['japanese radish'], 'Daikon', 'm', 'rábano', ['rábano japonés']),
   ...veg(['horseradish'], 'Rábano picante', 'm', 'rábano', ['rábano rusticano']),
   ...veg(['rutabaga'], 'Nabo sueco', 'm', 'nabo', ['colinabo sueco']),
