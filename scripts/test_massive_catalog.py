@@ -125,7 +125,7 @@ class MassiveCatalogTests(unittest.TestCase):
 
     def test_python_categories_match_flutter_catalog_ids(self):
         dart_catalog = (ROOT_DIR / "lib" / "domain" / "food_catalog.dart").read_text(encoding="utf-8")
-        flutter_ids = set(re.findall(r"FoodCategoryOption\\(id: '([^']+)'", dart_catalog))
+        flutter_ids = set(re.findall(r"FoodCategoryOption\(id: '([^']+)'", dart_catalog))
         python_ids = {category["id"] for category in CATEGORIES}
         self.assertEqual(python_ids, flutter_ids)
 
