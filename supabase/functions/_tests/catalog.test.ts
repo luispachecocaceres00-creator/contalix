@@ -770,6 +770,17 @@ test('glosario: hierbas frescas internacionales', () => {
     assert.equal(out.category, 'hierbas_especias', description);
   }
 });
+test('glosario: evita colisiones entre platos, embutidos y tubérculos', () => {
+  const hotDog = classifyUsda({ description: 'Hot dog' });
+  assert.equal(hotDog.status, 'approved');
+  assert.equal(hotDog.nameEs, 'Perro caliente');
+  assert.equal(hotDog.category, 'comidas_preparadas');
+
+  const celeriac = classifyUsda({ description: 'Celeriac, raw' });
+  assert.equal(celeriac.status, 'approved');
+  assert.equal(celeriac.category, 'tuberculos_raices');
+});
+
 test('glosario: vainilla y semillas de mostaza', () => {
   const cases: Array<[string, string]> = [
     ['Vanilla extract', 'Extracto de vainilla'],
