@@ -110,10 +110,15 @@ export function mapOffProduct(p: OffProduct): OffOutcome {
   if (!isSpanish) reasons.push('nombre_no_confirmado_en_espanol');
   if (!brand) reasons.push('sin_marca');
   if (!q.ok) reasons.push(...q.issues);
-  const status: 'approved' | 'pending_review' = reasons.length === 0 ? 'approved' : 'pending_review';
 
-  let category = 'otros_productos', sub = 'productos';
-  for (const [tag, c, s] of CATEGORY_MAP) { if (tags.includes(tag)) { category = c; sub = s; break; } }
+  // No se aprueba un producto con una categoría ajena al catálogo de Nutremio.
+  let category = 'comidas_preparadas', sub = 'sin_clasificar';
+  let categoryMatched = false;
+  for (const [tag, c, s] of CATEGORY_MAP) {
+    if (tags.includes(tag)) { category = c; sub = s; categoryMatched = true; break; }
+  }
+  if (!categoryMatched) reasons.push('categoria_no_clasificada');
+  const status: 'approved' | 'pending_review' = reasons.length === 0 ? 'approved' : 'pending_review';
 
   const display = name || nameAny;
   const liquid = tags.includes('en:beverages');
