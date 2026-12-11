@@ -1017,6 +1017,7 @@ export const HEADS: HeadDef[] = [
       'clam, blood': { es: 'Almeja sanguínea', g: 'f', n: 's' },
       'clam, venus': { es: 'Almeja venus', g: 'f', n: 's' },
       'clam, surf, Atlantic': { es: 'Almeja de surf atlántica', g: 'f', n: 's' },
+      'clam, surf': { es: 'Almeja de surf', g: 'f', n: 's' },
       'oyster, kumamoto': { es: 'Ostra kumamoto', g: 'f', n: 's' },
       'oyster, olympia': { es: 'Ostra Olympia', g: 'f', n: 's' },
       'mussel, horse': { es: 'Mejillón caballo', g: 'm', n: 's' },
