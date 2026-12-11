@@ -325,6 +325,22 @@ test('glosario: variedades de lentejas por color', () => {
   }
 });
 
+test('glosario: leches de distintas especies', () => {
+  const cases: Array<[string, string]> = [
+    ['Milk, goat', 'Leche de cabra'],
+    ['Milk, sheep', 'Leche de oveja'],
+    ['Milk, buffalo', 'Leche de búfala'],
+    ['Milk, camel', 'Leche de camella'],
+    ['Lactose-free milk', 'Leche sin lactosa'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'lacteos', description);
+  }
+});
+
 test('glosario: yogures y lácteos fermentados internacionales', () => {
   const cases: Array<[string, string]> = [
     ['Yogurt, Greek', 'Yogur griego'],
