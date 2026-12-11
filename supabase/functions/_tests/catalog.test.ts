@@ -132,6 +132,8 @@ test('clasificador: cortes adicionales de pollo y pavo', () => {
     ['Chicken, broilers or fryers, back, meat only, raw', /^Espalda de pollo/],
     ['Turkey, neck, meat only, raw', /^Cuello de pavo/],
     ['Turkey, skin, raw', /^Piel de pavo/],
+    ['Turkey, ground, raw', /^Pavo molido/],
+    ['Turkey, giblets, raw', /^Menudencias de pavo/],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
