@@ -137,6 +137,11 @@ class MassiveCatalogTests(unittest.TestCase):
         self.assertEqual(api_page_checkpoint(4, 100, 100, False), (4, False, True))
         self.assertEqual(api_page_checkpoint(4, 40, 40, True), (4, True, True))
 
+    def test_migration_versions_are_unique(self):
+        migration_dir = ROOT_DIR / "supabase" / "migrations"
+        versions = [path.name.split("_", 1)[0] for path in migration_dir.glob("*.sql")]
+        self.assertEqual(len(versions), len(set(versions)), "Duplicate Supabase migration versions found")
+
     def test_python_categories_match_flutter_catalog_ids(self):
         dart_catalog = (ROOT_DIR / "lib" / "domain" / "food_catalog.dart").read_text(encoding="utf-8")
         flutter_ids = set(re.findall(r"FoodCategoryOption\(id: '([^']+)'", dart_catalog))
