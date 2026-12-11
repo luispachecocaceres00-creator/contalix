@@ -235,6 +235,19 @@ test('OFF: sodio en g → mg, sal como respaldo, kJ → kcal', () => {
   assert.ok(Math.abs(r.calories - 43.02) < 0.05); assert.equal(r.micronutrients.sodium, 4);
   assert.equal(r.micronutrients.salt, 0.01);
 });
+test('OFF: product_name_es con texto inglés residual queda pendiente', () => {
+  const out = mapOffProduct({
+    code: '7801610009998', product_name_es: 'Whole milk', product_name: 'Whole milk',
+    brands: 'Marca', lang: 'en', categories_tags: ['en:milks'],
+    nutriments: { 'energy-kcal_100g': 60, proteins_100g: 3, carbohydrates_100g: 4, fat_100g: 3 },
+  });
+  assert.equal(out.kind, 'row');
+  if (out.kind !== 'row') return;
+  assert.equal(out.status, 'pending_review');
+  assert.equal(out.row.translation_method, 'none');
+  assert.equal(out.row.translation_confidence, 0.3);
+});
+
 test('OFF: product_name_es con idioma original distinto conserva su procedencia traducida', () => {
   const out = mapOffProduct({
     code: '7801610009999', product_name_es: 'Queso semiduro', product_name: 'Semi-hard cheese',
