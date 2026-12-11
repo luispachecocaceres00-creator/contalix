@@ -1248,7 +1248,7 @@ test('glosario: variedades adicionales de frijoles', () => {
     ['Beans, mayocoba, mature seeds, raw', 'Frijoles mayocoba (peruano) secos (crudos)'],
     ['Beans, anasazi, mature seeds, raw', 'Frijoles anasazi secos (crudos)'],
     ['Beans, jacob cattle, mature seeds, raw', "Frijoles Jacob's cattle secos (crudos)"],
-    ['Beans, yellow eye, mature seeds, raw', 'Frijoles ojo amarillo secos (crudos)'],
+    ['Beans, yellow eye, mature seeds, raw', 'Frijoles amarillos secos (crudos)'],
     ['Beans, urad, mature seeds, raw', 'Frijoles urad (frijol negro mungo) secos (crudos)'],
     ['Beans, moth, mature seeds, raw', 'Frijoles moth (frijol polilla) secos (crudos)'],
     ['Beans, bambara, mature seeds, raw', 'Frijoles bambara (maní de tierra) secos (crudos)'],
