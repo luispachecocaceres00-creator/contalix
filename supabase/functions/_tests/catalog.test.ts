@@ -198,6 +198,22 @@ test('clasificador: amplía alimentos habituales de lácteos, carnes, granos y d
   }
 });
 
+test('glosario: cremas untables de frutos secos y frutas', () => {
+  const cases: Array<[string, string]> = [
+    ['Almond butter', 'Crema de almendras'],
+    ['Cashew butter', 'Crema de anacardos'],
+    ['Sunflower seed butter', 'Crema de semillas de girasol'],
+    ['Hazelnut cocoa spread', 'Crema de avellanas y cacao'],
+    ['Apple butter', 'Mantequilla de manzana'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'dulces_snacks', description);
+  }
+});
+
 test('glosario: snacks salados internacionales', () => {
   const cases: Array<[string, string]> = [
     ['Rice cakes', 'Tortitas de arroz'],
