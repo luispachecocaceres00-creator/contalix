@@ -312,7 +312,8 @@ export const HEADS: HeadDef[] = [
   ...fruit(['tamarind'], 'Tamarindo', 'm', 'tamarindo'),
   ...fruit(['soursop', 'guanabana'], 'Guanábana', 'f', 'guanábana', ['graviola']),
   ...fruit(['cherimoya', 'custard apple'], 'Chirimoya', 'f', 'chirimoya'),
-  ...fruit(['gooseberries'], 'Grosella espinosa', 'f', 'grosella', ['uchuva', 'aguaymanto']),
+  ...fruit(['gooseberries'], 'Grosella espinosa', 'f', 'grosella'),
+  ...fruit(['cape gooseberries', 'goldenberries'], 'Uchuva', 'f', 'uchuva', ['aguaymanto', 'uvilla']),
   ...fruit(['currants'], 'Grosella', 'f', 'grosella', ['zarzaparrilla']),
   ...fruit(['elderberries'], 'Baya de saúco', 'f', 'saúco'),
 
