@@ -512,8 +512,8 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('whey'), es: 'Suero de leche', g: 'm', n: 's', cat: 'lacteos', sub: 'suero', defaultState: 'as_sold' }),
 
   // Granos enteros y maíz seco (el maíz dulce ya se clasifica como verdura).
-  H({ keys: keys('corn'), es: 'Maíz', g: 'm', n: 's', cat: 'cereales_granos', sub: 'maíz', rawIsDry: true, syn: ['choclo seco', 'grano de maíz'] }),
-  H({ keys: keys('wheat'), es: 'Trigo', g: 'm', n: 's', cat: 'cereales_granos', sub: 'trigo', rawIsDry: true }),
+  H({ keys: keys('corn'), es: 'Maíz', g: 'm', n: 's', cat: 'cereales_granos', sub: 'maíz', rawIsDry: true, defaultState: 'dry_raw', syn: ['choclo seco', 'grano de maíz'] }),
+  H({ keys: keys('wheat'), es: 'Trigo', g: 'm', n: 's', cat: 'cereales_granos', sub: 'trigo', rawIsDry: true, defaultState: 'dry_raw' }),
 
   // Carnes y vísceras que suelen aparecer como alimentos independientes.
   H({ keys: keys('bison'), es: 'Bisonte', g: 'm', n: 's', cat: 'carnes', sub: 'bisonte' }),
