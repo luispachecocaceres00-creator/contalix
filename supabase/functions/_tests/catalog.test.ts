@@ -807,6 +807,21 @@ test('glosario: proteínas vegetales texturizadas y seitán', () => {
   }
 });
 
+test('glosario: endulzantes y azúcares adicionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Syrups, agave', 'Jarabe de agave'],
+    ['Syrups, corn', 'Jarabe de maíz'],
+    ['Sugars, powdered', 'Azúcar glas'],
+    ['Sugars, turbinado', 'Azúcar turbinado'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'otros_ingredientes', description);
+  }
+});
+
 test('glosario: levadura nutricional y agentes leudantes', () => {
   const cases: Array<[string, string]> = [
     ['Yeast, nutritional', 'Levadura nutricional'],
