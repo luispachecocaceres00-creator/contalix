@@ -62,7 +62,8 @@ def fetch_off_page(
     if category_tag:
         params["categories_tags"] = category_tag
     if countries_tag:
-        params["countries_tags"] = countries_tag
+        # El endpoint v2 documenta el filtro localizado countries_tags_en.
+        params["countries_tags_en"] = countries_tag
 
     url = f"{OFF_SEARCH_URL}?{urllib.parse.urlencode(params)}"
     for attempt in range(max_retries + 1):
@@ -209,7 +210,7 @@ def run_openfoodfacts_import(
     input_path: Path | None,
     checkpoint_db: LocalCheckpointDB,
     category_tag: str | None = None,
-    countries_tag: str | None = "en:spain,en:chile,en:mexico,en:argentina,en:colombia,en:peru",
+    countries_tag: str | None = "spain,chile,mexico,argentina,colombia,peru",
     batch_size: int = 200,
     max_items: int | None = None,
     resume: bool = True,
@@ -404,7 +405,7 @@ def main() -> None:
     parser.add_argument("--mode", choices=["api", "bulk-jsonl"], default="api")
     parser.add_argument("--input", type=Path, help="Ruta a openfoodfacts-products.jsonl.gz o .jsonl")
     parser.add_argument("--category-tag", type=str, default=None)
-    parser.add_argument("--countries-tag", type=str, default="en:spain,en:chile,en:mexico,en:argentina,en:colombia,en:peru")
+    parser.add_argument("--countries-tag", type=str, default="spain,chile,mexico,argentina,colombia,peru")
     parser.add_argument("--batch-size", type=int, default=100)
     parser.add_argument("--max-items", type=int, default=None)
     parser.add_argument("--no-resume", action="store_true")
