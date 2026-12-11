@@ -1230,15 +1230,15 @@ test('glosario: variedades internacionales de frijoles', () => {
 
 test('glosario: variedades adicionales de frijoles', () => {
   const cases: Array<[string, string]> = [
-    ['Beans, mayocoba', 'Frijoles mayocoba (peruano)'],
-    ['Beans, anasazi', 'Frijoles anasazi'],
-    ['Beans, jacob cattle', "Frijoles Jacob's cattle"],
-    ['Beans, yellow eye', 'Frijoles ojo amarillo'],
-    ['Beans, urad', 'Frijoles urad (frijol negro mungo)'],
-    ['Beans, moth', 'Frijoles moth (frijol polilla)'],
-    ['Beans, bambara', 'Frijoles bambara (maní de tierra)'],
-    ['Beans, winged', 'Frijoles alados'],
-    ['Beans, hyacinth', 'Frijoles de jacinto (lablab)'],
+    ['Beans, mayocoba, mature seeds, raw', 'Frijoles mayocoba (peruano) secos (crudos)'],
+    ['Beans, anasazi, mature seeds, raw', 'Frijoles anasazi secos (crudos)'],
+    ['Beans, jacob cattle, mature seeds, raw', "Frijoles Jacob's cattle secos (crudos)"],
+    ['Beans, yellow eye, mature seeds, raw', 'Frijoles ojo amarillo secos (crudos)'],
+    ['Beans, urad, mature seeds, raw', 'Frijoles urad (frijol negro mungo) secos (crudos)'],
+    ['Beans, moth, mature seeds, raw', 'Frijoles moth (frijol polilla) secos (crudos)'],
+    ['Beans, bambara, mature seeds, raw', 'Frijoles bambara (maní de tierra) secos (crudos)'],
+    ['Beans, winged, mature seeds, raw', 'Frijoles alados secos (crudos)'],
+    ['Beans, hyacinth, mature seeds, raw', 'Frijoles de jacinto (lablab) secos (crudos)'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
