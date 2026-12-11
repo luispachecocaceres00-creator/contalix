@@ -26,11 +26,11 @@ const EXCLUDED_CATEGORY_TAGS = [
 
 const CATEGORY_MAP: Array<[string, string, string]> = [
   // Bebidas específicas primero; la etiqueta genérica queda como último respaldo.
-  ['en:carbonated-drinks', 'refrescos', 'gaseosas'], ['en:sodas', 'refrescos', 'gaseosas'],
+  ['en:carbonated-drinks', 'refrescos', 'gaseosas'], ['en:soft-drinks', 'refrescos', 'refrescos'], ['en:sodas', 'refrescos', 'gaseosas'],
   ['en:waters', 'bebidas_sin_azucar', 'aguas'], ['en:diet-sodas', 'bebidas_sin_azucar', 'gaseosas sin azúcar'],
-  ['en:sugar-free-beverages', 'bebidas_sin_azucar', 'bebidas sin azúcar'], ['en:juices', 'jugos', 'jugos'],
-  ['en:plant-based-beverages', 'cafe_te_vegetales', 'bebidas vegetales'],
-  ['en:teas', 'cafe_te_vegetales', 'té'], ['en:coffees', 'cafe_te_vegetales', 'café'],
+  ['en:sugar-free-beverages', 'bebidas_sin_azucar', 'bebidas sin azúcar'], ['en:juices', 'jugos', 'jugos'], ['en:fruit-juices', 'jugos', 'jugos de fruta'], ['en:juices-and-nectars', 'jugos', 'jugos y néctares'],
+  ['en:plant-based-beverages', 'cafe_te_vegetales', 'bebidas vegetales'], ['en:plant-milks', 'cafe_te_vegetales', 'bebidas vegetales'], ['en:vegetable-milks', 'cafe_te_vegetales', 'bebidas vegetales'],
+  ['en:teas', 'cafe_te_vegetales', 'té'], ['en:herbal-teas', 'cafe_te_vegetales', 'infusiones'], ['en:coffees', 'cafe_te_vegetales', 'café'],
   ['en:beverages', 'refrescos', 'bebidas'],
   ['en:cheeses', 'quesos', 'quesos'], ['en:cheese', 'quesos', 'queso'],
   ['en:yogurts', 'lacteos', 'yogur'], ['en:milks', 'lacteos', 'leche'],
@@ -41,8 +41,8 @@ const CATEGORY_MAP: Array<[string, string, string]> = [
   ['en:meats', 'carnes', 'carnes'], ['en:meat', 'carnes', 'carne'],
   ['en:fish', 'pescados_mariscos', 'pescados'], ['en:seafood', 'pescados_mariscos', 'mariscos'],
   ['en:breads', 'panes', 'pan'], ['en:bread', 'panes', 'pan'],
-  ['en:flours', 'harinas_panaderia', 'harinas'], ['en:flour', 'harinas_panaderia', 'harina'],
-  ['en:breakfast-cereals', 'cereales_granos', 'cereales'],
+  ['en:flours', 'harinas_panaderia', 'harinas'], ['en:whole-grain-flours', 'harinas_panaderia', 'harinas integrales'], ['en:flour', 'harinas_panaderia', 'harina'],
+  ['en:breakfast-cereals', 'cereales_granos', 'cereales'], ['en:cereals', 'cereales_granos', 'cereales'], ['en:rices', 'cereales_granos', 'arroces'], ['en:oats', 'cereales_granos', 'avena'],
   ['en:cereals-and-potatoes', 'cereales_granos', 'cereales y granos'],
   ['en:pastas', 'pastas', 'pastas'], ['en:pasta', 'pastas', 'pasta'],
   ['en:legumes', 'legumbres', 'legumbres'], ['en:legume', 'legumbres', 'legumbre'],
@@ -53,7 +53,7 @@ const CATEGORY_MAP: Array<[string, string, string]> = [
   ['en:vegetable', 'verduras', 'verdura'], ['en:leafy-vegetables', 'verduras', 'hojas verdes'],
   ['en:nuts', 'frutos_secos_semillas', 'frutos secos'], ['en:seeds', 'frutos_secos_semillas', 'semillas'],
   ['en:snacks', 'dulces_snacks', 'snacks'], ['en:biscuits', 'dulces_snacks', 'galletas'],
-  ['en:chocolates', 'dulces_snacks', 'chocolates'], ['en:desserts', 'dulces_snacks', 'postres'],
+  ['en:chocolates', 'dulces_snacks', 'chocolates'], ['en:chocolate-products', 'dulces_snacks', 'chocolates'], ['en:desserts', 'dulces_snacks', 'postres'],
   ['en:ice-creams', 'dulces_snacks', 'helados'],
   ['en:oils', 'aceites_grasas', 'aceites'], ['en:vegetable-oils', 'aceites_grasas', 'aceites vegetales'],
   ['en:fats', 'aceites_grasas', 'grasas'], ['en:butters', 'aceites_grasas', 'mantequillas'],
@@ -61,7 +61,7 @@ const CATEGORY_MAP: Array<[string, string, string]> = [
   ['en:canned-foods', 'congelados_conservas', 'conservas'],
   ['en:sauces', 'salsas_condimentos', 'salsas'], ['en:condiments', 'salsas_condimentos', 'condimentos'],
   ['en:spices', 'salsas_condimentos', 'especias'], ['en:herbs', 'salsas_condimentos', 'hierbas'],
-  ['en:dietary-supplements', 'suplementos', 'suplementos'], ['en:eggs', 'huevos', 'huevos'], ['en:egg', 'huevos', 'huevo'],
+  ['en:dietary-supplements', 'suplementos', 'suplementos'], ['en:protein-powders', 'suplementos', 'proteínas en polvo'], ['en:protein-supplements', 'suplementos', 'suplementos proteicos'], ['en:nutritional-supplements', 'suplementos', 'suplementos nutricionales'], ['en:eggs', 'huevos', 'huevos'], ['en:egg', 'huevos', 'huevo'],
 ];
 
 export interface OffProduct {
