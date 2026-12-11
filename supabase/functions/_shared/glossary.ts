@@ -153,6 +153,11 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('turkey, breast, roasted'), es: 'Pechuga de pavo asada', g: 'f', n: 's', cat: 'carnes', sub: 'pavo', type: 'prepared_food', defaultState: 'as_sold' }),
   H({ keys: keys('beef, ground, cooked'), es: 'Carne molida de vacuno cocida', g: 'f', n: 's', cat: 'carnes', sub: 'vacuno', type: 'prepared_food', defaultState: 'as_sold' }),
   H({ keys: keys('pork, ground, cooked'), es: 'Carne molida de cerdo cocida', g: 'f', n: 's', cat: 'carnes', sub: 'cerdo', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('bologna, beef'), es: 'Mortadela de vacuno', g: 'f', n: 's', cat: 'carnes', sub: 'fiambres', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('mortadella'), es: 'Mortadela', g: 'f', n: 's', cat: 'carnes', sub: 'fiambres', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('pastrami'), es: 'Pastrami', g: 'm', n: 's', cat: 'carnes', sub: 'fiambres', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('pepperoni'), es: 'Pepperoni', g: 'm', n: 's', cat: 'carnes', sub: 'embutidos', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('prosciutto'), es: 'Prosciutto (jamón curado italiano)', g: 'm', n: 's', cat: 'carnes', sub: 'jamones curados', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('sausage, pork'), es: 'Salchicha de cerdo', g: 'f', n: 's', cat: 'carnes', sub: 'embutidos', type: 'prepared_food', defaultState: 'as_sold' }),
   H({ keys: keys('bacon, cooked'), es: 'Tocino cocido', g: 'm', n: 's', cat: 'carnes', sub: 'embutidos', type: 'prepared_food', defaultState: 'as_sold' }),
 
