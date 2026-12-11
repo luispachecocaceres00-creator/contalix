@@ -34,7 +34,17 @@ export type MapOutcome =
 // visibles de Nutremio. Normalizamos aquí para que ninguna importación cree
 // categorías paralelas que el buscador y la interfaz no muestran.
 export function canonicalFoodCategory(category: string, subcategory: string): string {
-  if (category === 'cereales') return 'cereales_granos';
+  if (category === 'cereales') {
+    if (subcategory === 'pasta') return 'pastas';
+    if (subcategory === 'pan') return 'panes';
+    if (subcategory === 'harinas') return 'harinas_panaderia';
+    return 'cereales_granos';
+  }
+  if (category === 'lacteos') {
+    if (subcategory === 'queso') return 'quesos';
+    if (subcategory === 'mantequilla') return 'aceites_grasas';
+    return 'lacteos';
+  }
   if (category === 'hongos' || category === 'tuberculos_raices') return 'verduras';
   if (category === 'hierbas_especias') return 'salsas_condimentos';
   if (category === 'otros_ingredientes') {
