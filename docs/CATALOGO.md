@@ -22,9 +22,9 @@ Nota honesta: el riesgo de duplicado local/remoto queda mitigado porque el upser
 ## 2. Arquitectura
 - **Fuentes**: USDA Foundation, SR Legacy, FNDDS y Branded, además de Open Food Facts para productos comerciales. Las Edge Functions cubren Foundation, SR Legacy y FNDDS; USDA Branded se procesa mediante el importador Python bulk/API, no mediante la Edge Function actual.
 - **Traducción**: traductor por reglas (glosario EN→ES, sin IA). Término desconocido → `pending_review` (oculto). Platos/recetas → `rejected`.
-- **Estados de revisión**: `review_status` approved/pending_review/duplicate/rejected; las 57 semillas locales revisadas se importan como `curated` y `locked`; las fuentes automáticas reciben `auto_rules` si pasan los controles o `unverified` si quedan pendientes.
+- **Estados de revisión**: `review_status` approved/pending_review/duplicate/rejected; las 57 semillas locales se identifican por sus IDs explícitos y se marcan `curated` + `locked`. Las filas legacy no reconocidas no se convierten automáticamente en semillas: quedan `unverified` y con dataset `legacy_unclassified`; las fuentes automáticas reciben `auto_rules` si pasan los controles o `unverified` si quedan pendientes.
 - **Importación**: `import_upsert_foods` idempotente, rellena solo nulos, nunca sobrescribe datos completos; cursor en `import_jobs`; registro en `food_import_log`; lease anti-concurrencia; aislamiento de errores por fila.
-- **Búsqueda**: `search_foods_v2` (SECURITY DEFINER con filtro explícito aprobado/no receta): AND por palabras, singular/plural, acentos, sinónimos/regionales, tolerancia a errores, ranking exacto > alias > prefijo; genérico antes que marca; una fila por identidad.
+- **Búsqueda**: `search_foods_v2` (SECURITY DEFINER con filtro explícito aprobado, no receta y traducción verificada/traducida, igual que RLS): AND por palabras, singular/plural, acentos, sinónimos/regionales, tolerancia a errores, ranking exacto > alias > prefijo; genérico antes que marca; una fila por identidad.
 - **Flutter**: Edge `buscar-alimentos` → fallback RPC; formato único `mapCatalogRow`; nutrientes ausentes = null (≠ 0).
 
 ## 3. Archivos nuevos/modificados
@@ -52,16 +52,10 @@ Variables: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `USDA_IMPORT_SECRET`.
 4. Vista `catalog_coverage` para ver avance. Se puede reanudar; `--restart` reinicia el cursor.
 
 ## 7. Resultados de pruebas
-| Suite | Resultado |
-|---|---|
-| SQL (PostgreSQL 16 local, 17 pruebas: búsqueda, sinónimos, variedades, preparaciones, exclusión de recetas, sin duplicados, importación, no sobrescritura, nutrientes ausentes, RLS, guardar/recuperar, eliminación de cuenta) | **Todas pasaron**; migraciones aplicadas 2 veces sin error |
-| TypeScript (`node --test`, 35 pruebas: mapeo, unidades, clasificador, importador con fakes, errores API/429) | **35/35** |
-| Rendimiento búsqueda (300k filas sintéticas) | 3–30 ms típico; ~230 ms peor caso |
-| Dart/Flutter (`test/catalog_integration_test.dart` + existentes) | **NO ejecutadas** (sin SDK Flutter aquí); solo balance de paréntesis verificado |
-| Compilación de la app | **No ejecutada** |
-| Runtime Deno de las Edge Functions | **No ejecutado** |
-| Llamadas reales a USDA / Open Food Facts | **No ejecutadas** (red bloqueada); verificado con fixtures del formato documentado |
-| `run-import.mjs` | Solo sintaxis |
+- Las cifras de pruebas SQL locales y de rendimiento documentadas en revisiones anteriores son resultados históricos; no equivalen a ejecutar las migraciones contra la base remota actual.
+- El workflow CI de GitHub ejecuta tres suites para cada commit del PR: pruebas Python del catálogo, pruebas Flutter y verificación de tipos + pruebas de Edge Functions.
+- La validación SQL real de las cuatro migraciones V2 contra una base PostgreSQL limpia y contra una copia del esquema remoto sigue pendiente. No se ha hecho despliegue ni importación remota.
+- Las llamadas reales a USDA / Open Food Facts tampoco se han ejecutado en esta auditoría; los importadores se validan con fixtures y pruebas automatizadas.
 
 ## 8. Limitaciones
 - Cobertura del glosario parcial: muchos alimentos USDA quedarán `pending_review` (ocultos) hasta ampliar el glosario.
