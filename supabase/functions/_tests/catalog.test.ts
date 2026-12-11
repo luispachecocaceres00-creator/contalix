@@ -824,6 +824,22 @@ test('glosario: perifollo, acedera y hojas de fenogreco', () => {
   }
 });
 
+test('glosario: harinas de quinoa, amaranto, teff, almendras y tapioca', () => {
+  const cases: Array<[string, string]> = [
+    ['Almond flour', 'Harina de almendras'],
+    ['Quinoa flour', 'Harina de quinoa'],
+    ['Amaranth flour', 'Harina de amaranto'],
+    ['Teff flour', 'Harina de teff'],
+    ['Tapioca flour', 'Harina de tapioca'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'cereales', description);
+  }
+});
+
 test('glosario: variedades específicas de dátil', () => {
   const cases: Array<[string, string]> = [
     ['Dates, deglet noor, raw', 'Dátil Deglet Noor crudo'],
