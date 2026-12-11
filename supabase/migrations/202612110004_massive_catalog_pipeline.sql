@@ -1,5 +1,5 @@
 -- ============================================================
--- NUTREMIO - MIGRACION CATÁLOGO MASIVO Y TRAZABILIDAD (202612100004)
+-- NUTREMIO - MIGRACION CATÁLOGO MASIVO Y TRAZABILIDAD (202612110004)
 -- Aditiva, idempotente y no destructiva: conserva registros existentes
 -- y es compatible tanto con foods_schema.sql como con catalog_v2_*.sql.
 -- ============================================================
@@ -325,6 +325,6 @@ revoke all on function public.get_catalog_stats() from public, anon;
 grant execute on function public.get_catalog_stats() to authenticated;
 
 -- La búsqueda del catálogo V2 queda definida por
--- 202612100002_catalog_v2_search.sql. No redefinir aquí search_foods,
+-- 202612110002_catalog_v2_search.sql. No redefinir aquí search_foods,
 -- porque esta migración de compatibilidad legacy se ejecuta después y
 -- sobrescribiría el buscador V2 basado en search_document.
