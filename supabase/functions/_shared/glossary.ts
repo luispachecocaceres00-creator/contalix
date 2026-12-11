@@ -323,6 +323,9 @@ export const HEADS: HeadDef[] = [
   ...fruit(['mamey'], 'Mamey', 'm', 'mamey'),
   ...fruit(['breadfruit'], 'Fruta de pan', 'f', 'fruta de pan', ['panapén']),
   ...fruit(['feijoa'], 'Feijoa', 'f', 'feijoa', ['guayabo del Brasil']),
+  ...fruit(['mulberries', 'mulberry'], 'Mora de morera', 'f', 'mora', ['moral']),
+  ...fruit(['kumquats'], 'Kumquat', 'm', 'kumquat', ['quinoto']),
+  ...fruit(['pomelo'], 'Pampelmusa', 'f', 'pampelmusa', ['pomelo chino']),
 
 
   // ---------------- Verduras, tubérculos y hongos ----------------
@@ -401,6 +404,11 @@ export const HEADS: HeadDef[] = [
   ...veg(['pumpkin leaves'], 'Hojas de calabaza', 'f', 'hojas'),
   ...veg(['grape leaves'], 'Hojas de parra', 'f', 'hojas', ['hojas de vid']),
   ...veg(['lotus root'], 'Raíz de loto', 'f', 'raíz'),
+  ...veg(['water chestnuts'], 'Castaña de agua', 'f', 'castaña', ['castaña china']),
+  ...veg(['jerusalem artichoke'], 'Alcachofa de Jerusalén', 'f', 'alcachofa', ['topinambur', 'tupinambo']),
+  ...veg(['kohlrabi'], 'Colinabo', 'm', 'colinabo', ['colirrábano']),
+  ...veg(['ramps'], 'Ajo de oso', 'm', 'ajo', ['puerro silvestre']),
+  ...veg(['garlic scapes'], 'Tallos de ajo', 'm', 'tallos', ['brotes de ajo']),
 
   ...veg(['radishes'], 'Rábano', 'm', 'rábano'),
   ...veg(['turnips'], 'Nabo', 'm', 'nabo'),
