@@ -782,6 +782,27 @@ test('glosario: no contiene claves principales duplicadas', () => {
   assert.deepEqual([...duplicates], []);
 });
 
+test('glosario: variedades específicas de salmón, trucha y pescados', () => {
+  const cases: Array<[string, string]> = [
+    ['Salmon, atlantic, raw', 'Salmón del Atlántico crudo'],
+    ['Salmon, chinook, raw', 'Salmón chinook crudo'],
+    ['Salmon, sockeye, raw', 'Salmón sockeye crudo'],
+    ['Salmon, coho, raw', 'Salmón coho crudo'],
+    ['Salmon, pink, raw', 'Salmón rosado crudo'],
+    ['Salmon, chum, raw', 'Salmón keta crudo'],
+    ['Trout, brook, raw', 'Trucha de arroyo cruda'],
+    ['Trout, steelhead, raw', 'Trucha arcoíris migratoria cruda'],
+    ['Cod, atlantic, raw', 'Bacalao del Atlántico crudo'],
+    ['Cod, pacific, raw', 'Bacalao del Pacífico crudo'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'pescados_mariscos', description);
+  }
+});
+
 test('glosario: evita colisiones entre platos, embutidos y tubérculos', () => {
   const hotDog = classifyUsda({ description: 'Hot dog' });
   assert.equal(hotDog.status, 'approved');
