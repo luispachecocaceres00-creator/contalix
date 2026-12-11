@@ -565,7 +565,7 @@ test('mapper: subfamilias USDA se guardan en categorías canónicas', () => {
 test('glosario: especies de pescado y variantes USDA se traducen sin perder estado', () => {
   const cases: Array<[string, string]> = [
     ['Fish, hake, raw', 'Merluza cruda'],
-    ['Fish, salmon, Atlantic, farmed, raw', 'Salmón crudo'],
+    ['Fish, salmon, Atlantic, farmed, raw', 'Salmón del Atlántico crudo'],
     ['Fish, tuna, light, canned, drained solids', 'Atún en conserva (escurrido)'],
     ['Fish, trout, rainbow, cooked', 'Trucha cocida'],
     ['Fish, sardine, Atlantic, raw', 'Sardinas crudas'],
