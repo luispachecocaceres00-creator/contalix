@@ -197,6 +197,22 @@ test('clasificador: amplía alimentos habituales de lácteos, carnes, granos y d
   }
 });
 
+test('glosario: bebidas vegetales alternativas', () => {
+  const cases: Array<[string, string]> = [
+    ['Coconut milk beverage', 'Bebida de coco'],
+    ['Cashew milk', 'Bebida de anacardo'],
+    ['Pea milk', 'Bebida de guisante'],
+    ['Hemp milk', 'Bebida de cáñamo'],
+    ['Flax milk', 'Bebida de linaza'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'bebidas', description);
+  }
+});
+
 test('glosario: jugos de frutas y verduras internacionales', () => {
   const cases: Array<[string, string]> = [
     ['Pineapple juice', 'Jugo de piña'],
