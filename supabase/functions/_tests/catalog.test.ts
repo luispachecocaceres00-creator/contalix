@@ -17,7 +17,8 @@ const chickenBreast = {
   publicationDate: '4/1/2019', foodCategory: { description: 'Poultry Products' },
   foodNutrients: [
     nut(1008, '208', 'kcal', 120), nut(1003, '203', 'g', 22.5), nut(1004, '204', 'g', 2.62), nut(1005, '205', 'g', 0),
-    nut(1087, '301', 'mg', 5), nut(1089, '303', 'mg', 0.37), nut(1093, '307', 'mg', 45), nut(1178, '418', 'µg', 0.21),
+    nut(1087, '301', 'mg', 5), nut(1089, '303', 'mg', 0.37), nut(1093, '307', 'mg', 45),
+    nut(1253, '601', 'mg', 58), nut(1178, '418', 'µg', 0.21),
     nut(1114, '328', 'µg', 0.1), nut(1190, '435', 'µg', 4),
   ],
   foodPortions: [{ gramWeight: 174, amount: 1, measureUnit: { name: 'breast' }, modifier: 'bone and skin removed' }],
@@ -156,6 +157,7 @@ test('mapper: fila completa, trazabilidad y estado aprobado', () => {
   assert.equal(r.verification_level, 'auto_rules');          // nunca "curated" automáticamente
   assert.equal(r.carbohydrates, 0); assert.equal(r.fiber, null);
   assert.equal(r.micronutrients.sodium, 45); assert.equal(r.micronutrients.vitaminB9, 4);
+  assert.equal(r.micronutrients.cholesterol, 58);
   assert.ok(r.portions.some((p: any) => p.grams === 174 && /pechuga/.test(p.label)));
 });
 
@@ -213,6 +215,7 @@ test('OFF: sodio en g → mg, sal como respaldo, kJ → kcal', () => {
   const r = o.row as any;
   assert.equal(o.status, 'approved'); assert.equal(r.name_es, 'Coca-Cola'); assert.equal(r.reference_unit, 'ml');
   assert.ok(Math.abs(r.calories - 43.02) < 0.05); assert.equal(r.micronutrients.sodium, 4);
+  assert.equal(r.micronutrients.salt, 0.01);
 });
 test('OFF: nombre no español → pendiente; platos y códigos inválidos → rechazados', () => {
   const base = { code: '12345678', brands: 'X', nutriments: { 'energy-kcal_100g': 100, proteins_100g: 5, carbohydrates_100g: 10, fat_100g: 4 } };
