@@ -1,5 +1,5 @@
 -- ============================================================
--- NUTREMIO · Migración 2/3 · Buscador v2
+-- NUTREMIO · Migración 2/4 · Buscador v2
 --
 -- Qué corrige:
 --   * El buscador anterior normalizaba y concatenaba todas las columnas de
