@@ -127,8 +127,6 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('pickles, cucumber'), es: 'Pepinillos encurtidos', g: 'm', n: 'p', cat: 'salsas_condimentos', sub: 'encurtidos', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('olives, green'), es: 'Aceitunas verdes', g: 'f', n: 'p', cat: 'salsas_condimentos', sub: 'encurtidos', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('olives, ripe'), es: 'Aceitunas negras', g: 'f', n: 'p', cat: 'salsas_condimentos', sub: 'encurtidos', type: 'ingredient', defaultState: 'as_sold' }),
-  H({ keys: keys('salad dressing, italian'), es: 'Aderezo italiano', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'aderezos', type: 'ingredient', defaultState: 'as_sold' }),
-  H({ keys: keys('salad dressing, caesar'), es: 'Aderezo César', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'aderezos', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('salsa, ready-to-serve'), es: 'Salsa mexicana', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('jam, strawberry'), es: 'Mermelada de frutilla', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'mermeladas', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('sugar, brown'), es: 'Azúcar rubia', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'endulzantes', type: 'ingredient', defaultState: 'as_sold' }),
