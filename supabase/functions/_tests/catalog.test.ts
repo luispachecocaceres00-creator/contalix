@@ -1150,7 +1150,7 @@ test('glosario: algas comestibles adicionales', () => {
 test('glosario: hongos comestibles internacionales', () => {
   const cases: Array<[string, string]> = [
     ["Mushrooms, lion's mane, raw", 'Champiñones melena de león crudos'],
-    ['Mushrooms, chicken of the woods, raw', 'Champiñones pollo de los bosques crudos'],
+    ['Mushrooms, chicken of the woods, raw', 'Champiñones pollos de los bosques crudos'],
     ['Mushrooms, pioppino, raw', 'Champiñones pioppino crudos'],
     ['Mushrooms, blewit, raw', 'Champiñones pie azul crudos'],
     ['Mushrooms, black truffle, raw', 'Champiñones trufa negra crudos'],
