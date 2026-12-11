@@ -259,6 +259,27 @@ test('glosario: salsas, cereales, suplementos y comidas preparadas', () => {
   }
 });
 
+test('glosario: postres y platos tradicionales internacionales', () => {
+  const cases: Array<[string, string, string]> = [
+    ['Dulce de leche', 'Dulce de leche', 'dulces_snacks'],
+    ['Marshmallow', 'Malvavisco', 'dulces_snacks'],
+    ['Gummy candy', 'Gomitas', 'dulces_snacks'],
+    ['Alfajor', 'Alfajor', 'dulces_snacks'],
+    ['Flan', 'Flan', 'dulces_snacks'],
+    ['Sushi', 'Sushi', 'comidas_preparadas'],
+    ['Paella', 'Paella', 'comidas_preparadas'],
+    ['Tamale', 'Tamal', 'comidas_preparadas'],
+    ['Arepa', 'Arepa', 'comidas_preparadas'],
+    ['Falafel', 'Falafel', 'comidas_preparadas'],
+  ];
+  for (const [description, expected, category] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, category, description);
+  }
+});
+
 test('glosario: pescados y mariscos habituales de Chile', () => {
   const cases: Array<[string, string]> = [
     ['Fish, pomfret, raw', 'Reineta cruda'],
