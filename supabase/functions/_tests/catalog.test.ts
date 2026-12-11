@@ -1928,6 +1928,39 @@ test('API: mapCatalogRow conserva null (≠ 0), normaliza numeric-texto y no exp
   assert.equal(m.foodNutrients.some((x) => x.nutrientId === 1008), false);   // sin kcal → no se inventa
 });
 
+
+test('glosario: nuevas variedades de crustáceos y moluscos', () => {
+  const cases: Array<[string, string]> = [
+    ['Crustaceans, crab, jonah, cooked', 'Cangrejo Jonah cocido'],
+    ['Crustaceans, crab, opilio, cooked', 'Cangrejo opilio cocido'],
+    ['Crustaceans, crab, mud, cooked', 'Cangrejo de manglar cocido'],
+    ['Crustaceans, crab, red, cooked', 'Cangrejo rojo cocido'],
+    ['Crustaceans, crab, peekytoe, cooked', 'Cangrejo peekytoe cocido'],
+    ['Crustaceans, shrimp, whiteleg, cooked', 'Camarón patiblanco cocido'],
+    ['Crustaceans, shrimp, tiger, cooked', 'Camarón tigre cocido'],
+    ['Crustaceans, shrimp, mantis, cooked', 'Langostino mantis cocido'],
+    ['Crustaceans, lobster, caribbean spiny, cooked', 'Langosta espinosa del Caribe cocida'],
+    ['Crustaceans, slipper lobster, cooked', 'Cigarra de mar cocida'],
+    ['Crustaceans, crayfish, red swamp, cooked', 'Cangrejo de río rojo cocido'],
+    ['Mollusks, clam, blood, raw', 'Almeja sanguínea cruda'],
+    ['Mollusks, clam, venus, raw', 'Almeja venus cruda'],
+    ['Mollusks, clam, surf, Atlantic, raw', 'Almeja de surf atlántica cruda'],
+    ['Mollusks, oyster, kumamoto, raw', 'Ostra kumamoto cruda'],
+    ['Mollusks, oyster, olympia, raw', 'Ostra Olympia cruda'],
+    ['Mollusks, mussel, horse, raw', 'Mejillón caballo crudo'],
+    ['Mollusks, scallop, sea, raw', 'Vieira gigante cruda'],
+    ['Mollusks, octopus, giant pacific, raw', 'Pulpo gigante del Pacífico crudo'],
+    ['Mollusks, squid, giant, raw', 'Calamar gigante crudo'],
+    ['Mollusks, whelk, waved, raw', 'Bígaro ondulado crudo'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'pescados_mariscos', description);
+  }
+});
+
 test('API: validación de entrada de búsqueda', () => {
   assert.deepEqual(parseSearchBody({ query: '  pollo  ' }), { query: 'pollo', category: null, states: null, limit: 40, offset: 0 });
   const p = parseSearchBody({ query: 'x'.repeat(500), category: "carnes'; drop table", states: ['raw', 'hack', 'cooked'], limit: 9999, offset: -5 });
