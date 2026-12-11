@@ -23,6 +23,7 @@ from import_usda_bulk import map_usda_record, run_usda_import
 from nutremio_catalog_core import (
     CATEGORIES,
     LocalCheckpointDB,
+    api_page_checkpoint,
     checkpoint_dataset_name,
     assess_quality,
     classify_food,
@@ -74,6 +75,11 @@ def make_usda_item(
 
 
 class MassiveCatalogTests(unittest.TestCase):
+    def test_api_partial_page_checkpoint_replays_page_without_skipping_items(self):
+        self.assertEqual(api_page_checkpoint(4, 100, 25, False), (3, False, False))
+        self.assertEqual(api_page_checkpoint(4, 100, 100, False), (4, False, True))
+        self.assertEqual(api_page_checkpoint(4, 40, 40, True), (4, True, True))
+
     def test_checkpoint_dataset_mapping_preserves_curated_and_source_priority(self):
         self.assertEqual(checkpoint_dataset_name("curated_seed"), "local_curated")
         self.assertEqual(checkpoint_dataset_name("usda_branded"), "branded")
