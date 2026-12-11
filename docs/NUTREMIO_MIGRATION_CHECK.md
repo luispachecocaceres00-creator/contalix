@@ -16,10 +16,10 @@ Ejecutar en SQL Editor, sin modificar datos:
 ```sql
 select
   version,
-  name
-from supabase_migrations.schema_migrations
+  to_jsonb(m) - 'statements' as migration_metadata
+from supabase_migrations.schema_migrations as m
 where version like '20261210%'
-order by version, name;
+order by version;
 ```
 
 Para revisar el estado general del historial:
