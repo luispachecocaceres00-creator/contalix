@@ -39,6 +39,7 @@ def ingest_local_legumes(
     fdc_counts = Counter(
         str(food.get("fdcId")) for food in foods if food.get("fdcId") is not None
     )
+    source_id_counts = Counter(str(food.get("sourceId")) for food in foods)
 
     rows: list[dict[str, Any]] = []
     duplicates = 0
@@ -105,8 +106,11 @@ def ingest_local_legumes(
             "source_id": str(food["sourceId"]),
             "fdc_id": food.get("fdcId"),
             "is_proxy_data": bool(
-                food.get("fdcId") is not None
-                and fdc_counts[str(food.get("fdcId"))] > 1
+                source_id_counts[str(food.get("sourceId"))] > 1
+                or (
+                    food.get("fdcId") is not None
+                    and fdc_counts[str(food.get("fdcId"))] > 1
+                )
             ),
             "barcode": None,
             "dataset": "local_curated",
