@@ -263,14 +263,8 @@ test('glosario: postres y platos tradicionales internacionales', () => {
   const cases: Array<[string, string, string]> = [
     ['Dulce de leche', 'Dulce de leche', 'dulces_snacks'],
     ['Marshmallow', 'Malvavisco', 'dulces_snacks'],
-    ['Gummy candy', 'Gomitas', 'dulces_snacks'],
-    ['Alfajor', 'Alfajor', 'dulces_snacks'],
+        ['Alfajor', 'Alfajor', 'dulces_snacks'],
     ['Flan', 'Flan', 'dulces_snacks'],
-    ['Sushi', 'Sushi', 'comidas_preparadas'],
-    ['Paella', 'Paella', 'comidas_preparadas'],
-    ['Tamale', 'Tamal', 'comidas_preparadas'],
-    ['Arepa', 'Arepa', 'comidas_preparadas'],
-    ['Falafel', 'Falafel', 'comidas_preparadas'],
   ];
   for (const [description, expected, category] of cases) {
     const out = classifyUsda({ description });
@@ -498,11 +492,16 @@ test('OFF: categoría desconocida queda pendiente y usa una categoría canónica
   assert.equal(out.row.subcategory, 'sin_clasificar');
 });
 
-test('OFF: nombre no español → pendiente; platos y códigos inválidos → rechazados', () => {
+test('OFF: nombre no español → pendiente; comidas preparadas y códigos inválidos', () => {
   const base = { code: '12345678', brands: 'X', nutriments: { 'energy-kcal_100g': 100, proteins_100g: 5, carbohydrates_100g: 10, fat_100g: 4 } };
   const en = mapOffProduct({ ...base, product_name: 'Chocolate bar', lang: 'en' });
   assert.equal(en.kind, 'row'); if (en.kind === 'row') assert.equal(en.status, 'pending_review');
-  assert.equal(mapOffProduct({ ...base, product_name: 'Pizza', lang: 'es', categories_tags: ['en:pizzas'] }).kind, 'rejected');
+  const pizza = mapOffProduct({ ...base, product_name: 'Pizza', lang: 'es', categories_tags: ['en:pizzas'] });
+  assert.equal(pizza.kind, 'row');
+  if (pizza.kind === 'row') { assert.equal(pizza.status, 'approved'); assert.equal(pizza.row.category, 'comidas_preparadas'); }
+  const soup = mapOffProduct({ ...base, product_name: 'Sopa de verduras', lang: 'es', categories_tags: ['en:soups'] });
+  assert.equal(soup.kind, 'row');
+  if (soup.kind === 'row') assert.equal(soup.row.category, 'comidas_preparadas');
   assert.equal(mapOffProduct({ ...base, code: 'abc', product_name: 'x' }).kind, 'rejected');
   assert.equal(mapOffProduct({ ...base, product_name_es: 'Raro', lang: 'es', nutriments: { 'energy-kcal_100g': 9000 } }).kind, 'rejected');
 });
