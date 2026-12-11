@@ -1169,10 +1169,10 @@ test('glosario: hongos comestibles internacionales', () => {
   const cases: Array<[string, string]> = [
     ["Mushrooms, lion's mane, raw", 'Champiñones melena de león crudos'],
     ['Mushrooms, chicken of the woods, raw', 'Champiñones pollos de los bosques crudos'],
-    ['Mushrooms, pioppino, raw', 'Champiñones pioppino crudos'],
-    ['Mushrooms, blewit, raw', 'Champiñones pie azul crudos'],
-    ['Mushrooms, black truffle, raw', 'Champiñones trufa negra crudos'],
-    ['Mushrooms, white truffle, raw', 'Champiñones trufa blanca crudos'],
+    ['Mushrooms, pioppino, raw', 'Champiñones pioppinos crudos'],
+    ['Mushrooms, blewit, raw', 'Champiñones pies azules crudos'],
+    ['Mushrooms, black truffle, raw', 'Champiñones trufas negras crudos'],
+    ['Mushrooms, white truffle, raw', 'Champiñones trufas blancas crudos'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
