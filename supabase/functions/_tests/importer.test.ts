@@ -4,6 +4,25 @@ import { runUsdaStep, runReclassify } from '../_shared/importer.ts';
 import type { ImportDb, JobState, LogEntry } from '../_shared/importer.ts';
 import { UsdaClient, RateLimitError, UsdaApiError } from '../_shared/usda_client.ts';
 import { runOffStep } from '../_shared/importer_off.ts';
+import { toCatalogV2Payload } from '../_shared/db_supabase.ts';
+
+test('adaptador Supabase: transforma filas legacy al contrato V2 y conserva micronutrientes', () => {
+  const row = toCatalogV2Payload({
+    id: 'usda-77', canonical_key: 'usda-fdc-77', name_es: 'Pechuga de pollo',
+    original_name: 'Chicken breast', original_language: 'en', source_id: '77',
+    dataset: 'sr_legacy', translation_status: 'translated', review_status: 'approved',
+    cholesterol: 55, salt: 0.2, micronutrients: { iron: 0.4 },
+    completeness_score: 90, quality_score: 88, barcode: null,
+  });
+  assert.equal(row.source_dataset, 'usda_sr_legacy');
+  assert.equal(row.verification_level, 'auto_rules');
+  assert.equal(row.translation_method, 'glossary_v1');
+  assert.equal(row.translation_confidence, 0.85);
+  assert.deepEqual(row.micronutrients, { iron: 0.4, cholesterol: 55, salt: 0.2 });
+  assert.equal('dataset' in row, false);
+  assert.equal('translation_status' in row, false);
+  assert.equal('completeness_score' in row, false);
+});
 
 const nut = (id: number, number: string, unitName: string, amount: number) => ({ nutrient: { id, number, name: 'x', unitName }, amount });
 const detail = (fdcId: number, description: string) => ({
