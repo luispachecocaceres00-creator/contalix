@@ -231,9 +231,9 @@ test('OFF: reinicio no vuelve a procesar productos ya existentes o rechazados', 
       nutriments: { 'energy-kcal_100g': 100, proteins_100g: 5, carbohydrates_100g: 10, fat_100g: 4 },
     }];
   } };
-  const first = await runOffStep({ off, db }, { country: 'chile', pageSize: 10, maxPages: 1, restart: true });
+  const first = await runOffStep({ off, db }, { country: 'chile', pageSize: 10, maxPages: 1, restart: true, minRequestIntervalMs: 0 });
   assert.equal(first.status, 'completed');
-  const second = await runOffStep({ off, db }, { country: 'chile', pageSize: 10, maxPages: 1, restart: true });
+  const second = await runOffStep({ off, db }, { country: 'chile', pageSize: 10, maxPages: 1, restart: true, minRequestIntervalMs: 0 });
   assert.equal(second.status, 'completed');
   assert.equal(second.stats.already_present, 1);
   assert.equal(db.foods.size, 1);
