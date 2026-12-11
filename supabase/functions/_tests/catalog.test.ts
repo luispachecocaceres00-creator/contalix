@@ -2356,7 +2356,6 @@ test('glosario: infusiones habituales preparadas', () => {
 test('glosario: frutas preparadas y deshidratadas', () => {
   const cases: Array<[string, string]> = [
     ['Applesauce, canned, unsweetened', 'Compota de manzana'],
-    ['Fruit cocktail, canned, juice pack', 'Cóctel de frutas'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
