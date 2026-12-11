@@ -222,8 +222,11 @@ begin
           (select array_agg(k) from jsonb_object_keys(e.micronutrients) as k),
           '{}'::text[]);
 
-        if e.review_status = 'pending_review' and e.locked = false then
-          -- Reclasificación permitida mientras siga pendiente (el glosario mejora).
+        if e.review_status = 'pending_review'
+           and e.locked = false
+           and public.source_priority(r->>'source_dataset') >= public.source_priority(e.source_dataset) then
+          -- Reclasificación permitida mientras siga pendiente y la fuente entrante tenga
+          -- prioridad igual o superior; una fuente inferior solo puede completar vacíos.
           update public.foods set
             name = r->>'name_es',
             name_es = r->>'name_es',
