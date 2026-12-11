@@ -96,6 +96,8 @@ class MassiveCatalogTests(unittest.TestCase):
                 "202612110004_massive_catalog_pipeline.sql",
             ],
         )
+        legacy_pipeline = (migration_dir / "202612110004_massive_catalog_pipeline.sql").read_text(encoding="utf-8")
+        self.assertNotIn("create or replace function public.search_foods(", legacy_pipeline.lower())
         self.assertEqual(versions.get("202612100001"), "202612100001_massive_catalog_pipeline.sql")
 
     def test_v2_rpc_skips_usda_rows_referenced_by_curated_seeds(self):
