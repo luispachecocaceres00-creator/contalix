@@ -346,12 +346,13 @@ create index if not exists idx_foods_review_status
   where review_status <> 'approved';
 
 -- Única por (dataset, id de origen) para filas importadas automáticamente.
--- Las filas curadas (locked) quedan fuera: la semilla usa a propósito una misma
--- referencia CIQUAL como proxy de dos alimentos (lentejas rojas y amarillas
--- cocidas), y eso no debe bloquear la migración.
+-- Las filas curadas (locked) y legacy sin dataset fiable quedan fuera: pueden
+-- compartir IDs de origen de proveedores distintos y no deben bloquear la migración.
 create unique index if not exists uq_foods_source_dataset_id
   on public.foods (source_dataset, source_id)
-  where source_dataset is not null and locked = false;
+  where source_dataset is not null
+    and source_dataset <> 'legacy_unclassified'
+    and locked = false;
 
 create index if not exists idx_foods_source_dataset_id
   on public.foods (source_dataset, source_id);
