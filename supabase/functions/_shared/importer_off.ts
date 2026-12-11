@@ -15,6 +15,7 @@ export interface OffRequest {
   maxItems?: number;     // tope total para no llenar la base
   restart?: boolean;
   dryRun?: boolean;
+  minRequestIntervalMs?: number; // por defecto respeta el límite de búsqueda de OFF
 }
 
 export function makeOffPort(fetchFn: (u: string, i?: RequestInit) => Promise<Response> = (u, i) => fetch(u, i)): OffPort {
@@ -65,8 +66,15 @@ export async function runOffStep(deps: { off: OffPort; db: ImportDb }, req: OffR
   };
 
   try {
+    const minRequestIntervalMs = Math.min(Math.max(Number(req.minRequestIntervalMs ?? 6100), 0), 60000);
+    let lastRequestAt: number | undefined;
     for (let i = 0; i < maxPages; i++) {
       if ((stats.listed ?? 0) >= maxItems) return await finish('completed');
+      if (lastRequestAt !== undefined && minRequestIntervalMs > 0) {
+        const waitMs = minRequestIntervalMs - (Date.now() - lastRequestAt);
+        if (waitMs > 0) await new Promise((resolve) => setTimeout(resolve, waitMs));
+      }
+      lastRequestAt = Date.now();
       const products = await deps.off.search(country, page, pageSize, categoryTag);
       if (products.length === 0) return await finish('completed');
       add('listed', products.length);
