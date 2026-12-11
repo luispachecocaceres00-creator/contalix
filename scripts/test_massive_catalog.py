@@ -129,6 +129,13 @@ class MassiveCatalogTests(unittest.TestCase):
         python_ids = {category["id"] for category in CATEGORIES}
         self.assertEqual(python_ids, flutter_ids)
 
+    def test_openfoodfacts_category_map_covers_all_canonical_categories(self):
+        off_source = (ROOT_DIR / "supabase" / "functions" / "_shared" / "off.ts").read_text(encoding="utf-8")
+        off_ids = set(re.findall(r"\['en:[^']+', '([^']+)'", off_source))
+        off_ids.add("comidas_preparadas")  # fallback seguro para productos sin categoría
+        python_ids = {category["id"] for category in CATEGORIES}
+        self.assertTrue(python_ids.issubset(off_ids), f"OFF categories missing: {sorted(python_ids - off_ids)}")
+
     def test_unclassified_foods_remain_pending_and_unverified(self):
         category, subcategory, food_type, is_recipe, reason = classify_food(
             description="Quorvex specimen", raw_category="", categories_tags=[], is_branded=False
