@@ -25,14 +25,29 @@ const EXCLUDED_CATEGORY_TAGS = [
 ];
 
 const CATEGORY_MAP: Array<[string, string, string]> = [
-  ['en:carbonated-drinks', 'bebidas', 'gaseosas'], ['en:sodas', 'bebidas', 'gaseosas'],
-  ['en:beverages', 'bebidas', 'bebidas'], ['en:waters', 'bebidas', 'aguas'], ['en:juices', 'bebidas', 'jugos'],
-  ['en:dairies', 'lacteos', 'lácteos'], ['en:yogurts', 'lacteos', 'yogur'], ['en:cheeses', 'lacteos', 'queso'],
-  ['en:milks', 'lacteos', 'leche'], ['en:sausages', 'carnes', 'embutidos'], ['en:meats', 'carnes', 'carnes'],
-  ['en:breads', 'cereales', 'pan'], ['en:cereals-and-potatoes', 'cereales', 'cereales'], ['en:pastas', 'cereales', 'pasta'],
-  ['en:legumes', 'legumbres', 'legumbres'], ['en:fruits', 'frutas', 'frutas'], ['en:vegetables', 'verduras', 'verduras'],
-  ['en:snacks', 'otros_productos', 'snacks'], ['en:biscuits', 'otros_productos', 'galletas'], ['en:chocolates', 'otros_productos', 'chocolates'],
+  // Bebidas específicas primero; la etiqueta genérica queda como último respaldo.
+  ['en:carbonated-drinks', 'refrescos', 'gaseosas'], ['en:sodas', 'refrescos', 'gaseosas'],
+  ['en:waters', 'bebidas_sin_azucar', 'aguas'], ['en:juices', 'jugos', 'jugos'],
+  ['en:plant-based-beverages', 'cafe_te_vegetales', 'bebidas vegetales'],
+  ['en:teas', 'cafe_te_vegetales', 'té'], ['en:coffees', 'cafe_te_vegetales', 'café'],
+  ['en:beverages', 'refrescos', 'bebidas'],
+  ['en:cheeses', 'quesos', 'quesos'], ['en:yogurts', 'lacteos', 'yogur'],
+  ['en:milks', 'lacteos', 'leche'], ['en:dairies', 'lacteos', 'lácteos'],
+  ['en:sausages', 'embutidos', 'embutidos'], ['en:meats', 'carnes', 'carnes'],
+  ['en:fish', 'pescados_mariscos', 'pescados'], ['en:seafood', 'pescados_mariscos', 'mariscos'],
+  ['en:breads', 'panes', 'pan'], ['en:flours', 'harinas_panaderia', 'harinas'],
+  ['en:breakfast-cereals', 'cereales_granos', 'cereales'],
+  ['en:cereals-and-potatoes', 'cereales_granos', 'cereales y granos'],
+  ['en:pastas', 'pastas', 'pastas'], ['en:legumes', 'legumbres', 'legumbres'],
+  ['en:fruits', 'frutas', 'frutas'], ['en:vegetables', 'verduras', 'verduras'],
+  ['en:nuts', 'frutos_secos_semillas', 'frutos secos'], ['en:seeds', 'frutos_secos_semillas', 'semillas'],
+  ['en:snacks', 'dulces_snacks', 'snacks'], ['en:biscuits', 'dulces_snacks', 'galletas'],
+  ['en:chocolates', 'dulces_snacks', 'chocolates'],
   ['en:oils', 'aceites_grasas', 'aceites'], ['en:fats', 'aceites_grasas', 'grasas'],
+  ['en:frozen-foods', 'congelados_conservas', 'congelados'],
+  ['en:canned-foods', 'congelados_conservas', 'conservas'],
+  ['en:sauces', 'salsas_condimentos', 'salsas'], ['en:condiments', 'salsas_condimentos', 'condimentos'],
+  ['en:dietary-supplements', 'suplementos', 'suplementos'], ['en:eggs', 'huevos', 'huevos'],
 ];
 
 export interface OffProduct {
