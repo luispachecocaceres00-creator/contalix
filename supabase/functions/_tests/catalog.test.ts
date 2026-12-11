@@ -770,6 +770,20 @@ test('glosario: hierbas frescas internacionales', () => {
     assert.equal(out.category, 'hierbas_especias', description);
   }
 });
+test('glosario: vainilla y semillas de mostaza', () => {
+  const cases: Array<[string, string]> = [
+    ['Vanilla extract', 'Extracto de vainilla'],
+    ['Vanilla bean', 'Vaina de vainilla'],
+    ['Mustard seed', 'Semillas de mostaza'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'hierbas_especias', description);
+  }
+});
+
 test('glosario: verduras de hoja y tallos adicionales', () => {
   const cases: Array<[string, string]> = [
     ['Radicchio, raw', 'Radicchio crudo'],
