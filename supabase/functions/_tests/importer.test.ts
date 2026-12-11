@@ -245,7 +245,7 @@ test('OFF: importa por páginas, aprueba productos válidos y se reanuda', async
   const all = [mk(1), mk(2), mk(3, false)];
   const off = { async search(_c: string, p: number, s: number) { return all.slice((p - 1) * s, p * s); } };
   const db = new FakeDb();
-  const r = await runOffStep({ off, db }, { country: 'chile', pageSize: 2, maxPages: 5 });
+  const r = await runOffStep({ off, db }, { country: 'chile', pageSize: 2, maxPages: 5, minRequestIntervalMs: 0 });
   assert.equal(r.status, 'completed'); assert.equal(db.foods.size, 3);
   assert.equal(db.foods.get('78000003')!.review_status, 'pending_review');   // nombre no confirmado en español
 });
