@@ -1217,6 +1217,11 @@ test('glosario: variedades adicionales de frijoles', () => {
     ['Beans, anasazi', 'Frijoles anasazi'],
     ['Beans, jacob cattle', "Frijoles Jacob's cattle"],
     ['Beans, yellow eye', 'Frijoles ojo amarillo'],
+    ['Beans, urad', 'Frijoles urad (frijol negro mungo)'],
+    ['Beans, moth', 'Frijoles moth (frijol polilla)'],
+    ['Beans, bambara', 'Frijoles bambara (maní de tierra)'],
+    ['Beans, winged', 'Frijoles alados'],
+    ['Beans, hyacinth', 'Frijoles de jacinto (lablab)'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
