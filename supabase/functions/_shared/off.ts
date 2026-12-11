@@ -27,7 +27,8 @@ const EXCLUDED_CATEGORY_TAGS = [
 const CATEGORY_MAP: Array<[string, string, string]> = [
   // Bebidas específicas primero; la etiqueta genérica queda como último respaldo.
   ['en:carbonated-drinks', 'refrescos', 'gaseosas'], ['en:sodas', 'refrescos', 'gaseosas'],
-  ['en:waters', 'bebidas_sin_azucar', 'aguas'], ['en:juices', 'jugos', 'jugos'],
+  ['en:waters', 'bebidas_sin_azucar', 'aguas'], ['en:diet-sodas', 'bebidas_sin_azucar', 'gaseosas sin azúcar'],
+  ['en:sugar-free-beverages', 'bebidas_sin_azucar', 'bebidas sin azúcar'], ['en:juices', 'jugos', 'jugos'],
   ['en:plant-based-beverages', 'cafe_te_vegetales', 'bebidas vegetales'],
   ['en:teas', 'cafe_te_vegetales', 'té'], ['en:coffees', 'cafe_te_vegetales', 'café'],
   ['en:beverages', 'refrescos', 'bebidas'],
