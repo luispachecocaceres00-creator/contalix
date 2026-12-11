@@ -1164,7 +1164,6 @@ export const REJECT_SOURCE_CATEGORIES = new Set([
 // Patrones que delatan recetas / platos / productos compuestos.
 export const DISH_PATTERNS: RegExp[] = [
   /\b(soup|stew|casserole|salad|sandwich|burger|hamburger|pizza|lasagna|burrito|taco|enchilada|quesadilla|nachos|sushi|stir-fry|pot pie|meatloaf|meatball|dumpling|noodle soup)\b/,
-  /\b(cake|cookie|cookies|brownie|muffin|pancake|waffle|pie|pastry|donut|doughnut|candy|candies|dessert|pudding|ice cream|cracker|chips|pretzel)\b/,
   /\b(entree|dinner|meal|kit|combination|mixed dish|prepared dish|with sauce|in sauce|gravy|dressing)\b/,
   /\b(infant formula|baby food|babyfood|toddler)\b/,
   /\b(fast foods?|restaurant|school lunch|mcdonald|burger king|wendy|kfc|domino|pizza hut|taco bell|subway|starbucks)\b/,
