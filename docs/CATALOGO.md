@@ -28,7 +28,7 @@ Nota honesta: el riesgo de duplicado local/remoto queda mitigado porque el upser
 - **Flutter**: Edge `buscar-alimentos` → fallback RPC; formato único `mapCatalogRow`; nutrientes ausentes = null (≠ 0).
 
 ## 3. Archivos nuevos/modificados
-- SQL: `supabase/migrations/202612100001_catalog_v2_schema.sql`, `..._search.sql`, `..._import.sql`; tests `supabase/tests/`.
+- SQL: `supabase/migrations/202612110001_catalog_v2_schema.sql`, `..._search.sql`, `..._import.sql`; tests `supabase/tests/`.
 - Edge: `_shared/*` (nutrients, glossary, classify, quality, mapper, portions, usda_client, importer, off, importer_off, db_supabase, auth, catalog_api), `buscar-alimentos`, `detalle-alimento`, `importar-usda`, `importar-openfoodfacts`.
 - Script: `scripts/run-import.mjs`.
 - Dart: `lib/domain/food_catalog.dart`, `lib/domain/nutrition.dart`, `lib/services/food_repository.dart`, `lib/screens/food_search_screen.dart`; test `test/catalog_integration_test.dart`.
@@ -41,7 +41,7 @@ Nota honesta: el riesgo de duplicado local/remoto queda mitigado porque el upser
 
 ## 5. Despliegue (tras tu autorización y con copia de seguridad)
 1. Respaldo de la base.
-2. Aplicar en orden: 202612100001 → 202612100002 → 202612100003 (aditivas, idempotentes, sin borrados).
+2. Aplicar en orden: 202612110001 → 202612110002 → 202612110003 (aditivas, idempotentes, sin borrados).
 3. `supabase functions deploy buscar-alimentos detalle-alimento importar-usda importar-openfoodfacts`
 
 ## 6. Importación por etapas
