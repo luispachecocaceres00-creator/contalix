@@ -1211,6 +1211,21 @@ test('glosario: variedades internacionales de frijoles', () => {
   }
 });
 
+test('glosario: variedades adicionales de frijoles', () => {
+  const cases: Array<[string, string]> = [
+    ['Beans, mayocoba', 'Frijoles mayocoba (peruano)'],
+    ['Beans, anasazi', 'Frijoles anasazi'],
+    ['Beans, jacob cattle', "Frijoles Jacob's cattle"],
+    ['Beans, yellow eye', 'Frijoles ojo amarillo'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'legumbres', description);
+  }
+});
+
 test('glosario: caupí de ojo negro y edamame', () => {
   const cases = [
     ['Cowpeas, raw', 'Caupí (frijol de ojo negro)'],
