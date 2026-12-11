@@ -248,7 +248,7 @@ def run_openfoodfacts_import(
     dry_run: bool = False,
     output_jsonl: Path | None = None,
     discarded_log: Path | None = None,
-    rate_limit_delay: float = 0.7,
+    rate_limit_delay: float = 6.1,
 ) -> dict[str, Any]:
     supabase_url = os.environ.get("SUPABASE_URL", "")
     service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
