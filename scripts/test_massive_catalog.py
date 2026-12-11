@@ -77,6 +77,21 @@ def make_usda_item(
 
 
 class MassiveCatalogTests(unittest.TestCase):
+    def test_v2_import_removes_existing_micronutrient_keys_by_text_array(self):
+        migration = (
+            ROOT_DIR / "supabase" / "migrations"
+            / "202612110003_catalog_v2_import.sql"
+        ).read_text(encoding="utf-8")
+        self.assertIn(
+            "from jsonb_object_keys(e.micronutrients) as keys(key)",
+            migration,
+        )
+        self.assertIn("array_agg(keys.key)", migration)
+        self.assertNotIn(
+            "array_agg(k) from jsonb_object_keys(e.micronutrients) as k",
+            migration,
+        )
+
     def test_v2_migration_only_locks_the_57_known_curated_seeds(self):
         migration = (
             ROOT_DIR / "supabase" / "migrations"
