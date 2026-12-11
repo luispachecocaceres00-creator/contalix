@@ -160,6 +160,8 @@ declare
   v_unchanged  integer := 0;
   v_errors     jsonb   := '[]'::jsonb;
   v_ids_in     jsonb   := '[]'::jsonb;
+  v_pending_ids jsonb  := '[]'::jsonb;
+  v_duplicate_ids jsonb := '[]'::jsonb;
 begin
   if p_rows is null or jsonb_typeof(p_rows) <> 'array' then
     raise exception 'p_rows debe ser un arreglo JSON';
@@ -205,6 +207,7 @@ begin
           unknown_terms = excluded.unknown_terms,
           updated_at = now();
         v_ids_in := v_ids_in || to_jsonb(r->>'source_id');
+        v_duplicate_ids := v_duplicate_ids || to_jsonb(r->>'source_id');
         continue;
       end if;
 
@@ -304,6 +307,7 @@ begin
         end if;
 
         if v_after->>'review_status' = 'pending_review' then
+          v_pending_ids := v_pending_ids || to_jsonb(r->>'source_id');
           insert into public.food_import_log (
             source_dataset, source_id, original_name, outcome, reason, unknown_terms
           ) values (
@@ -319,6 +323,7 @@ begin
             unknown_terms = excluded.unknown_terms,
             updated_at = now();
         elsif v_after->>'review_status' = 'duplicate' then
+          v_duplicate_ids := v_duplicate_ids || to_jsonb(r->>'source_id');
           insert into public.food_import_log (
             source_dataset, source_id, original_name, outcome, reason, unknown_terms
           ) values (
@@ -401,8 +406,12 @@ begin
         );
 
         if v_status = 'approved' then v_ins_ok := v_ins_ok + 1;
-        elsif v_status = 'duplicate' then v_ins_dup := v_ins_dup + 1;
-        else v_ins_pend := v_ins_pend + 1;
+        elsif v_status = 'duplicate' then
+          v_ins_dup := v_ins_dup + 1;
+          v_duplicate_ids := v_duplicate_ids || to_jsonb(r->>'source_id');
+        else
+          v_ins_pend := v_ins_pend + 1;
+          v_pending_ids := v_pending_ids || to_jsonb(r->>'source_id');
         end if;
 
         if v_status in ('pending_review', 'duplicate') then
@@ -458,6 +467,8 @@ begin
     'filled',            v_filled,
     'promoted',          v_promoted,
     'unchanged',         v_unchanged,
+    'pending_source_ids', v_pending_ids,
+    'duplicate_source_ids', v_duplicate_ids,
     'errors',            v_errors
   );
 end;
