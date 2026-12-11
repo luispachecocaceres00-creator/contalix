@@ -106,6 +106,7 @@ export const HEADS: HeadDef[] = [
       'neck': { es: 'Cuello de pavo', g: 'm', n: 's' },
       'skin': { es: 'Piel de pavo', g: 'f', n: 's' },
       'ground': { es: 'Pavo molido', g: 'm', n: 's', syn: ['carne molida de pavo'] },
+      'giblets': { es: 'Menudencias de pavo', g: 'f', n: 'p' },
     },
   }),
   H({
