@@ -197,6 +197,26 @@ test('clasificador: amplía alimentos habituales de lácteos, carnes, granos y d
   }
 });
 
+test('glosario: panes y bollería internacionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Bread, pita', 'Pan pita'],
+    ['Bread, naan', 'Pan naan'],
+    ['Bread, focaccia', 'Focaccia'],
+    ['Bread, ciabatta', 'Pan ciabatta'],
+    ['Bagels', 'Bagel'],
+    ['Croissant', 'Cruasán'],
+    ['Brioche', 'Pan brioche'],
+    ['Sourdough bread', 'Pan de masa madre'],
+    ['Tortillas, ready-to-bake or -fry, flour', 'Tortilla de harina'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'cereales', description);
+  }
+});
+
 test('glosario: huevos de aves distintas de la gallina', () => {
   const cases: Array<[string, string]> = [
     ['Egg, duck, whole, fresh, raw', 'Huevo de pato entero crudo'],
