@@ -107,6 +107,19 @@ class MassiveCatalogTests(unittest.TestCase):
             migration,
         )
 
+    def test_v2_preparation_constraint_preserves_legacy_unknown_state(self):
+        migration = (
+            ROOT_DIR / "supabase" / "migrations"
+            / "202612110001_catalog_v2_schema.sql"
+        ).read_text(encoding="utf-8")
+        constraint = migration.split(
+            "add constraint foods_preparation_state_check", 1
+        )[1].split(";", 1)[0]
+        self.assertIn("'as_sold'", constraint)
+        # La migración legacy 202612100001 ya permitía 'unknown'.
+        # V2 no debe fallar al validar filas existentes con ese estado.
+        self.assertIn("'unknown'", constraint)
+
     def test_v2_migration_only_locks_the_57_known_curated_seeds(self):
         migration = (
             ROOT_DIR / "supabase" / "migrations"
