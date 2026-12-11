@@ -770,6 +770,21 @@ test('glosario: hierbas frescas internacionales', () => {
     assert.equal(out.category, 'hierbas_especias', description);
   }
 });
+test('glosario: verduras de hoja y tallos adicionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Radicchio, raw', 'Radicchio crudo'],
+    ['Broccoli raab, raw', 'Brócoli rabe crudo'],
+    ['Cardoon, raw', 'Cardo crudo'],
+    ['Endive, Belgian, raw', 'Endibia belga cruda'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'verduras', description);
+  }
+});
+
 test('glosario: perifollo, acedera y hojas de fenogreco', () => {
   const cases: Array<[string, string]> = [
     ['Chervil, fresh', 'Perifollo fresco crudo'],
