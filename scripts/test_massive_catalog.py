@@ -84,6 +84,19 @@ class MassiveCatalogTests(unittest.TestCase):
         self.assertIn("v_ins_dup := v_ins_dup + 1;", migration)
         self.assertIn("public.source_priority(r->>'source_dataset') >= public.source_priority(e.source_dataset)", migration)
 
+    def test_openfoodfacts_spanish_field_keeps_original_language_provenance(self):
+        row, reason = map_off_product({
+            "code": "7801610098765", "product_name_es": "Queso semiduro",
+            "product_name": "Semi-hard cheese", "lang": "en", "brands": "Marca",
+            "categories_tags": ["en:cheeses"],
+            "nutriments": {"energy-kcal_100g": 100, "proteins_100g": 5,
+                           "carbohydrates_100g": 1, "fat_100g": 8},
+        })
+        self.assertIsNone(reason)
+        self.assertEqual(row["original_language"], "en")
+        self.assertEqual(row["translation_method"], "openfoodfacts_es")
+        self.assertEqual(row["translation_confidence"], 0.9)
+
     def test_openfoodfacts_bulk_country_filter_uses_any_target_market(self):
         self.assertTrue(product_matches_countries(
             {"countries_tags": ["en:spain", "en:france"]}, "spain|chile|mexico"
