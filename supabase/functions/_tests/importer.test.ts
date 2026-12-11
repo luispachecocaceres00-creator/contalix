@@ -127,6 +127,30 @@ test('importación: lease ocupado → busy (no hay ejecuciones simultáneas); dr
   assert.equal(db2.foods.size, 0); assert.equal(db2.upsertCalls, 0); assert.equal(d.stats.approved_candidates, 3);
 });
 
+test('importación: error por fila no avanza el cursor y permite reintentar', async () => {
+  const db = new FakeDb();
+  const baseUpsert = db.upsertFoods.bind(db);
+  let failOnce = true;
+  db.upsertFoods = async (rows) => {
+    const result = await baseUpsert(rows);
+    if (failOnce) {
+      failOnce = false;
+      db.foods.delete('1');
+      result.errors.push({ source_id: '1', error: 'error simulado de RPC' });
+    }
+    return result;
+  };
+  const first = await runUsdaStep({ usda: fakeUsda(), db }, { dataset: 'sr_legacy', pageSize: 10, maxPages: 1 });
+  assert.equal(first.status, 'running');
+  assert.equal(first.nextPage, 1);
+  assert.equal(db.jobs.get('usda:sr_legacy')!.cursor.page, 1);
+  assert.equal(db.log.get('1')!.outcome, 'error');
+
+  const retry = await runUsdaStep({ usda: fakeUsda(), db }, { dataset: 'sr_legacy', pageSize: 10, maxPages: 1 });
+  assert.equal(retry.status, 'completed');
+  assert.equal(db.foods.size, 4);
+});
+
 test('reclasificación: promueve pendientes cuando el glosario ya los entiende, sin llamar a USDA', async () => {
   const db = new FakeDb();
   db.foods.set('9', {
