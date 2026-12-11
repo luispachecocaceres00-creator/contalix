@@ -162,6 +162,7 @@ def map_off_product(product: dict[str, Any]) -> tuple[dict[str, Any] | None, str
         translation_method, translation_confidence = "glossary_v1", 0.85
     else:
         translation_method, translation_confidence = "needs_review", 0.3
+    original_name = raw_generic if raw_es and lang_hint != "es" and raw_generic else raw_name
 
     portions: list[dict[str, Any]] = []
     sq = product.get("serving_quantity")
@@ -183,7 +184,7 @@ def map_off_product(product: dict[str, Any]) -> tuple[dict[str, Any] | None, str
         "canonical_key": f"off-ean-{barcode}",
         "name": name_es,
         "name_es": name_es,
-        "original_name": raw_name,
+        "original_name": original_name,
         "original_language": orig_lang,
         "food_type": food_type,
         "popularity_score": round(q_score / 10),
