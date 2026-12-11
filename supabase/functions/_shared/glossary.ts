@@ -246,6 +246,15 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('oat bran'), es: 'Salvado de avena', g: 'm', n: 's', cat: 'cereales', sub: 'avena', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('cornmeal'), es: 'Harina de maíz', g: 'f', n: 's', cat: 'cereales', sub: 'maíz', type: 'ingredient', defaultState: 'as_sold', syn: ['polenta'] }),
   H({ keys: keys('pasta'), es: 'Fideos', g: 'm', n: 'p', cat: 'cereales', sub: 'pasta', rawIsDry: true, syn: ['pasta', 'tallarines', 'espaguetis', 'macarrones'] }),
+  H({ keys: keys('bread, pita', 'pita bread'), es: 'Pan pita', g: 'm', n: 's', cat: 'cereales', sub: 'pan', defaultState: 'as_sold', syn: ['pan árabe'] }),
+  H({ keys: keys('bread, naan', 'naan bread'), es: 'Pan naan', g: 'm', n: 's', cat: 'cereales', sub: 'pan', defaultState: 'as_sold' }),
+  H({ keys: keys('bread, focaccia', 'focaccia'), es: 'Focaccia', g: 'f', n: 's', cat: 'cereales', sub: 'pan', defaultState: 'as_sold' }),
+  H({ keys: keys('bread, ciabatta', 'ciabatta'), es: 'Pan ciabatta', g: 'm', n: 's', cat: 'cereales', sub: 'pan', defaultState: 'as_sold' }),
+  H({ keys: keys('bagels', 'bagel'), es: 'Bagel', g: 'm', n: 's', cat: 'cereales', sub: 'pan', defaultState: 'as_sold' }),
+  H({ keys: keys('croissant', 'croissants'), es: 'Cruasán', g: 'm', n: 's', cat: 'cereales', sub: 'bollería', defaultState: 'as_sold', syn: ['croissant'] }),
+  H({ keys: keys('brioche'), es: 'Pan brioche', g: 'm', n: 's', cat: 'cereales', sub: 'pan', defaultState: 'as_sold' }),
+  H({ keys: keys('sourdough bread'), es: 'Pan de masa madre', g: 'm', n: 's', cat: 'cereales', sub: 'pan', defaultState: 'as_sold' }),
+  H({ keys: keys('tortillas, ready-to-bake or -fry, flour'), es: 'Tortilla de harina', g: 'f', n: 's', cat: 'cereales', sub: 'panes planos', defaultState: 'as_sold', syn: ['tortilla de trigo'] }),
   H({ keys: keys('bread'), es: 'Pan', g: 'm', n: 's', cat: 'cereales', sub: 'pan', defaultState: 'as_sold' }),
 
   // ---------------- Legumbres ----------------
