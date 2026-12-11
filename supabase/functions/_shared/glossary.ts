@@ -657,8 +657,20 @@ export const HEADS: HeadDef[] = [
   // Aceites y grasas vegetales.
   H({ keys: keys('olive oil'), es: 'Aceite de oliva', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'aceite', defaultState: 'as_sold' }),
   H({ keys: keys('canola oil'), es: 'Aceite de canola', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'aceite', defaultState: 'as_sold' }),
-  H({ keys: keys('sunflower oil'), es: 'Aceite de maravilla', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'aceite', defaultState: 'as_sold', syn: ['aceite de girasol'] }),
+  H({ keys: keys('sunflower oil'), es: 'Aceite de girasol', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'aceite', defaultState: 'as_sold', syn: ['aceite de maravilla'] }),
   H({ keys: keys('coconut oil'), es: 'Aceite de coco', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'aceite', defaultState: 'as_sold' }),
+  H({ keys: keys('corn oil'), es: 'Aceite de maíz', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'aceite', defaultState: 'as_sold' }),
+  H({ keys: keys('soybean oil'), es: 'Aceite de soya', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'aceite', defaultState: 'as_sold', syn: ['aceite de soja'] }),
+  H({ keys: keys('peanut oil'), es: 'Aceite de cacahuate', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'aceite', defaultState: 'as_sold', syn: ['aceite de maní', 'aceite de cacahuete'] }),
+  H({ keys: keys('sesame oil'), es: 'Aceite de sésamo', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'aceite', defaultState: 'as_sold', syn: ['aceite de ajonjolí'] }),
+  H({ keys: keys('avocado oil'), es: 'Aceite de aguacate', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'aceite', defaultState: 'as_sold', syn: ['aceite de palta'] }),
+  H({ keys: keys('grapeseed oil'), es: 'Aceite de semilla de uva', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'aceite', defaultState: 'as_sold' }),
+  H({ keys: keys('palm oil'), es: 'Aceite de palma', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'aceite', defaultState: 'as_sold' }),
+  H({ keys: keys('safflower oil'), es: 'Aceite de cártamo', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'aceite', defaultState: 'as_sold' }),
+  H({ keys: keys('flaxseed oil', 'linseed oil'), es: 'Aceite de linaza', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'aceite', defaultState: 'as_sold', syn: ['aceite de lino'] }),
+  H({ keys: keys('margarine'), es: 'Margarina', g: 'f', n: 's', cat: 'aceites_grasas', sub: 'grasas vegetales', defaultState: 'as_sold' }),
+  H({ keys: keys('shortening'), es: 'Grasa vegetal para cocinar', g: 'f', n: 's', cat: 'aceites_grasas', sub: 'grasas vegetales', defaultState: 'as_sold', syn: ['manteca vegetal'] }),
+  H({ keys: keys('beef tallow'), es: 'Sebo de vacuno', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'grasas animales', defaultState: 'as_sold' }),
 
   // Bebidas e ingredientes de cocina.
   H({ keys: keys('coffee'), es: 'Café', g: 'm', n: 's', cat: 'bebidas', sub: 'café', defaultState: 'as_sold' }),
