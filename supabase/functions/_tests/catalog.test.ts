@@ -2287,3 +2287,22 @@ test('glosario: especias, semillas aromáticas y hierbas adicionales', () => {
     assert.equal(out.category, 'hierbas_especias', description);
   }
 });
+
+
+test('glosario: ingredientes cotidianos adicionales de despensa y verduras', () => {
+  const cases: Array<[string, string, string]> = [
+    ['Capers, canned', 'Alcaparras', 'salsas_condimentos'],
+    ['Tomatoes, sun-dried', 'Tomates deshidratados', 'verduras'],
+    ['Sprouts, alfalfa', 'Brotes de alfalfa', 'verduras'],
+    ['Sauerkraut', 'Chucrut', 'verduras'],
+    ['Anchovy paste', 'Pasta de anchoas', 'pescados_mariscos'],
+    ['Peppers, jalapeno, pickled', 'Jalapeños encurtidos', 'verduras'],
+    ['Artichokes, canned', 'Alcachofas en conserva', 'verduras'],
+  ];
+  for (const [description, expected, category] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ': ' + out.nameEs);
+    assert.equal(out.category, category, description);
+  }
+});
