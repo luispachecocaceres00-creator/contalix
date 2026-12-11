@@ -394,7 +394,7 @@ test('glosario: frutas y verduras internacionales amplían nombres y sinónimos'
     ['Turnip greens, raw', 'Hojas de nabo crudas', 'verduras'],
     ['Green onions, raw', 'Cebollín crudo', 'verduras'],
     ['Shallots, raw', 'Chalota cruda', 'verduras'],
-    ['Chives', 'Cebollino', 'verduras'],
+    ['Chives, raw', 'Cebollino crudo', 'verduras'],
     ['Bamboo shoots', 'Brotes de bambú', 'verduras'],
     ['Hearts of palm', 'Palmito', 'verduras'],
   ];
@@ -472,7 +472,7 @@ test('glosario: lechugas y verduras de hoja internacionales', () => {
     ['Amaranth leaves, raw', 'Hojas de amaranto crudas'],
     ['Taro leaves, raw', 'Hojas de taro crudas'],
     ['Cassava leaves, raw', 'Hojas de yuca crudas'],
-    ['Malabar spinach', 'Espinaca de Malabar'],
+    ['Malabar spinach, raw', 'Espinaca de Malabar cruda'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
