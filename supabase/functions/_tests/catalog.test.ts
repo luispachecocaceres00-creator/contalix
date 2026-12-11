@@ -285,7 +285,7 @@ test('OFF: categoría desconocida queda pendiente y usa una categoría canónica
   assert.equal(out.kind, 'row');
   if (out.kind !== 'row') return;
   assert.equal(out.status, 'pending_review');
-  assert.equal(out.row.category, 'comidas_preparadas');
+  assert.equal(out.row.category, 'otros');
   assert.equal(out.row.subcategory, 'sin_clasificar');
 });
 
