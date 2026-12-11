@@ -1,5 +1,5 @@
 -- ============================================================
--- NUTREMIO · Migración 3/3 · Infraestructura de importación
+-- NUTREMIO · Migración 3/4 · Infraestructura de importación
 --
 --   import_jobs        Un trabajo por fuente: cursor, estadísticas, "lease"
 --                      para impedir ejecuciones simultáneas. Hace el proceso
