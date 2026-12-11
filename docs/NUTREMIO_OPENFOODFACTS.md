@@ -22,6 +22,28 @@ El filtro localizado es `countries_tags_en`.
 - Nutremio usa OR para aceptar productos de cualquiera de estos mercados: España, Chile, México, Argentina, Colombia y Perú.
 - El modo JSONL aplica la misma selección leyendo `countries_tags` o `countries_tags_en` de cada producto. Los registros sin país verificable no entran en el conjunto filtrado.
 
+
+## Licencia y atribución
+
+Open Food Facts establece licencias distintas por tipo de contenido:
+
+- La base de datos: Open Database License (ODbL) 1.0.
+- Los contenidos individuales: Database Contents License (DbCL) 1.0.
+- Las imágenes de productos: Creative Commons Attribution-ShareAlike (CC BY-SA), con posibles derechos adicionales sobre elementos gráficos.
+
+El importador actual no descarga ni incorpora imágenes de producto; importa campos de texto, códigos y datos nutricionales. Por tanto, no se debe reutilizar una foto de OFF sin cumplir también su licencia específica.
+
+Atribución recomendada para la aplicación y para cualquier exportación de datos:
+
+> Contiene información de Open Food Facts, disponible bajo la Open Database License (ODbL). Open Food Facts y sus colaboradores.
+
+La ODbL incluye condiciones de atribución y compartir bajo la misma licencia las bases de datos derivadas. Antes de distribuir una base combinada con USDA, CIQUAL y datos curados, revisar cómo se aplica la obligación share-alike al conjunto resultante; no asumir que la licencia CC0 de USDA elimina las obligaciones de los datos OFF.
+
+Referencias oficiales:
+- Licencias: https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/
+- Condiciones de reutilización: https://world.openfoodfacts.org/terms-of-use
+- API y atribución: https://openfoodfacts.github.io/openfoodfacts-server/api/
+
 ## Buenas prácticas
 
 - Limitar los campos solicitados en la API.
