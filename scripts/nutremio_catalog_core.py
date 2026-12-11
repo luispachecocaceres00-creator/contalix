@@ -1036,7 +1036,8 @@ def catalog_v2_payload(row: dict[str, Any]) -> dict[str, Any]:
         verification_level = "auto_rules" if review_status == "approved" else "unverified"
     payload["verification_level"] = verification_level
     payload["translation_method"] = payload.get("translation_method") or (
-        "source_es" if translation_status == "verified" and payload.get("original_language") == "es"
+        "manual" if dataset == "curated_seed"
+        else "source_es" if translation_status == "verified" and payload.get("original_language") == "es"
         else "glossary_v1" if translation_status in ("translated", "verified")
         else "needs_review"
     )
