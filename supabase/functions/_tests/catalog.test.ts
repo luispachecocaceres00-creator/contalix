@@ -199,9 +199,9 @@ test('clasificador: amplía alimentos habituales de lácteos, carnes, granos y d
 
 test('glosario: huevos de aves distintas de la gallina', () => {
   const cases: Array<[string, string]> = [
-    ['Egg, duck, whole, fresh, raw', 'Huevo de pato crudo'],
-    ['Egg, quail, whole, fresh, raw', 'Huevo de codorniz crudo'],
-    ['Egg, goose, whole, fresh, raw', 'Huevo de ganso crudo'],
+    ['Egg, duck, whole, fresh, raw', 'Huevo de pato entero crudo'],
+    ['Egg, quail, whole, fresh, raw', 'Huevo de codorniz entero crudo'],
+    ['Egg, goose, whole, fresh, raw', 'Huevo de ganso entero crudo'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
