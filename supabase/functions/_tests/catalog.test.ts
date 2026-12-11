@@ -143,6 +143,23 @@ test('clasificador: cortes adicionales de pollo y pavo', () => {
   }
 });
 
+test('clasificador: cortes de aves silvestres', () => {
+  const cases: Array<[string, RegExp]> = [
+    ['Pheasant, breast, raw', /^Pechuga de faisán/],
+    ['Pheasant, leg, raw', /^Pierna de faisán/],
+    ['Guinea fowl, breast, raw', /^Pechuga de gallina de Guinea/],
+    ['Guinea fowl, leg, raw', /^Pierna de gallina de Guinea/],
+    ['Partridge, breast, raw', /^Pechuga de perdiz/],
+    ['Partridge, leg, raw', /^Pierna de perdiz/],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.match(out.nameEs, expected, description);
+    assert.equal(out.category, 'carnes', description);
+  }
+});
+
 test('clasificador: verdura fresca "snap beans" NO es legumbre seca', () => {
   const c = classifyUsda({ description: 'Beans, snap, green, raw' });
   assert.equal(c.preparationState, 'raw');
