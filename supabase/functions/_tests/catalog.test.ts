@@ -795,7 +795,7 @@ test('glosario: evita colisiones entre platos, embutidos y tubérculos', () => {
 
 test('glosario: proteínas vegetales texturizadas y seitán', () => {
   const cases: Array<[string, string, string]> = [
-    ['Textured vegetable protein, dry', 'Proteína vegetal texturizada seca', 'legumbres'],
+    ['Textured vegetable protein, dry', 'Proteína vegetal texturizada seca (cruda)', 'legumbres'],
     ['Soy protein isolate', 'Aislado de proteína de soya', 'legumbres'],
     ['Seitan', 'Seitán', 'cereales'],
   ];
