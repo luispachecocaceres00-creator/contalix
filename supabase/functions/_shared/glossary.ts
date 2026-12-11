@@ -1572,7 +1572,6 @@ export const HEADS: HeadDef[] = [
 
   // ---------------- Frutas procesadas y deshidratadas ----------------
   H({ keys: keys('applesauce'), es: 'Compota de manzana', g: 'f', n: 's', cat: 'frutas', sub: 'frutas preparadas', type: 'ingredient', defaultState: 'as_sold', syn: ['puré de manzana'] }),
-  H({ keys: keys('fruit cocktail'), es: 'Cóctel de frutas', g: 'm', n: 's', cat: 'frutas', sub: 'frutas preparadas', type: 'ingredient', defaultState: 'as_sold' }),
 
 
 
