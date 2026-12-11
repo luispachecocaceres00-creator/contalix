@@ -623,6 +623,24 @@ test('glosario: hortalizas adicionales y variedades internacionales', () => {
   }
 });
 
+test('glosario: frutos secos y semillas internacionales adicionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Chestnuts, chinese, raw', 'Castañas chinas'],
+    ['Acorns, dried', 'Bellotas comestibles'],
+    ['Hickorynuts, dried', 'Nueces de nogal americano'],
+    ['Beechnuts, dried', 'Hayucos'],
+    ['Watermelon seed kernels, dried', 'Semillas de sandía'],
+    ['Lotus seeds, dried', 'Semillas de loto'],
+    ['Perilla seeds', 'Semillas de perilla'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'frutos_secos_semillas', description);
+  }
+});
+
 test('mapper: sin macros → pendiente (no se publica con datos incompletos)', () => {
   const f = { ...chickenBreast, foodNutrients: [nut(1008, '208', 'kcal', 120)] };
   const o = mapUsdaFood(f as any, 'sr_legacy');
