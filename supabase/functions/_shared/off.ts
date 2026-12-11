@@ -8,7 +8,8 @@ const G_TO: Record<string, number> = { g: 1, mg: 1e3, ug: 1e6 };
 
 // clave OFF (por 100 g, en gramos) → [clave interna, unidad destino]
 const OFF_MICROS: Array<[string, string, 'mg' | 'ug' | 'g']> = [
-  ['sodium_100g', 'sodium', 'mg'], ['potassium_100g', 'potassium', 'mg'], ['calcium_100g', 'calcium', 'mg'],
+  ['sodium_100g', 'sodium', 'mg'], ['salt_100g', 'salt', 'g'],
+  ['potassium_100g', 'potassium', 'mg'], ['calcium_100g', 'calcium', 'mg'],
   ['iron_100g', 'iron', 'mg'], ['magnesium_100g', 'magnesium', 'mg'], ['zinc_100g', 'zinc', 'mg'],
   ['phosphorus_100g', 'phosphorus', 'mg'], ['vitamin-c_100g', 'vitaminC', 'mg'], ['vitamin-a_100g', 'vitaminA', 'ug'],
   ['vitamin-d_100g', 'vitaminD', 'ug'], ['vitamin-e_100g', 'vitaminE', 'mg'], ['vitamin-k_100g', 'vitaminK', 'ug'],
