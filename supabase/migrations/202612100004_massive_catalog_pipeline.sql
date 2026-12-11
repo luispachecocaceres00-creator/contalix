@@ -309,11 +309,13 @@ as $$
       ) c
     ), '{}'::jsonb),
     'by_completeness', coalesce((
-      select jsonb_object_agg(completeness_level, cnt)
+      select jsonb_object_agg(completeness_bucket, cnt)
       from (
-        select completeness_level, count(*) as cnt
+        -- Los registros V2 no reciben el score legacy; no presentarlos falsamente como "basic".
+        select case when completeness_score > 0 then completeness_level else 'not_scored' end as completeness_bucket,
+               count(*) as cnt
         from public.foods
-        group by completeness_level
+        group by case when completeness_score > 0 then completeness_level else 'not_scored' end
       ) q
     ), '{}'::jsonb)
   );
