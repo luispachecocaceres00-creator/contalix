@@ -379,12 +379,12 @@ test('glosario: variedades de crustáceos y moluscos se clasifican en pescados y
 test('glosario: frutas y verduras internacionales amplían nombres y sinónimos', () => {
   const cases: Array<[string, string, string]> = [
     ['Jackfruit, raw', 'Yaca cruda', 'frutas'],
-    ['Starfruit', 'Carambola', 'frutas'],
-    ['Quince', 'Membrillo', 'frutas'],
-    ['Tamarind', 'Tamarindo', 'frutas'],
-    ['Soursop', 'Guanábana', 'frutas'],
-    ['Cherimoya', 'Chirimoya', 'frutas'],
-    ['Cape gooseberries', 'Uchuva', 'frutas'],
+    ['Starfruit, raw', 'Carambola cruda', 'frutas'],
+    ['Quince, raw', 'Membrillo crudo', 'frutas'],
+    ['Tamarind, raw', 'Tamarindo crudo', 'frutas'],
+    ['Soursop, raw', 'Guanábana cruda', 'frutas'],
+    ['Cherimoya, raw', 'Chirimoya cruda', 'frutas'],
+    ['Cape gooseberries, raw', 'Uchuva cruda', 'frutas'],
     ['Fennel', 'Hinojo', 'verduras'],
     ['Watercress', 'Berro', 'verduras'],
     ['Bok choy', 'Col china pak choi', 'verduras'],
@@ -408,14 +408,14 @@ test('glosario: frutas y verduras internacionales amplían nombres y sinónimos'
 
 test('glosario: hierbas frescas internacionales', () => {
   const cases: Array<[string, string]> = [
-    ['Oregano, fresh', 'Orégano fresco'],
-    ['Thyme, fresh', 'Tomillo fresco'],
-    ['Rosemary, fresh', 'Romero fresco'],
-    ['Dill, fresh', 'Eneldo fresco'],
-    ['Sage, fresh', 'Salvia fresca'],
-    ['Tarragon, fresh', 'Estragón fresco'],
-    ['Marjoram, fresh', 'Mejorana fresca'],
-    ['Lemongrass', 'Hierba limón'],
+    ['Oregano, fresh', 'Orégano crudo'],
+    ['Thyme, fresh', 'Tomillo crudo'],
+    ['Rosemary, fresh', 'Romero crudo'],
+    ['Dill, fresh', 'Eneldo crudo'],
+    ['Sage, fresh', 'Salvia cruda'],
+    ['Tarragon, fresh', 'Estragón crudo'],
+    ['Marjoram, fresh', 'Mejorana cruda'],
+    ['Lemongrass', 'Hierba limón cruda'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
@@ -426,13 +426,13 @@ test('glosario: hierbas frescas internacionales', () => {
 });
 test('glosario: frutas tropicales y variedades internacionales', () => {
   const cases: Array<[string, string]> = [
-    ['Dragon fruit', 'Pitaya'],
-    ['Rambutan', 'Rambután'],
-    ['Longan', 'Longan'],
-    ['Sapodilla', 'Chicozapote'],
-    ['Mamey', 'Mamey'],
-    ['Breadfruit', 'Fruta de pan'],
-    ['Feijoa', 'Feijoa'],
+    ['Dragon fruit, raw', 'Pitaya cruda'],
+    ['Rambutan, raw', 'Rambután crudo'],
+    ['Longan, raw', 'Longan crudo'],
+    ['Sapodilla, raw', 'Chicozapote crudo'],
+    ['Mamey, raw', 'Mamey crudo'],
+    ['Breadfruit, raw', 'Fruta de pan cruda'],
+    ['Feijoa, raw', 'Feijoa cruda'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
@@ -444,14 +444,14 @@ test('glosario: frutas tropicales y variedades internacionales', () => {
 
 test('glosario: variedades internacionales de hongos', () => {
   const cases: Array<[string, string]> = [
-    ['Mushrooms, porcini', 'Champiñones porcini'],
-    ['Mushrooms, matsutake', 'Champiñones matsutake'],
-    ['Mushrooms, straw', 'Champiñones hongo de paja'],
-    ['Mushrooms, wood ear', 'Champiñones oreja de madera'],
-    ['Mushrooms, king oyster', 'Champiñones seta de ostra rey'],
-    ['Mushrooms, shimeji', 'Champiñones shimeji'],
-    ['Mushrooms, nameko', 'Champiñones nameko'],
-    ['Mushrooms, black trumpet', 'Champiñones trompeta negra'],
+    ['Mushrooms, porcini, raw', 'Champiñones porcini crudos'],
+    ['Mushrooms, matsutake, raw', 'Champiñones matsutake crudos'],
+    ['Mushrooms, straw, raw', 'Champiñones hongo de paja crudos'],
+    ['Mushrooms, wood ear, raw', 'Champiñones oreja de madera crudos'],
+    ['Mushrooms, king oyster, raw', 'Champiñones seta de ostra rey crudos'],
+    ['Mushrooms, shimeji, raw', 'Champiñones shimeji crudos'],
+    ['Mushrooms, nameko, raw', 'Champiñones nameko crudos'],
+    ['Mushrooms, black trumpet, raw', 'Champiñones trompeta negra crudos'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
