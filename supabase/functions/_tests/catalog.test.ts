@@ -269,6 +269,24 @@ test('glosario: postres y platos tradicionales internacionales', () => {
   }
 });
 
+test('glosario: lácteos y leches fermentadas', () => {
+  const cases: Array<[string, string]> = [
+    ['Cream', 'Crema de leche'],
+    ['Sour cream', 'Crema agria'],
+    ['Buttermilk', 'Suero de mantequilla'],
+    ['Kefir', 'Kéfir'],
+    ['Condensed milk', 'Leche condensada'],
+    ['Evaporated milk', 'Leche evaporada'],
+    ['Whey', 'Suero de leche'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'lacteos', description);
+  }
+});
+
 test('glosario: pescados y mariscos habituales de Chile', () => {
   const cases: Array<[string, string]> = [
     ['Fish, pomfret, raw', 'Reineta cruda'],
