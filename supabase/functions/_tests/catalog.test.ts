@@ -106,6 +106,16 @@ test('clasificador: nuevos cortes habituales de vacuno y cerdo', () => {
     ['Pork, fresh, jowl, separable lean and fat, raw', /^Papada de cerdo/],
     ['Pork, fresh, hock, separable lean and fat, raw', /^Codillo de cerdo/],
     ['Pork, fresh, feet, raw', /^Manitas de cerdo/],
+    ['Lamb, domestic, rack, separable lean and fat, raw', /^Carré de cordero/],
+    ['Lamb, domestic, breast, separable lean and fat, raw', /^Pecho de cordero/],
+    ['Lamb, domestic, neck, separable lean and fat, raw', /^Cuello de cordero/],
+    ['Veal, leg, separable lean and fat, raw', /^Pierna de ternera/],
+    ['Veal, loin, separable lean and fat, raw', /^Lomo de ternera/],
+    ['Duck, domesticated, breast, meat only, raw', /^Pechuga de pato/],
+    ['Duck, domesticated, leg, meat only, raw', /^Pierna de pato/],
+    ['Goose, domesticated, breast, meat only, raw', /^Pechuga de ganso/],
+    ['Rabbit, domesticated, leg, raw', /^Pierna de conejo/],
+    ['Goat, leg, raw', /^Pierna de cabra/],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
