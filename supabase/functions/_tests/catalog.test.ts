@@ -461,6 +461,27 @@ test('glosario: variedades internacionales de hongos', () => {
   }
 });
 
+test('glosario: lechugas y verduras de hoja internacionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Lettuce, butterhead', 'Lechuga mantecosa'],
+    ['Lettuce, lollo rosso', 'Lechuga lollo rosso'],
+    ['Lettuce, oak leaf', 'Lechuga hoja de roble'],
+    ['Water spinach', 'Espinaca de agua'],
+    ['Chinese broccoli', 'Brócoli chino'],
+    ['Chinese cabbage, flowering', 'Col china de flor'],
+    ['Amaranth leaves', 'Hojas de amaranto'],
+    ['Taro leaves', 'Hojas de taro'],
+    ['Cassava leaves', 'Hojas de yuca'],
+    ['Malabar spinach', 'Espinaca de Malabar'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'verduras', description);
+  }
+});
+
 test('glosario: hortalizas adicionales y variedades internacionales', () => {
   const cases: Array<[string, string]> = [
     ['Beans, snap, green, raw', 'Ejotes crudos'],
