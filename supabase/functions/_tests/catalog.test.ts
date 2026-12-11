@@ -2305,3 +2305,21 @@ test('glosario: ingredientes cotidianos adicionales de despensa y verduras', () 
     assert.equal(out.category, category, description);
   }
 });
+
+
+test('glosario: partes y productos de huevo', () => {
+  const cases: Array<[string, string]> = [
+    ['Egg, white, raw', 'Clara de huevo cruda'],
+    ['Egg, yolk, raw', 'Yema de huevo cruda'],
+    ['Egg, white, dried', 'Clara de huevo deshidratada'],
+    ['Egg, yolk, dried', 'Yema de huevo deshidratada'],
+    ['Egg, whole, dried', 'Huevo entero deshidratado'],
+    ['Egg substitute, liquid', 'Sustituto de huevo líquido'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ': ' + out.nameEs);
+    assert.equal(out.category, 'huevos', description);
+  }
+});
