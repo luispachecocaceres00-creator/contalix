@@ -1001,6 +1001,7 @@ def catalog_v2_payload(row: dict[str, Any]) -> dict[str, Any]:
         "sr_legacy": "usda_sr_legacy",
         "fndds": "usda_fndds",
         "openfoodfacts": "open_food_facts",
+        "branded": "usda_branded",
     }.get(dataset, dataset)
     translation_status = str(payload.get("translation_status") or "verified")
     review_status = str(payload.get("review_status") or (
