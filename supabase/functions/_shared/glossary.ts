@@ -1048,7 +1048,10 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('molasses'), es: 'Melaza', g: 'f', n: 's', cat: 'otros_ingredientes', sub: 'endulzantes', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('syrups, maple'), es: 'Jarabe de arce', g: 'm', n: 's', cat: 'otros_ingredientes', sub: 'endulzantes', type: 'ingredient', defaultState: 'as_sold', syn: ['miel de maple'] }),
   H({ keys: keys('cocoa, dry powder, unsweetened'), es: 'Cacao en polvo sin azúcar', g: 'm', n: 's', cat: 'otros_ingredientes', sub: 'cacao', type: 'ingredient', defaultState: 'as_sold' }),
-  H({ keys: keys('seaweed, kelp', 'seaweed, kelp, raw'), es: 'Alga kelp', g: 'f', n: 's', cat: 'verduras', sub: 'algas', defaultState: 'raw', syn: ['cochayuyo', 'algas'] }),
+
+  H({ keys: keys('yeast, nutritional', 'nutritional yeast'), es: 'Levadura nutricional', g: 'f', n: 's', cat: 'otros_ingredientes', sub: 'levaduras', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('baking powder'), es: 'Polvo de hornear', g: 'm', n: 's', cat: 'otros_ingredientes', sub: 'agentes leudantes', type: 'ingredient', defaultState: 'as_sold', syn: ['levadura química'] }),
+  H({ keys: keys('baking soda'), es: 'Bicarbonato de sodio', g: 'm', n: 's', cat: 'otros_ingredientes', sub: 'agentes leudantes', type: 'ingredient', defaultState: 'as_sold' }),  H({ keys: keys('seaweed, kelp', 'seaweed, kelp, raw'), es: 'Alga kelp', g: 'f', n: 's', cat: 'verduras', sub: 'algas', defaultState: 'raw', syn: ['cochayuyo', 'algas'] }),
   H({ keys: keys('seaweed, spirulina', 'seaweed, spirulina, dried'), es: 'Espirulina', g: 'f', n: 's', cat: 'verduras', sub: 'algas', defaultState: 'dried' }),
   // ---------------- Alimentos adicionales de uso habitual ----------------
   // Lácteos que USDA publica como cabezas independientes.
