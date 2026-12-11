@@ -1961,6 +1961,34 @@ test('glosario: nuevas variedades de crustáceos y moluscos', () => {
   }
 });
 
+
+test('clasificador: nuevas especies marinas adicionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Fish, red mullet, raw', 'Salmonete'],
+    ['Fish, goatfish, raw', 'Pez cabra'],
+    ['Fish, barracouta, raw', 'Barracouta'],
+    ['Fish, needlefish, raw', 'Agujón'],
+    ['Fish, flying fish, raw', 'Pez volador'],
+    ['Fish, halfbeak, raw', 'Medio pico'],
+    ['Fish, gurnard, raw', 'Rubio (pez)'],
+    ['Fish, scorpionfish, raw', 'Pez escorpión'],
+    ['Fish, lionfish, raw', 'Pez león'],
+    ['Fish, spearfish, raw', 'Marlín trompa corta'],
+    ['Fish, black cod, raw', 'Bacalao negro (sablefish)'],
+    ['Fish, butterfish, raw', 'Pez mantequilla'],
+    ['Fish, milkfish, raw', 'Chano'],
+    ['Fish, john dory, raw', 'San Pedro (pez)'],
+    ['Fish, white hake, raw', 'Merluza blanca'],
+    ['Fish, silver hake, raw', 'Merluza plateada'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ': ' + out.nameEs);
+    assert.equal(out.category, 'pescados_mariscos', description);
+  }
+});
+
 test('API: validación de entrada de búsqueda', () => {
   assert.deepEqual(parseSearchBody({ query: '  pollo  ' }), { query: 'pollo', category: null, states: null, limit: 40, offset: 0 });
   const p = parseSearchBody({ query: 'x'.repeat(500), category: "carnes'; drop table", states: ['raw', 'hack', 'cooked'], limit: 9999, offset: -5 });
