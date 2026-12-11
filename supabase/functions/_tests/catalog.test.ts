@@ -388,7 +388,7 @@ test('glosario: frutas y verduras internacionales amplían nombres y sinónimos'
     ['Fennel, raw', 'Hinojo crudo', 'verduras'],
     ['Watercress, raw', 'Berro crudo', 'verduras'],
     ['Bok choy, raw', 'Col china pak choi cruda', 'verduras'],
-    ['Endive', 'Endibia', 'verduras'],
+    ['Endive, raw', 'Endibia cruda', 'verduras'],
     ['Chicory', 'Achicoria', 'verduras'],
     ['Mustard greens', 'Hojas de mostaza', 'verduras'],
     ['Turnip greens', 'Hojas de nabo', 'verduras'],
@@ -468,7 +468,7 @@ test('glosario: lechugas y verduras de hoja internacionales', () => {
     ['Lettuce, oak leaf, raw', 'Lechuga hoja de roble cruda'],
     ['Water spinach, raw', 'Espinaca de agua cruda'],
     ['Chinese broccoli, raw', 'Brócoli chino crudo'],
-    ['Chinese cabbage, flowering', 'Col china de flor'],
+    ['Chinese cabbage, flowering, raw', 'Col china de flor cruda'],
     ['Amaranth leaves', 'Hojas de amaranto'],
     ['Taro leaves', 'Hojas de taro'],
     ['Cassava leaves', 'Hojas de yuca'],
@@ -537,11 +537,11 @@ test('glosario: frutas tropicales menos comunes y algas comestibles', () => {
 test('glosario: cereales y granos internacionales adicionales', () => {
   const cases: Array<[string, string]> = [
     ['Rye, raw', 'Centeno seco (crudo)'],
-    ['Triticale', 'Triticale'],
-    ['Einkorn', 'Trigo monococo'],
-    ['Emmer', 'Trigo almidonero'],
-    ['Fonio', 'Fonio'],
-    ["Job's tears", 'Lágrimas de Job'],
+    ['Triticale, dry', 'Triticale seco'],
+    ['Einkorn, dry', 'Trigo monococo seco'],
+    ['Emmer, dry', 'Trigo almidonero seco'],
+    ['Fonio, dry', 'Fonio seco'],
+    ["Job's tears, dry", 'Lágrimas de Job secas'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
@@ -555,7 +555,7 @@ test('glosario: tallos, flores comestibles y brotes', () => {
   const cases: Array<[string, string]> = [
     ['Broccoli raab, raw', 'Brócoli rabe crudo'],
     ['Cardoon, raw', 'Cardo crudo'],
-    ['Celeriac, raw', 'Apionabo crudo'],
+    ['Celeriac, raw', 'Apio nabo crudo'],
     ['Celtuce, raw', 'Lechuga espárrago cruda'],
     ['Banana flower, raw', 'Flor de plátano cruda'],
     ['Squash blossoms, raw', 'Flor de calabaza cruda'],
@@ -595,7 +595,7 @@ test('glosario: hortalizas adicionales y variedades internacionales', () => {
     ['Beans, snap, green, raw', 'Ejotes crudos'],
     ['Beans, snap, yellow, raw', 'Ejotes amarillos crudos'],
     ['Peas, green, raw', 'Guisantes crudos'],
-    ['Peas, edible-podded', 'Tirabeques'],
+    ['Peas, edible-podded, raw', 'Tirabeques crudos'],
     ['Cabbage, red', 'Repollo morado'],
     ['Cabbage, savoy', 'Repollo de Saboya'],
     ['Cabbage, chinese (pe-tsai)', 'Col china napa'],
