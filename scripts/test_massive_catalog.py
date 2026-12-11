@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -121,6 +122,12 @@ class MassiveCatalogTests(unittest.TestCase):
         self.assertEqual(api_page_checkpoint(4, 100, 25, False), (3, False, False))
         self.assertEqual(api_page_checkpoint(4, 100, 100, False), (4, False, True))
         self.assertEqual(api_page_checkpoint(4, 40, 40, True), (4, True, True))
+
+    def test_python_categories_match_flutter_catalog_ids(self):
+        dart_catalog = (ROOT_DIR / "lib" / "domain" / "food_catalog.dart").read_text(encoding="utf-8")
+        flutter_ids = set(re.findall(r"FoodCategoryOption\\(id: '([^']+)'", dart_catalog))
+        python_ids = {category["id"] for category in CATEGORIES}
+        self.assertEqual(python_ids, flutter_ids)
 
     def test_unclassified_foods_remain_pending_and_unverified(self):
         category, subcategory, food_type, is_recipe, reason = classify_food(
