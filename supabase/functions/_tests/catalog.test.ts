@@ -2351,3 +2351,20 @@ test('glosario: infusiones habituales preparadas', () => {
     assert.equal(out.category, 'bebidas', description);
   }
 });
+
+
+test('glosario: frutas preparadas y deshidratadas', () => {
+  const cases: Array<[string, string]> = [
+    ['Applesauce, canned, unsweetened', 'Compota de manzana'],
+    ['Fruit cocktail, canned, juice pack', 'Cóctel de frutas'],
+    ['Apricots, dried, sulfured', 'Damasco deshidratado'],
+    ['Cranberries, dried, sweetened', 'Arándanos rojos deshidratados'],
+    ['Figs, dried', 'Higos deshidratados'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ': ' + out.nameEs);
+    assert.equal(out.category, 'frutas', description);
+  }
+});
