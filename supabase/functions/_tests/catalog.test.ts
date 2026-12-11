@@ -1891,7 +1891,7 @@ test('clasificador: nuevas especies de pescado de agua dulce y costeras', () => 
     ['Fish, cobia, raw', 'Cobia'],
     ['Fish, whitebait, raw', 'Morralleta'],
     ['Fish, sand lance, raw', 'Lanzón de arena'],
-    ['Fish, northern pike, raw', 'Lucio del norte'],
+    ['Fish, northern pike, raw', 'Lucio'],
     ['Fish, gar, raw', 'Pejelagarto'],
     ['Fish, bowfin, raw', 'Amía'],
     ['Fish, muskellunge, raw', 'Muskallonga'],
