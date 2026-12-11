@@ -205,6 +205,11 @@ export const HEADS: HeadDef[] = [
       'manchego': { es: 'Queso manchego' }, 'queso blanco': { es: 'Queso blanco' },
     },
   }),
+  H({ keys: keys('milk, goat'), es: 'Leche de cabra', g: 'f', n: 's', cat: 'lacteos', sub: 'leche', defaultState: 'as_sold' }),
+  H({ keys: keys('milk, sheep'), es: 'Leche de oveja', g: 'f', n: 's', cat: 'lacteos', sub: 'leche', defaultState: 'as_sold' }),
+  H({ keys: keys('milk, buffalo'), es: 'Leche de búfala', g: 'f', n: 's', cat: 'lacteos', sub: 'leche', defaultState: 'as_sold' }),
+  H({ keys: keys('milk, camel'), es: 'Leche de camella', g: 'f', n: 's', cat: 'lacteos', sub: 'leche', defaultState: 'as_sold' }),
+  H({ keys: keys('lactose-free milk'), es: 'Leche sin lactosa', g: 'f', n: 's', cat: 'lacteos', sub: 'leche', defaultState: 'as_sold' }),
   H({
     keys: keys('milk'), es: 'Leche', g: 'f', n: 's', cat: 'lacteos', sub: 'leche', defaultState: 'as_sold', syn: ['leche de vaca'],
   }),
