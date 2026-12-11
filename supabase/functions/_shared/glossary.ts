@@ -524,6 +524,28 @@ export const HEADS: HeadDef[] = [
   ...fruit(['mombin'], 'Jocote', 'm', 'jocote', ['ciruela mexicana', 'jobo']),
   ...fruit(['cashew apple'], 'Manzana de marañón', 'f', 'manzana de marañón', ['fruta de cajú']),
 
+  ...fruit(['marang'], 'Marang', 'm', 'marang'),
+  ...fruit(['pulasan'], 'Pulasan', 'm', 'pulasan'),
+  ...fruit(['wax apple'], 'Manzana de Java', 'f', 'manzana de Java', ['jambosa de Java']),
+  ...fruit(['star apple'], 'Caimito', 'm', 'caimito', ['manzana estrella']),
+  ...fruit(['cupuacu', 'cupuaçu'], 'Cupuazú', 'm', 'cupuazú', ['cupuaçu']),
+  ...fruit(['bacuri'], 'Bacurí', 'm', 'bacurí'),
+  ...fruit(['acai', 'açaí'], 'Açaí', 'm', 'açaí'),
+  ...fruit(['maqui'], 'Maqui', 'm', 'maqui'),
+  ...fruit(['calafate'], 'Calafate', 'm', 'calafate'),
+  ...fruit(['camu camu'], 'Camu camu', 'm', 'camu camu'),
+  ...fruit(['loquat', 'japanese plum'], 'Níspero japonés', 'm', 'níspero japonés', ['loquat']),
+  ...fruit(['medlar'], 'Níspero europeo', 'm', 'níspero europeo'),
+  ...fruit(['black sapote'], 'Zapote negro', 'm', 'zapote negro'),
+  ...fruit(['white sapote'], 'Zapote blanco', 'm', 'zapote blanco'),
+  ...fruit(['wood apple'], 'Manzana de madera', 'f', 'manzana de madera'),
+  ...fruit(['prickly pear'], 'Tuna (fruta)', 'f', 'tuna', ['higo chumbo', 'nopal fruit']),
+  ...fruit(['granadilla'], 'Granadilla', 'f', 'granadilla'),
+  ...fruit(['pitanga', 'surinam cherry'], 'Pitanga', 'f', 'pitanga', ['cereza de Surinam']),
+  ...fruit(['cempedak'], 'Cempedak', 'm', 'cempedak'),
+  ...fruit(['monstera fruit'], 'Fruta de monstera', 'f', 'fruta de monstera'),
+
+
 
   // ---------------- Verduras, tubérculos y hongos ----------------
   ...veg(['artichokes', 'artichoke'], 'Alcachofa', 'f', 'alcachofa'),
