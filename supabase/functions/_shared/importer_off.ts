@@ -5,10 +5,11 @@ import { mapOffProduct, OFF_FIELDS } from './off.ts';
 import type { OffProduct } from './off.ts';
 import type { ImportDb, LogEntry, StepResult } from './importer.ts';
 
-export interface OffPort { search(country: string, page: number, pageSize: number): Promise<OffProduct[]> }
+export interface OffPort { search(country: string, page: number, pageSize: number, categoryTag?: string): Promise<OffProduct[]> }
 
 export interface OffRequest {
   country?: string;      // etiqueta en inglés: "chile", "spain", "mexico"…
+  categoryTag?: string;
   pageSize?: number;     // ≤ 100
   maxPages?: number;
   maxItems?: number;     // tope total para no llenar la base
@@ -18,9 +19,10 @@ export interface OffRequest {
 
 export function makeOffPort(fetchFn: (u: string, i?: RequestInit) => Promise<Response> = (u, i) => fetch(u, i)): OffPort {
   return {
-    async search(country, page, pageSize) {
+    async search(country, page, pageSize, categoryTag) {
       const u = new URL('https://world.openfoodfacts.org/api/v2/search');
       u.searchParams.set('countries_tags_en', country);
+      if (categoryTag) u.searchParams.set('categories_tags', categoryTag);
       u.searchParams.set('fields', OFF_FIELDS);
       u.searchParams.set('sort_by', 'unique_scans_n');
       u.searchParams.set('page', String(page));
@@ -36,7 +38,8 @@ export function makeOffPort(fetchFn: (u: string, i?: RequestInit) => Promise<Res
 
 export async function runOffStep(deps: { off: OffPort; db: ImportDb }, req: OffRequest): Promise<StepResult> {
   const country = (req.country ?? 'chile').toLowerCase().replace(/[^a-z-]/g, '').slice(0, 30) || 'chile';
-  const jobKey = `off:${country}`;
+  const categoryTag = req.categoryTag?.trim().replace(/^en:/i, '') || undefined;
+  const jobKey = `off:${country}:${categoryTag ?? 'all'}`;
   const pageSize = Math.min(Math.max(Number(req.pageSize) || 50, 1), 100);
   const maxPages = Math.min(Math.max(Number(req.maxPages) || 2, 1), 10);
   const maxItems = Math.min(Math.max(Number(req.maxItems) || 2000, 1), 20000);
@@ -64,7 +67,7 @@ export async function runOffStep(deps: { off: OffPort; db: ImportDb }, req: OffR
   try {
     for (let i = 0; i < maxPages; i++) {
       if ((stats.listed ?? 0) >= maxItems) return await finish('completed');
-      const products = await deps.off.search(country, page, pageSize);
+      const products = await deps.off.search(country, page, pageSize, categoryTag);
       if (products.length === 0) return await finish('completed');
       add('listed', products.length);
       const rows: Record<string, unknown>[] = [];
