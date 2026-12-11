@@ -390,7 +390,7 @@ test('glosario: frutas y verduras internacionales amplían nombres y sinónimos'
     ['Bok choy, raw', 'Col china pak choi cruda', 'verduras'],
     ['Endive, raw', 'Endibia cruda', 'verduras'],
     ['Chicory, raw', 'Achicoria cruda', 'verduras'],
-    ['Mustard greens', 'Hojas de mostaza', 'verduras'],
+    ['Mustard greens, raw', 'Hojas de mostaza crudas', 'verduras'],
     ['Turnip greens', 'Hojas de nabo', 'verduras'],
     ['Green onions', 'Cebollín', 'verduras'],
     ['Shallots', 'Chalota', 'verduras'],
@@ -538,10 +538,10 @@ test('glosario: cereales y granos internacionales adicionales', () => {
   const cases: Array<[string, string]> = [
     ['Rye, raw', 'Centeno seco (crudo)'],
     ['Triticale, dry', 'Triticale seco (crudo)'],
-    ['Einkorn, dry', 'Trigo monococo seco'],
-    ['Emmer, dry', 'Trigo almidonero seco'],
-    ['Fonio, dry', 'Fonio seco'],
-    ["Job's tears, dry", 'Lágrimas de Job secas'],
+    ['Einkorn, dry', 'Trigo monococo seco (crudo)'],
+    ['Emmer, dry', 'Trigo almidonero seco (crudo)'],
+    ['Fonio, dry', 'Fonio seco (crudo)'],
+    ["Job's tears, dry", 'Lágrimas de Job secas (crudas)'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
@@ -626,9 +626,9 @@ test('glosario: hortalizas adicionales y variedades internacionales', () => {
 test('glosario: frutos secos y semillas internacionales adicionales', () => {
   const cases: Array<[string, string]> = [
     ['Chestnuts, chinese, raw', 'Castañas chinas crudas'],
-    ['Acorns, dried', 'Bellotas comestibles'],
-    ['Hickorynuts, dried', 'Nueces de nogal americano'],
-    ['Beechnuts, dried', 'Hayucos'],
+    ['Acorns, dried', 'Bellotas comestibles crudas'],
+    ['Hickorynuts, dried', 'Nueces de nogal americano crudas'],
+    ['Beechnuts, dried', 'Hayucos crudos'],
     ['Watermelon seed kernels, dried', 'Semillas de sandía'],
     ['Lotus seeds, dried', 'Semillas de loto'],
     ['Perilla seeds', 'Semillas de perilla'],
@@ -662,10 +662,10 @@ test('glosario: especias internacionales y sinónimos regionales', () => {
 
 test('glosario: variedades internacionales de frijoles', () => {
   const cases: Array<[string, string]> = [
-    ['Beans, cannellini, mature seeds, raw', 'Frijoles cannellini (blanco italiano) crudos'],
-    ['Beans, flageolet, mature seeds, raw', 'Frijoles flageolet crudos'],
-    ['Beans, tepary, mature seeds, raw', 'Frijoles tepari crudos'],
-    ['Beans, scarlet runner, mature seeds, raw', 'Frijoles ayocote (runner) crudos'],
+    ['Beans, cannellini, mature seeds, raw', 'Frijoles cannellini (blanco italiano) secos (crudos)'],
+    ['Beans, flageolet, mature seeds, raw', 'Frijoles flageolet secos (crudos)'],
+    ['Beans, tepary, mature seeds, raw', 'Frijoles tepari secos (crudos)'],
+    ['Beans, scarlet runner, mature seeds, raw', 'Frijoles ayocote (runner) secos (crudos)'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
