@@ -22,8 +22,8 @@ export interface UsdaFoodDetail {
   publicationDate?: string;
   foodCategory?: string | { description?: string };
   wweiaFoodCategory?: { wweiaFoodCategoryDescription?: string };
-  foodNutrients?: unknown;
-  foodPortions?: unknown;
+  foodNutrients?: unknown[];
+  foodPortions?: unknown[];
 }
 
 export type MapOutcome =
