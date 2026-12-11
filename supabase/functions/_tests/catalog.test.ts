@@ -238,6 +238,27 @@ test('glosario: bebidas y gaseosas con nombres comunes en español', () => {
   assert.equal(out.category, 'bebidas');
 });
 
+test('glosario: salsas, cereales, suplementos y comidas preparadas', () => {
+  const cases: Array<[string, string, string]> = [
+    ['Ketchup', 'Salsa de tomate', 'salsas_condimentos'],
+    ['Mustard', 'Mostaza', 'salsas_condimentos'],
+    ['Soy sauce', 'Salsa de soya', 'salsas_condimentos'],
+    ['Granola', 'Granola', 'cereales_granos'],
+    ['Protein powder', 'Proteína en polvo', 'suplementos'],
+    ['Protein bar', 'Barra de proteína', 'suplementos'],
+    ['Pizza', 'Pizza', 'comidas_preparadas'],
+    ['Hamburger', 'Hamburguesa', 'comidas_preparadas'],
+    ['Empanada', 'Empanada', 'comidas_preparadas'],
+    ['Instant noodles', 'Fideos instantáneos', 'comidas_preparadas'],
+  ];
+  for (const [description, expected, category] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, category, description);
+  }
+});
+
 test('glosario: pescados y mariscos habituales de Chile', () => {
   const cases: Array<[string, string]> = [
     ['Fish, pomfret, raw', 'Reineta cruda'],
