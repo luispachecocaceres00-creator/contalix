@@ -90,6 +90,9 @@ class MassiveCatalogTests(unittest.TestCase):
         self.assertTrue(product_matches_countries(
             {"countries_tags_en": ["chile"]}, "spain|chile"
         ))
+        self.assertTrue(product_matches_countries(
+            {"countries_tags": "en:france|en:chile"}, "spain|chile"
+        ))
         self.assertFalse(product_matches_countries(
             {"countries_tags": ["en:france"]}, "spain|chile"
         ))
