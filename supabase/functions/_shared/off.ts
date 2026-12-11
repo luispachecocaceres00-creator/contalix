@@ -84,8 +84,10 @@ export function mapOffProduct(p: OffProduct): OffOutcome {
 
   const nameEs = (p.product_name_es ?? '').trim();
   const nameAny = (p.product_name ?? '').trim();
-  const isSpanish = nameEs.length > 0 || (p.lang === 'es' && nameAny.length > 0);
-  const name = nameEs || (p.lang === 'es' ? nameAny : '');
+  const englishLeak = /\b(raw|cooked|boiled|grilled|roasted|fried|frozen|dried|whole|skim|milk|cheese|bread|flour|sugar|salt|water|chicken|beef|pork|oats|rice|beans|lentils)\b/i;
+  const nameCandidate = nameEs || (p.lang === 'es' ? nameAny : '');
+  const isSpanish = nameCandidate.length > 0 && !englishLeak.test(nameCandidate);
+  const name = nameCandidate || nameEs || nameAny;
   const brand = (p.brands ?? '').split(',')[0].trim();
   if (!nameEs && !nameAny) return { kind: 'rejected', reason: 'sin_nombre' };
 
@@ -154,8 +156,8 @@ export function mapOffProduct(p: OffProduct): OffOutcome {
     notes: 'Producto comercial de Open Food Facts (datos aportados por la comunidad; pueden contener errores).' +
       (liquid ? ' Valores por 100 ml; se asume 1 ml ≈ 1 g.' : ''),
     review_status: status, verification_level: status === 'approved' ? 'auto_rules' : 'unverified',
-    translation_method: p.lang === 'es' ? 'source_es' : nameEs ? 'openfoodfacts_es' : 'none',
-    translation_confidence: p.lang === 'es' ? 1.0 : nameEs ? 0.9 : 0.3,
+    translation_method: !isSpanish ? 'none' : p.lang === 'es' ? 'source_es' : 'openfoodfacts_es',
+    translation_confidence: !isSpanish ? 0.3 : p.lang === 'es' ? 1.0 : 0.9,
     unknown_terms: [],
   };
   const est = atwaterEstimate(macros); void est;
