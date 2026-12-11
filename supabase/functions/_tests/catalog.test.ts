@@ -2265,3 +2265,25 @@ test('glosario: lácteos, bebidas y preparaciones de consumo frecuente', () => {
     assert.equal(out.category, category, description);
   }
 });
+
+
+test('glosario: especias, semillas aromáticas y hierbas adicionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Spices, celery seed', 'Semillas de apio'],
+    ['Spices, dill seed', 'Semillas de eneldo'],
+    ['Spices, poppy seed', 'Semillas de amapola'],
+    ['Spices, savory', 'Ajedrea'],
+    ['Spices, marjoram', 'Mejorana'],
+    ['Spices, tarragon', 'Estragón'],
+    ['Spices, chervil', 'Perifollo'],
+    ['Spices, celery salt', 'Sal de apio'],
+    ['Spices, onion flakes', 'Cebolla en hojuelas'],
+    ['Spices, garlic flakes', 'Ajo en hojuelas'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ': ' + out.nameEs);
+    assert.equal(out.category, 'hierbas_especias', description);
+  }
+});
