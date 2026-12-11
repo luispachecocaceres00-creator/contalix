@@ -228,6 +228,19 @@ test('OFF: sodio en g → mg, sal como respaldo, kJ → kcal', () => {
   assert.ok(Math.abs(r.calories - 43.02) < 0.05); assert.equal(r.micronutrients.sodium, 4);
   assert.equal(r.micronutrients.salt, 0.01);
 });
+test('OFF: product_name_es con idioma original distinto conserva su procedencia traducida', () => {
+  const out = mapOffProduct({
+    code: '7801610009999', product_name_es: 'Queso semiduro', product_name: 'Semi-hard cheese',
+    brands: 'Marca', lang: 'en', categories_tags: ['en:cheeses'],
+    nutriments: { 'energy-kcal_100g': 100, proteins_100g: 5, carbohydrates_100g: 1, fat_100g: 8 },
+  });
+  assert.equal(out.kind, 'row');
+  if (out.kind !== 'row') return;
+  assert.equal(out.row.translation_method, 'openfoodfacts_es');
+  assert.equal(out.row.translation_confidence, 0.9);
+  assert.equal(out.row.original_language, 'en');
+});
+
 test('OFF: idioma español confirmado se registra como fuente española aunque falte product_name_es', () => {
   const out = mapOffProduct({
     code: '7801610009876', product_name: 'Porotos negros cocidos', brands: 'Marca', lang: 'es',
