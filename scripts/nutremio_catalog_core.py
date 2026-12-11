@@ -70,6 +70,7 @@ PREPARATION_LABELS: dict[str, str] = {
 DATASET_PRIORITY: dict[str, int] = {
     "local_curated": 100,
     "foundation": 95,
+    "ciqual": 75,
     "sr_legacy": 90,
     "fndds": 85,
     "branded": 60,
@@ -937,6 +938,18 @@ class LocalCheckpointDB:
         self.conn.close()
 
 
+def checkpoint_dataset_name(source_dataset: str | None) -> str:
+    """Normaliza el dataset V2 al identificador usado por la deduplicación local."""
+    return {
+        "curated_seed": "local_curated",
+        "usda_foundation": "foundation",
+        "usda_sr_legacy": "sr_legacy",
+        "usda_fndds": "fndds",
+        "usda_branded": "branded",
+        "open_food_facts": "openfoodfacts",
+    }.get(source_dataset or "", source_dataset or "local_curated")
+
+
 def supabase_sync_existing_keys(
     supabase_url: str,
     service_role_key: str,
@@ -971,12 +984,7 @@ def supabase_sync_existing_keys(
                 "preparation_state": r.get("preparation_state") or "unknown",
                 "brand_name": r.get("brand_name"),
                 "is_branded": bool(r.get("is_branded")),
-                "dataset": {
-                    "usda_foundation": "foundation",
-                    "usda_sr_legacy": "sr_legacy",
-                    "usda_fndds": "fndds",
-                    "open_food_facts": "openfoodfacts",
-                }.get(r.get("source_dataset"), r.get("source_dataset") or "local_curated"),
+                "dataset": checkpoint_dataset_name(r.get("source_dataset")),
                 "completeness_score": 80,
                 "calories": r.get("calories"),
                 "protein": r.get("protein"),
