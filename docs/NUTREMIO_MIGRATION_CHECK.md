@@ -32,14 +32,52 @@ select
 from supabase_migrations.schema_migrations;
 ```
 
+## Si el historial remoto no guarda el nombre del archivo
+
+**Nombre de la consulta:** Comprobar objetos del esquema V2 de Nutremio
+
+Esta consulta de solo lectura ayuda a determinar si los objetos centrales de V2 ya existen:
+
+```sql
+select
+  table_name,
+  column_name
+from information_schema.columns
+where table_schema = 'public'
+  and table_name = 'foods'
+  and column_name in (
+    'source_dataset',
+    'review_status',
+    'verification_level',
+    'locked',
+    'is_proxy_data',
+    'nutrient_count'
+  )
+order by column_name;
+```
+
+**Nombre de la consulta:** Comprobar funciones del catálogo V2 de Nutremio
+
+```sql
+select
+  n.nspname as schema_name,
+  p.proname as function_name
+from pg_proc p
+join pg_namespace n on n.oid = p.pronamespace
+where n.nspname = 'public'
+  and p.proname in ('source_priority', 'import_upsert_foods', 'search_foods')
+order by p.proname;
+```
+
 ## Cómo interpretar el resultado
 
-1. Comprobar si aparece `202612100001` y qué nombre de migración está asociado.
+1. Comprobar si aparece `202612100001` y qué nombre de migración está asociado en `migration_metadata`, si está disponible.
 2. Comprobar si aparecen `202612100002`, `202612100003` y `202612100004`.
-3. Comparar esos resultados con los archivos locales de `supabase/migrations`.
-4. Elegir una renumeración que no vuelva a ejecutar migraciones ya aplicadas y que mantenga el orden de dependencias V2.
+3. Si no existe el nombre de archivo, usar las consultas de objetos para contrastar qué partes de V2 ya están instaladas; no asumir que un único objeto prueba que toda la migración se aplicó.
+4. Comparar esos resultados con los archivos locales de `supabase/migrations`.
+5. Elegir una renumeración que no vuelva a ejecutar migraciones ya aplicadas y que mantenga el orden de dependencias V2.
 
-La consulta es solo de lectura. No borrar filas del historial, no insertar versiones manualmente y no ejecutar migraciones hasta resolver la secuencia.
+Todas las consultas son solo de lectura. No borrar filas del historial, no insertar versiones manualmente y no ejecutar migraciones hasta resolver la secuencia.
 
 ## Estado actual
 
