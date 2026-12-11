@@ -1,6 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { makeDb } from '../_shared/db_supabase.ts';
-import { runUsdaStep } from '../_shared/importer.ts';
+import { runReclassify, runUsdaStep } from '../_shared/importer.ts';
 import { UsdaClient } from '../_shared/usda_client.ts';
 
 const corsHeaders = {
@@ -29,9 +29,8 @@ Deno.serve(async (req: Request) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL');
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-    const usdaApiKey = Deno.env.get('USDA_API_KEY');
     const importSecret = Deno.env.get('USDA_IMPORT_SECRET') ?? Deno.env.get('IMPORT_SECRET');
-    if (!supabaseUrl || !serviceRoleKey || !usdaApiKey || !importSecret) {
+    if (!supabaseUrl || !serviceRoleKey || !importSecret) {
       throw new Error('Faltan variables de servidor requeridas para importar USDA.');
     }
     if (req.headers.get('x-import-secret') !== importSecret) {
@@ -43,6 +42,20 @@ Deno.serve(async (req: Request) => {
       maxPagesPerInvocation?: number; timeBudgetMs?: number; restart?: boolean;
       resume?: boolean; dryRun?: boolean;
     };
+    const action = body.action ?? 'import';
+    const supabase = createClient(supabaseUrl, serviceRoleKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const db = makeDb(supabase);
+
+    if (action === 'status') {
+      const { data, error } = await supabase.from('import_jobs')
+        .select('job_key,source_dataset,status,cursor,stats,last_error,lease_until,updated_at,finished_at')
+        .order('updated_at', { ascending: false }).limit(50);
+      if (error) throw new Error(`No se pudo consultar el estado: ${error.message}`);
+      return Response.json({ success: true, jobs: data ?? [] }, { headers: corsHeaders });
+    }
+
     const requestedDataset = body.dataset ?? body.dataType ?? 'sr_legacy';
     const dataset = DATASET_ALIASES[requestedDataset];
     if (!dataset) {
@@ -52,11 +65,19 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    const supabase = createClient(supabaseUrl, serviceRoleKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
+    if (action === 'reclassify') {
+      const result = await runReclassify(
+        { db },
+        { dataset: ({ foundation: 'usda_foundation', sr_legacy: 'usda_sr_legacy', fndds: 'usda_fndds' } as const)[dataset],
+          limit: body.limit, afterId: body.afterId, dryRun: body.dryRun === true },
+      );
+      return Response.json({ success: true, status: result.done ? 'completed' : 'running', ...result }, { headers: corsHeaders });
+    }
+
+    const usdaApiKey = Deno.env.get('USDA_API_KEY');
+    if (!usdaApiKey) throw new Error('Falta la variable de servidor USDA_API_KEY.');
     const result = await runUsdaStep(
-      { usda: new UsdaClient({ apiKey: usdaApiKey, minRemaining: 10 }), db: makeDb(supabase) },
+      { usda: new UsdaClient({ apiKey: usdaApiKey, minRemaining: 10 }), db },
       {
         dataset, pageSize: body.pageSize, maxPages: body.maxPages ?? body.maxPagesPerInvocation,
         timeBudgetMs: body.timeBudgetMs, restart: body.restart === true || body.resume === false,
