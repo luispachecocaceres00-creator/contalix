@@ -30,7 +30,7 @@ Deno.serve(async (req: Request) => {
       restart?: boolean; resume?: boolean; dryRun?: boolean;
     };
     const country = (body.country ?? body.countriesTag ?? 'chile').trim().replace(/^en:/i, '').toLowerCase();
-    const categoryTag = body.categoryTag?.trim().replace(/^en:/i, '') || undefined;
+    const categoryTag = body.categoryTag?.trim() || undefined;
     const supabase = createClient(supabaseUrl, serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });

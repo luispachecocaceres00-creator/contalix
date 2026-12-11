@@ -38,7 +38,7 @@ export function makeOffPort(fetchFn: (u: string, i?: RequestInit) => Promise<Res
 
 export async function runOffStep(deps: { off: OffPort; db: ImportDb }, req: OffRequest): Promise<StepResult> {
   const country = (req.country ?? 'chile').toLowerCase().replace(/[^a-z-]/g, '').slice(0, 30) || 'chile';
-  const categoryTag = req.categoryTag?.trim().replace(/^en:/i, '') || undefined;
+  const categoryTag = req.categoryTag?.trim() || undefined;
   const jobKey = `off:${country}:${categoryTag ?? 'all'}`;
   const pageSize = Math.min(Math.max(Number(req.pageSize) || 50, 1), 100);
   const maxPages = Math.min(Math.max(Number(req.maxPages) || 2, 1), 10);
