@@ -81,7 +81,7 @@ class MassiveCatalogTests(unittest.TestCase):
             "dataset": "sr_legacy", "translation_status": "translated",
             "review_status": "approved", "verification_level": "curated", "calories": 120, "protein": 22.5,
             "carbohydrates": 0, "fat": 2.6, "micronutrients": {"iron": 0.4},
-            "completeness_score": 90, "quality_score": 88, "barcode": None,
+            "completeness_score": 90, "quality_score": 88, "barcode": None, "cholesterol": 55, "salt": 0.2,
         }
         row = catalog_v2_payload(source)
         self.assertEqual(row["source_dataset"], "usda_sr_legacy")
@@ -92,7 +92,7 @@ class MassiveCatalogTests(unittest.TestCase):
         self.assertNotIn("dataset", row)
         self.assertNotIn("translation_status", row)
         self.assertNotIn("completeness_score", row)
-        self.assertEqual(row["micronutrients"], {"iron": 0.4})
+        self.assertEqual(row["micronutrients"], {"iron": 0.4, "cholesterol": 55, "salt": 0.2})
 
     def test_00_importer_uses_v2_rpc_not_direct_table_upsert(self):
         class FakeResponse:

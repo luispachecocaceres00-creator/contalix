@@ -1029,7 +1029,13 @@ def catalog_v2_payload(row: dict[str, Any]) -> dict[str, Any]:
     payload["unknown_terms"] = payload.get("unknown_terms") or []
     payload["synonyms"] = payload.get("synonyms") or []
     payload["regional_names"] = payload.get("regional_names") or []
-    payload["micronutrients"] = payload.get("micronutrients") or {}
+    micronutrients = dict(payload.get("micronutrients") or {})
+    # El esquema V2 almacena colesterol y sal dentro de micronutrients.
+    if payload.get("cholesterol") is not None:
+        micronutrients.setdefault("cholesterol", payload["cholesterol"])
+    if payload.get("salt") is not None:
+        micronutrients.setdefault("salt", payload["salt"])
+    payload["micronutrients"] = micronutrients
     payload["portions"] = payload.get("portions") or []
     payload["source_description"] = payload.get("source_description") or payload.get("original_name") or payload.get("name_es")
     payload.pop("dataset", None)
