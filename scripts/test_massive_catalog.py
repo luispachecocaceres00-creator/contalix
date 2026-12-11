@@ -18,7 +18,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from import_all_catalog import ingest_local_legumes
-from import_openfoodfacts_bulk import fetch_off_page, map_off_product, run_openfoodfacts_import
+from import_openfoodfacts_bulk import fetch_off_page, map_off_product, product_matches_countries, run_openfoodfacts_import
 from import_usda_bulk import map_usda_record, run_usda_import
 from nutremio_catalog_core import (
     CATEGORIES,
@@ -82,6 +82,19 @@ class MassiveCatalogTests(unittest.TestCase):
         self.assertIn("curated.fdc_id = (r->>'fdc_id')::integer", migration)
         self.assertIn("v_ins_dup := v_ins_dup + 1;", migration)
         self.assertIn("public.source_priority(r->>'source_dataset') >= public.source_priority(e.source_dataset)", migration)
+
+    def test_openfoodfacts_bulk_country_filter_uses_any_target_market(self):
+        self.assertTrue(product_matches_countries(
+            {"countries_tags": ["en:spain", "en:france"]}, "spain|chile|mexico"
+        ))
+        self.assertTrue(product_matches_countries(
+            {"countries_tags_en": ["chile"]}, "spain|chile"
+        ))
+        self.assertFalse(product_matches_countries(
+            {"countries_tags": ["en:france"]}, "spain|chile"
+        ))
+        self.assertFalse(product_matches_countries({}, "spain|chile"))
+        self.assertTrue(product_matches_countries({}, None))
 
     def test_openfoodfacts_uses_documented_country_filter_parameter(self):
         class FakeResponse:
