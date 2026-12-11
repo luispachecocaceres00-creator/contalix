@@ -72,6 +72,7 @@ export async function runOffStep(deps: { off: OffPort; db: ImportDb }, req: OffR
       add('listed', products.length);
       const rows: Record<string, unknown>[] = [];
       const logs: LogEntry[] = [];
+      let rErrors: Array<{ source_id: string; error: string }> = [];
       for (const p of products) {
         const out = mapOffProduct(p);
         const sid = String(p.code ?? '');
@@ -92,6 +93,7 @@ export async function runOffStep(deps: { off: OffPort; db: ImportDb }, req: OffR
           add('inserted_approved', r.inserted_approved); add('inserted_pending', r.inserted_pending);
           add('inserted_duplicate', r.inserted_duplicate); add('filled', r.filled); add('unchanged', r.unchanged);
           add('errors', r.errors.length);
+          rErrors = r.errors;
           for (const e of r.errors) {
             logs.push({
               source_dataset: 'open_food_facts',
@@ -105,6 +107,7 @@ export async function runOffStep(deps: { off: OffPort; db: ImportDb }, req: OffR
           }
         }
         if (logs.length) await deps.db.logEntries(logs);
+        if (rErrors.length > 0) return await finish('running', `${rErrors.length} producto(s) requieren reintento; el cursor no avanzó.`);
       }
       page++;
       if (products.length < pageSize) return await finish('completed');

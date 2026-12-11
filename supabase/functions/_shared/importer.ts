@@ -183,8 +183,12 @@ export async function runUsdaStep(
       }
 
       // Solo avanza el cursor si TODA la página se procesó (reanudable sin huecos).
-      const processedAll = toFetch.every((f: any) =>
-        rows.some((r) => r.fdc_id === f.fdcId) || logs.some((l) => l.source_id === String(f.fdcId)));
+      const failedIds = new Set(logs.filter((l) => l.outcome === 'error').map((l) => l.source_id));
+      const processedAll = toFetch.every((f: any) => {
+        const sourceId = String(f.fdcId);
+        if (failedIds.has(sourceId)) return false;
+        return rows.some((r) => r.fdc_id === f.fdcId) || logs.some((l) => l.source_id === sourceId);
+      });
       if (!processedAll) break;
       page++;
       if (list.length < pageSize) return await finish('completed');
