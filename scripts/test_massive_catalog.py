@@ -22,6 +22,7 @@ from import_openfoodfacts_bulk import map_off_product, run_openfoodfacts_import
 from import_usda_bulk import map_usda_record, run_usda_import
 from nutremio_catalog_core import (
     CATEGORIES,
+    DATASET_PRIORITY,
     LocalCheckpointDB,
     api_page_checkpoint,
     checkpoint_dataset_name,
@@ -81,6 +82,13 @@ class MassiveCatalogTests(unittest.TestCase):
         self.assertEqual(api_page_checkpoint(4, 40, 40, True), (4, True, True))
 
     def test_checkpoint_dataset_mapping_preserves_curated_and_source_priority(self):
+        self.assertEqual(DATASET_PRIORITY["local_curated"], 100)
+        self.assertEqual(DATASET_PRIORITY["foundation"], 90)
+        self.assertEqual(DATASET_PRIORITY["sr_legacy"], 80)
+        self.assertEqual(DATASET_PRIORITY["ciqual"], 75)
+        self.assertEqual(DATASET_PRIORITY["fndds"], 60)
+        self.assertEqual(DATASET_PRIORITY["openfoodfacts"], 40)
+        self.assertEqual(DATASET_PRIORITY["branded"], 30)
         self.assertEqual(checkpoint_dataset_name("curated_seed"), "local_curated")
         self.assertEqual(checkpoint_dataset_name("usda_branded"), "branded")
         self.assertEqual(checkpoint_dataset_name("ciqual"), "ciqual")
