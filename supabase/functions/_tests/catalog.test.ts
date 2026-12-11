@@ -1144,6 +1144,20 @@ test('glosario: quesos europeos y variedades especiales', () => {
   }
 });
 
+test('glosario: especies adicionales de pescado', () => {
+  const cases: Array<[string, string]> = [
+    ['Fish, barracuda, raw', 'Barracuda cruda'],
+    ['Fish, rockfish, raw', 'Pez roca crudo'],
+    ['Fish, saury, raw', 'Paparda cruda'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'pescados_mariscos', description);
+  }
+});
+
 test('glosario: pescados internacionales adicionales', () => {
   const cases: Array<[string, string]> = [
     ['Fish, sablefish, raw', 'Bacalao negro (sablefish) crudo'],
