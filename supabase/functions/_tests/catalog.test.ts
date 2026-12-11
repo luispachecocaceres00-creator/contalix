@@ -2295,7 +2295,7 @@ test('glosario: ingredientes cotidianos adicionales de despensa y verduras', () 
     ['Tomatoes, sun-dried', 'Tomates deshidratados', 'verduras'],
     ['Sauerkraut', 'Chucrut', 'verduras'],
     ['Anchovy paste', 'Pasta de anchoas', 'pescados_mariscos'],
-    ['Peppers, jalapeno, pickled', 'Jalapeños encurtidos', 'verduras'],
+    ['Peppers, jalapeno, pickled', 'Jalapeño encurtido', 'verduras'],
     ['Artichokes, canned', 'Alcachofas en conserva', 'verduras'],
   ];
   for (const [description, expected, category] of cases) {
