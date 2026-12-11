@@ -2108,3 +2108,44 @@ test('glosario: crustáceos y moluscos internacionales', () => {
     assert.equal(out.category, 'pescados_mariscos', description);
   }
 });
+
+
+test('glosario: alimentos cotidianos adicionales en distintas familias', () => {
+  const cases: Array<[string, string, string]> = [
+    ['Almond milk, unsweetened', 'Bebida de almendras', 'bebidas'],
+    ['Oat milk', 'Bebida de avena', 'bebidas'],
+    ['Soy milk', 'Bebida de soya', 'bebidas'],
+    ['Rice milk', 'Bebida de arroz', 'bebidas'],
+    ['Cashew milk', 'Bebida de castaña de cajú', 'bebidas'],
+    ['Coffee, instant, regular', 'Café instantáneo', 'bebidas'],
+    ['Coffee, decaffeinated, brewed', 'Café descafeinado preparado', 'bebidas'],
+    ['Tea, herbal, brewed', 'Infusión de hierbas', 'bebidas'],
+    ['Cornstarch', 'Almidón de maíz (maicena)', 'cereales'],
+    ['Tapioca starch', 'Almidón de tapioca', 'cereales'],
+    ['Potato starch', 'Fécula de papa', 'cereales'],
+    ['Corn tortillas', 'Tortilla de maíz', 'cereales'],
+    ['Rice cakes', 'Tortitas de arroz', 'cereales'],
+    ['Pasta, spaghetti', 'Espaguetis', 'cereales'],
+    ['Pasta, macaroni', 'Macarrones', 'cereales'],
+    ['Pasta, penne', 'Pasta penne', 'cereales'],
+    ['Mayonnaise', 'Mayonesa', 'salsas_condimentos'],
+    ['Tomato paste', 'Pasta de tomate', 'salsas_condimentos'],
+    ['Tomato puree', 'Puré de tomate', 'salsas_condimentos'],
+    ['Vinegar, apple cider', 'Vinagre de manzana', 'salsas_condimentos'],
+    ['Vinegar, balsamic', 'Vinagre balsámico', 'salsas_condimentos'],
+    ['Hot sauce', 'Salsa picante', 'salsas_condimentos'],
+    ['Sriracha', 'Salsa sriracha', 'salsas_condimentos'],
+    ['Pesto', 'Salsa pesto', 'salsas_condimentos'],
+    ['Barbecue sauce', 'Salsa barbacoa', 'salsas_condimentos'],
+    ['Spices, cumin, ground', 'Comino molido', 'hierbas_especias'],
+    ['Spices, coriander, ground', 'Cilantro molido (semillas)', 'hierbas_especias'],
+    ['Spices, chili flakes', 'Ají seco triturado', 'hierbas_especias'],
+    ['Spices, smoked paprika', 'Pimentón ahumado', 'hierbas_especias'],
+  ];
+  for (const [description, expected, category] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ': ' + out.nameEs);
+    assert.equal(out.category, category, description);
+  }
+});
