@@ -215,6 +215,22 @@ test('mapper: subfamilias USDA se guardan en categorías canónicas', () => {
   }
 });
 
+test('glosario: especies de pescado y variantes USDA se traducen sin perder estado', () => {
+  const cases: Array<[string, string]> = [
+    ['Fish, hake, raw', 'Merluza cruda'],
+    ['Fish, salmon, Atlantic, farmed, raw', 'Salmón del Atlántico de cultivo crudo'],
+    ['Fish, tuna, light, canned, drained solids', 'Atún claro en conserva (escurrido)'],
+    ['Fish, trout, rainbow, cooked', 'Trucha arcoíris cocida'],
+    ['Fish, sardine, Atlantic, raw', 'Sardinas del Atlántico crudas'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'pescados_mariscos');
+  }
+});
+
 test('mapper: sin macros → pendiente (no se publica con datos incompletos)', () => {
   const f = { ...chickenBreast, foodNutrients: [nut(1008, '208', 'kcal', 120)] };
   const o = mapUsdaFood(f as any, 'sr_legacy');
