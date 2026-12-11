@@ -506,6 +506,25 @@ test('glosario: frutas y hortalizas adicionales', () => {
   }
 });
 
+test('glosario: variedades de chiles y tomates', () => {
+  const cases: Array<[string, string]> = [
+    ['Peppers, habanero, raw', 'Chile habanero crudo'],
+    ['Peppers, anaheim, raw', 'Chile Anaheim crudo'],
+    ['Peppers, cayenne, raw', 'Chile de Cayena crudo'],
+    ['Peppers, cherry, raw', 'Chile cereza crudo'],
+    ['Peppers, hungarian, raw', 'Chile húngaro crudo'],
+    ['Tomatoes, grape, raw', 'Tomate uva crudo'],
+    ['Tomatoes, plum, raw', 'Tomate pera crudo'],
+    ['Tomatoes, green, raw', 'Tomate verde crudo'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'verduras', description);
+  }
+});
+
 test('glosario: hortalizas adicionales y variedades internacionales', () => {
   const cases: Array<[string, string]> = [
     ['Beans, snap, green, raw', 'Ejotes crudos'],
