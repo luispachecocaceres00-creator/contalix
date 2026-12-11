@@ -77,6 +77,28 @@ def make_usda_item(
 
 
 class MassiveCatalogTests(unittest.TestCase):
+    def test_v2_migration_only_locks_the_57_known_curated_seeds(self):
+        migration = (
+            ROOT_DIR / "supabase" / "migrations"
+            / "202612110001_catalog_v2_schema.sql"
+        ).read_text(encoding="utf-8")
+        seed_data = json.loads(
+            (ROOT_DIR / "data" / "legumes_catalog.json").read_text(encoding="utf-8")
+        )
+        seed_ids = {food["id"] for food in seed_data["foods"]}
+        self.assertEqual(len(seed_ids), 57)
+        self.assertIn("add column if not exists verification_level text not null default 'unverified'", migration)
+        self.assertIn("where id = any(array[", migration)
+        self.assertIn("set source_dataset = 'curated_seed'", migration)
+        self.assertIn("locked = true", migration)
+        self.assertNotIn(
+            "update public.foods set locked = true where verification_level = 'curated'",
+            migration,
+        )
+        # Todos los IDs del archivo local deben quedar incluidos en el backfill SQL.
+        for seed_id in seed_ids:
+            self.assertIn(f"'{seed_id}'", migration)
+
     def test_v2_search_matches_rls_translation_visibility(self):
         migration = (
             ROOT_DIR / "supabase" / "migrations"
