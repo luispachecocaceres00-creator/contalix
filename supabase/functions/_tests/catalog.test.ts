@@ -951,6 +951,21 @@ test('glosario: frutas tropicales menos comunes y algas comestibles', () => {
   }
 });
 
+test('glosario: harinas alternativas de cereales y legumbres', () => {
+  const cases: Array<[string, string]> = [
+    ['Rice flour, white', 'Harina de arroz'],
+    ['Oat flour', 'Harina de avena'],
+    ['Buckwheat flour', 'Harina de trigo sarraceno'],
+    ['Chickpea flour', 'Harina de garbanzo'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'cereales', description);
+  }
+});
+
 test('glosario: cereales y granos internacionales adicionales', () => {
   const cases: Array<[string, string]> = [
     ['Rye, raw', 'Centeno seco (crudo)'],
