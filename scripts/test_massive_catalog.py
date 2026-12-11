@@ -120,6 +120,7 @@ class MassiveCatalogTests(unittest.TestCase):
         self.assertIn("where id = any(array[", migration)
         self.assertIn("set source_dataset = 'curated_seed'", migration)
         self.assertIn("locked = true", migration)
+        self.assertIn("source_dataset <> 'legacy_unclassified'", migration)
         self.assertNotIn(
             "update public.foods set locked = true where verification_level = 'curated'",
             migration,
