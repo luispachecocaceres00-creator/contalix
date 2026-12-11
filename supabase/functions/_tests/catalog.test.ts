@@ -961,6 +961,10 @@ test('glosario: harinas alternativas de cereales y legumbres', () => {
     ['Potato flour', 'Harina de papa'],
     ['Cassava flour', 'Harina de yuca'],
     ['Coconut flour', 'Harina de coco'],
+    ['Rye flour', 'Harina de centeno'],
+    ['Barley flour', 'Harina de cebada'],
+    ['Millet flour', 'Harina de mijo'],
+    ['Sorghum flour', 'Harina de sorgo'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
