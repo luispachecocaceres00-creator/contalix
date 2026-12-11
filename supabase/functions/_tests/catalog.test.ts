@@ -497,6 +497,12 @@ test('OFF: nombre no español → pendiente; comidas preparadas y códigos invá
   const soup = mapOffProduct({ ...base, product_name: 'Sopa de verduras', lang: 'es', categories_tags: ['en:soups'] });
   assert.equal(soup.kind, 'row');
   if (soup.kind === 'row') assert.equal(soup.row.category, 'comidas_preparadas');
+  const candy = mapOffProduct({ ...base, product_name: 'Caramelos', lang: 'es', categories_tags: ['en:candies'] });
+  assert.equal(candy.kind, 'row');
+  if (candy.kind === 'row') assert.equal(candy.row.category, 'dulces_snacks');
+  const energy = mapOffProduct({ ...base, product_name: 'Bebida energética', lang: 'es', categories_tags: ['en:energy-drinks'] });
+  assert.equal(energy.kind, 'row');
+  if (energy.kind === 'row') assert.equal(energy.row.category, 'refrescos');
   assert.equal(mapOffProduct({ ...base, code: 'abc', product_name: 'x' }).kind, 'rejected');
   assert.equal(mapOffProduct({ ...base, product_name_es: 'Raro', lang: 'es', nutriments: { 'energy-kcal_100g': 9000 } }).kind, 'rejected');
 });
