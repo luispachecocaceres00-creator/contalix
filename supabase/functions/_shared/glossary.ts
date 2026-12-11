@@ -262,7 +262,7 @@ export const HEADS: HeadDef[] = [
     subMode: 'adj', subRequired: true,
     subs: {
       'green': { es: 'verde' }, 'split': { es: 'partido', rawIsDry: true },
-      'edible-podded': { es: 'con vaina comestible (tirabeques)' },
+      'edible-podded': { es: 'con vaina comestible (tirabeques)', g: 'm', n: 'p' },
     },
   }),
   H({ keys: keys('cowpeas'), es: 'Caupí (frijol de ojo negro)', g: 'm', n: 's', cat: 'legumbres', sub: 'caupí', rawIsDry: true }),
@@ -693,7 +693,7 @@ export const HEADS: HeadDef[] = [
     keys: keys('spices'), es: 'Especias', g: 'f', n: 'p', cat: 'hierbas_especias', sub: 'especias', type: 'ingredient',
     defaultState: 'as_sold', subMode: 'noun', subRequired: true, promoteSubs: false,
     subs: {
-      'pepper, black': { es: 'Pimienta negra', g: 'f', n: 's' }, 'pepper, white': { es: 'Pimienta blanca', g: 'f', n: 's' },
+      'pepper, black': { es: 'Pimienta negra', g: 'f', n: 's' }, 'white pepper': { es: 'Pimienta blanca', g: 'f', n: 's' },
       'allspice': { es: 'Pimienta de Jamaica', g: 'f', n: 's', syn: ['pimienta inglesa'] },
       'star anise': { es: 'Anís estrellado', g: 'm', n: 's' }, 'anise seed': { es: 'Anís (semillas)', g: 'm', n: 's' },
       'fenugreek seed': { es: 'Fenogreco (semillas)', g: 'm', n: 's', syn: ['alholva'] },
