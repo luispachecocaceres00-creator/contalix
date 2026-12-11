@@ -500,7 +500,7 @@ export const HEADS: HeadDef[] = [
       'juliana': { es: 'Juliana', g: 'f', n: 's' }, 'navaja': { es: 'Navajas', g: 'f', n: 'p' },
       'ostra': { es: 'Ostras', g: 'f', n: 'p' },
       'mussel, blue': { es: 'Choritos', g: 'm', n: 'p', syn: ['mejillones', 'choritos'] },
-      'mussel': { es: 'Choritos', g: 'm', n: 'p' }, 'cholga': { es: 'Cholgas', g: 'f', n: 'p' },
+      'mussel': { es: 'Choritos', g: 'm', n: 'p' },
       'choro maltón': { es: 'Choros', g: 'm', n: 'p' },
       'mussel, mediterranean': { es: 'Mejillones', g: 'm', n: 'p' },
       'oyster, eastern, wild': { es: 'Ostras', g: 'f', n: 'p' }, 'oyster, pacific': { es: 'Ostras', g: 'f', n: 'p' },
