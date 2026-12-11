@@ -551,6 +551,26 @@ test('glosario: cereales y granos internacionales adicionales', () => {
   }
 });
 
+test('glosario: tallos, flores comestibles y brotes', () => {
+  const cases: Array<[string, string]> = [
+    ['Broccoli raab, raw', 'Brócoli rabe crudo'],
+    ['Cardoon, raw', 'Cardo crudo'],
+    ['Celeriac, raw', 'Apionabo crudo'],
+    ['Celtuce, raw', 'Lechuga espárrago cruda'],
+    ['Banana flower, raw', 'Flor de plátano cruda'],
+    ['Squash blossoms, raw', 'Flor de calabaza cruda'],
+    ['Pumpkin flowers, raw', 'Flor de calabaza cruda'],
+    ['Broccoli sprouts, raw', 'Brotes de brócoli crudos'],
+    ['Radish sprouts, raw', 'Brotes de rábano crudos'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'verduras', description);
+  }
+});
+
 test('glosario: variedades de chiles y tomates', () => {
   const cases: Array<[string, string]> = [
     ['Peppers, habanero, raw', 'Chile habanero crudo'],
