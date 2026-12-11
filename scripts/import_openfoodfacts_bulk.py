@@ -104,7 +104,7 @@ def product_matches_countries(product: dict[str, Any], countries_tag: str | None
     }
     raw_tags = product.get("countries_tags") or product.get("countries_tags_en") or []
     if isinstance(raw_tags, str):
-        raw_tags = [raw_tags]
+        raw_tags = re.split(r"[|,]", raw_tags)
     product_countries = {
         str(tag).strip().lower().split(":")[-1].replace(" ", "-")
         for tag in raw_tags if tag
