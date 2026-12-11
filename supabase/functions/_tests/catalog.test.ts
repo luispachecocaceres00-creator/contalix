@@ -161,6 +161,20 @@ test('mapper: fila completa, trazabilidad y estado aprobado', () => {
   assert.ok(r.portions.some((p: any) => p.grams === 174 && /pechuga/.test(p.label)));
 });
 
+test('mapper: normaliza familias internas a las 25 categorías visibles', () => {
+  const samples: Array<[string, string, string]> = [
+    ['Chicken, broilers or fryers, breast, meat only, raw', 'Poultry Products', 'aves'],
+    ['Turkey, whole, meat only, raw', 'Poultry Products', 'aves'],
+    ['Rice, brown, long-grain, cooked', 'Cereal Grains and Pasta', 'cereales_granos'],
+    ['Mushrooms, white, raw', 'Vegetables and Vegetable Products', 'verduras'],
+  ];
+  for (const [description, category, expected] of samples) {
+    const out = mapUsdaFood({ ...chickenBreast, description, foodCategory: { description: category } } as any, 'sr_legacy');
+    assert.equal(out.kind, 'row', description);
+    if (out.kind === 'row') assert.equal(out.row.category, expected, description);
+  }
+});
+
 test('mapper: sin macros → pendiente (no se publica con datos incompletos)', () => {
   const f = { ...chickenBreast, foodNutrients: [nut(1008, '208', 'kcal', 120)] };
   const o = mapUsdaFood(f as any, 'sr_legacy');
