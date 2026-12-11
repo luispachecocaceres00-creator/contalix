@@ -2077,6 +2077,31 @@ test('glosario: bayas y frutos pequeños adicionales', () => {
   }
 });
 
+
+test('glosario: básicos cotidianos de panadería, cereales y condimentos', () => {
+  const cases: Array<[string, string, string]> = [
+    ['Water, bottled', 'Agua embotellada', 'bebidas'],
+    ['Water, sparkling', 'Agua con gas', 'bebidas'],
+    ['Naan', 'Pan naan', 'cereales'],
+    ['English muffin', 'Panecillo inglés', 'cereales'],
+    ['Flour tortilla', 'Tortilla de harina', 'cereales'],
+    ['Breadcrumbs', 'Pan rallado', 'cereales'],
+    ['Corn flakes', 'Hojuelas de maíz', 'cereales'],
+    ['Bran flakes', 'Hojuelas de salvado', 'cereales'],
+    ['Muesli', 'Muesli', 'cereales'],
+    ['Granola bar', 'Barra de granola', 'dulces_snacks'],
+    ['Relish', 'Condimento de pepinillos', 'salsas_condimentos'],
+    ['Horseradish sauce', 'Salsa de rábano picante', 'salsas_condimentos'],
+    ['Maple syrup', 'Jarabe de arce', 'salsas_condimentos'],
+  ];
+  for (const [description, expected, category] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ': ' + out.nameEs);
+    assert.equal(out.category, category, description);
+  }
+});
+
 test('API: validación de entrada de búsqueda', () => {
   assert.deepEqual(parseSearchBody({ query: '  pollo  ' }), { query: 'pollo', category: null, states: null, limit: 40, offset: 0 });
   const p = parseSearchBody({ query: 'x'.repeat(500), category: "carnes'; drop table", states: ['raw', 'hack', 'cooked'], limit: 9999, offset: -5 });
