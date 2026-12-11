@@ -2039,6 +2039,25 @@ test('glosario: variedades adicionales de frutos secos', () => {
   }
 });
 
+test('glosario: aceites vegetales adicionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Oil, flaxseed', 'Aceite de linaza'],
+    ['Oil, hempseed', 'Aceite de cáñamo'],
+    ['Oil, pumpkin seed', 'Aceite de semilla de zapallo'],
+    ['Oil, sunflower', 'Aceite de girasol'],
+    ['Oil, hazelnut', 'Aceite de avellana'],
+    ['Oil, pistachio', 'Aceite de pistacho'],
+    ['Oil, poppy seed', 'Aceite de semilla de amapola'],
+    ['Oil, sesame', 'Aceite de sésamo'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ': ' + out.nameEs);
+    assert.equal(out.category, 'aceites_grasas', description);
+  }
+});
+
 test('API: validación de entrada de búsqueda', () => {
   assert.deepEqual(parseSearchBody({ query: '  pollo  ' }), { query: 'pollo', category: null, states: null, limit: 40, offset: 0 });
   const p = parseSearchBody({ query: 'x'.repeat(500), category: "carnes'; drop table", states: ['raw', 'hack', 'cooked'], limit: 9999, offset: -5 });
