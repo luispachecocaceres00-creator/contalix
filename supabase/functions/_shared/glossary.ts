@@ -1557,6 +1557,15 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('artichokes, canned'), es: 'Alcachofas en conserva', g: 'f', n: 'p', cat: 'verduras', sub: 'verduras en conserva', type: 'ingredient', defaultState: 'as_sold' }),
 
 
+  // ---------------- Productos de huevo e ingredientes de repostería ----------------
+  H({ keys: keys('egg, white, raw'), es: 'Clara de huevo cruda', g: 'f', n: 's', cat: 'huevos', sub: 'partes del huevo', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('egg, yolk, raw'), es: 'Yema de huevo cruda', g: 'f', n: 's', cat: 'huevos', sub: 'partes del huevo', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('egg, white, dried'), es: 'Clara de huevo deshidratada', g: 'f', n: 's', cat: 'huevos', sub: 'productos de huevo', type: 'ingredient', defaultState: 'dried' }),
+  H({ keys: keys('egg, yolk, dried'), es: 'Yema de huevo deshidratada', g: 'f', n: 's', cat: 'huevos', sub: 'productos de huevo', type: 'ingredient', defaultState: 'dried' }),
+  H({ keys: keys('egg, whole, dried'), es: 'Huevo entero deshidratado', g: 'm', n: 's', cat: 'huevos', sub: 'productos de huevo', type: 'ingredient', defaultState: 'dried' }),
+  H({ keys: keys('egg substitute, liquid'), es: 'Sustituto de huevo líquido', g: 'm', n: 's', cat: 'huevos', sub: 'productos de huevo', type: 'ingredient', defaultState: 'as_sold' }),
+
+
 
 ];
 
