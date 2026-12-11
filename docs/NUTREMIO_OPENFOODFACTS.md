@@ -26,6 +26,7 @@ El filtro localizado es `countries_tags_en`.
 
 - Limitar los campos solicitados en la API.
 - Usar un User-Agent identificable con nombre, versión y URL del proyecto.
+- Respetar el límite documentado de 10 búsquedas por minuto por IP; Nutremio espera 6,1 segundos entre páginas de API.
 - Para cientos o miles de productos, preferir el dump JSONL en vez de recorrer toda la base mediante Search.
 - Mantener checkpoints y reanudar desde la última página completa; las filas ya existentes se omiten o se deduplican en el RPC V2.
 - Tratar los datos de Open Food Facts como datos comunitarios que requieren controles de calidad; no convertir nutrientes ausentes en cero ni aprobar nombres con restos de inglés.
