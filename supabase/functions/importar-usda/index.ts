@@ -38,6 +38,9 @@ Deno.serve(async (req: Request) => {
     }
 
     const body = await req.json() as {
+      action?: 'import' | 'status' | 'reclassify';
+      limit?: number;
+      afterId?: string | null;
       dataset?: string; dataType?: string; pageSize?: number; maxPages?: number;
       maxPagesPerInvocation?: number; timeBudgetMs?: number; restart?: boolean;
       resume?: boolean; dryRun?: boolean;
