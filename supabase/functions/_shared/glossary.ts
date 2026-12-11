@@ -907,7 +907,10 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('caraway seed'), es: 'Alcaravea (semillas)', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'especias', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('sumac'), es: 'Zumaque', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'especias', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('annatto'), es: 'Achiote', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'especias', type: 'ingredient', defaultState: 'as_sold', syn: ['onoto', 'urucú'] }),
-  H({ keys: keys('salt, table', 'salt'), es: 'Sal de mesa', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'sal', type: 'ingredient', defaultState: 'as_sold' }),
+
+  H({ keys: keys('vanilla extract'), es: 'Extracto de vainilla', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'especias', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('vanilla bean'), es: 'Vaina de vainilla', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'especias', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('mustard seed'), es: 'Semillas de mostaza', g: 'f', n: 'p', cat: 'hierbas_especias', sub: 'especias', type: 'ingredient', defaultState: 'as_sold' }),  H({ keys: keys('salt, table', 'salt'), es: 'Sal de mesa', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'sal', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('parsley, fresh'), es: 'Perejil fresco', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
   H({ keys: keys('coriander (cilantro) leaves, raw', 'cilantro, raw'), es: 'Cilantro fresco', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw', syn: ['culantro'] }),
   H({ keys: keys('basil, fresh'), es: 'Albahaca fresca', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
