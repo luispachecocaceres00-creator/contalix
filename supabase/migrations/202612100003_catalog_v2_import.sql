@@ -297,7 +297,7 @@ begin
           calories, protein, carbohydrates, fat, saturated_fat,
           monounsaturated_fat, polyunsaturated_fat, fiber, sugars,
           micronutrients, portions, notes, search_text,
-          review_status, verification_level, locked,
+          review_status, verification_level, locked, is_proxy_data,
           translation_method, translation_confidence, unknown_terms
         ) values (
           r->>'id', r->>'canonical_key', r->>'name_es', r->>'name_es',
@@ -327,6 +327,7 @@ begin
           case when r->>'source_dataset' = 'curated_seed' then 'curated'
                else coalesce(r->>'verification_level', 'unverified') end,
           (r->>'source_dataset' = 'curated_seed'),
+          coalesce((r->>'is_proxy_data')::boolean, false),
           r->>'translation_method', (r->>'translation_confidence')::numeric,
           array(select jsonb_array_elements_text(coalesce(r->'unknown_terms','[]'::jsonb)))
         );
