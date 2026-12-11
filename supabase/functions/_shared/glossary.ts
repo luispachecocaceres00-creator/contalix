@@ -915,6 +915,13 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('sage, fresh'), es: 'Salvia', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
   H({ keys: keys('tarragon, fresh'), es: 'Estragón', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
   H({ keys: keys('marjoram, fresh'), es: 'Mejorana', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('bay leaves, fresh'), es: 'Laurel fresco', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('curry leaves'), es: 'Hojas de curry', g: 'f', n: 'p', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('pandan leaves'), es: 'Hojas de pandan', g: 'f', n: 'p', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('shiso leaves'), es: 'Hojas de shiso', g: 'f', n: 'p', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('epazote'), es: 'Epazote', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw', syn: ['paico mexicano'] }),
+  H({ keys: keys('summer savory'), es: 'Ajedrea', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('lovage'), es: 'Levístico', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
   H({ keys: keys('lemongrass'), es: 'Hierba limón', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw', syn: ['limoncillo', 'zacate limón', 'citronela culinaria'] }),
 
   // ---------------- Bebidas ----------------
