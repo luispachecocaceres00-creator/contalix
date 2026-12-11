@@ -85,6 +85,8 @@ class MassiveCatalogTests(unittest.TestCase):
         }
         row = catalog_v2_payload(source)
         self.assertEqual(row["source_dataset"], "usda_sr_legacy")
+        self.assertEqual(catalog_v2_payload({"dataset": "branded"})["source_dataset"], "usda_branded")
+        self.assertEqual(catalog_v2_payload({"dataset": "openfoodfacts"})["source_dataset"], "open_food_facts")
         self.assertEqual(row["review_status"], "approved")
         self.assertEqual(row["verification_level"], "auto_rules")
         self.assertEqual(row["translation_method"], "glossary_v1")
