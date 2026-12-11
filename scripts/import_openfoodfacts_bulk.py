@@ -146,7 +146,7 @@ def map_off_product(product: dict[str, Any]) -> tuple[dict[str, Any] | None, str
     if not valid:
         return (None, q_discard)
 
-    lang_hint = "es" if raw_es else str(product.get("lang") or "und")
+    lang_hint = str(product.get("lang") or ("es" if raw_es else "und"))
     name_es, prep_state, prep_label, orig_lang, trans_status = translate_food_name(
         original_name=raw_name,
         category=category,
@@ -154,6 +154,14 @@ def map_off_product(product: dict[str, Any]) -> tuple[dict[str, Any] | None, str
         is_branded=is_branded,
         lang_hint=lang_hint,
     )
+    if trans_status == "verified" and orig_lang == "es":
+        translation_method, translation_confidence = "source_es", 1.0
+    elif trans_status == "verified" and raw_es:
+        translation_method, translation_confidence = "openfoodfacts_es", 0.9
+    elif trans_status == "translated":
+        translation_method, translation_confidence = "glossary_v1", 0.85
+    else:
+        translation_method, translation_confidence = "needs_review", 0.3
 
     portions: list[dict[str, Any]] = []
     sq = product.get("serving_quantity")
@@ -216,6 +224,8 @@ def map_off_product(product: dict[str, Any]) -> tuple[dict[str, Any] | None, str
         "quality_score": q_score,
         "quality_flags": q_flags,
         "translation_status": trans_status,
+        "translation_method": translation_method,
+        "translation_confidence": translation_confidence,
         "review_status": "pending_review" if trans_status == "untranslated" or subcategory == "sin_clasificar" else "approved",
         "search_text": search_text,
         "external_refs": [
