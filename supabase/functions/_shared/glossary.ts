@@ -729,6 +729,8 @@ export const HEADS: HeadDef[] = [
       'whiting': { es: 'Pescadilla', g: 'f', n: 's' },
       'bluegill': { es: 'Pez sol de agallas azules', g: 'm', n: 's' },
       'white perch': { es: 'Perca blanca', g: 'f', n: 's' },
+      'barracuda': { es: 'Barracuda', g: 'f', n: 's' }, 'rockfish': { es: 'Pez roca', g: 'm', n: 's' },
+      'saury': { es: 'Paparda', g: 'f', n: 's', syn: ['paparda del Pacífico'] },
       'arctic char': { es: 'Trucha ártica', g: 'f', n: 's' },
       'yellowfin tuna': { es: 'Atún de aleta amarilla', g: 'm', n: 's' },
       'bluefin tuna': { es: 'Atún rojo', g: 'm', n: 's' },
