@@ -345,7 +345,7 @@ export const HEADS: HeadDef[] = [
   ...fruit(['strawberries', 'strawberry'], 'Fresa', 'f', 'fresa', ['frutilla']),
   ...fruit(['cranberries', 'cranberry', 'cranberries, dried'], 'Arándano rojo (cranberry)', 'm', 'arándano rojo'),
   ...fruit(['cherries', 'cherry'], 'Cereza', 'f', 'cereza'),
-  ...fruit(['dates', 'dates, deglet noor', 'dates, medjool'], 'Dátil', 'm', 'dátil', ['datil']),
+  ...fruit(['dates'], 'Dátil', 'm', 'dátil', ['datil']),
   ...fruit(['figs', 'fig', 'figs, dried'], 'Higo', 'm', 'higo'),
   ...fruit(['grapes', 'grape'], 'Uva', 'f', 'uva'),
   ...fruit(['grapefruit'], 'Pomelo', 'm', 'pomelo', ['toronja']),
