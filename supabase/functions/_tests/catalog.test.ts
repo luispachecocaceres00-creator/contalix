@@ -406,6 +406,39 @@ test('glosario: frutas y verduras internacionales amplían nombres y sinónimos'
   }
 });
 
+test('glosario: hortalizas adicionales y variedades internacionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Beans, snap, green', 'Ejotes'],
+    ['Beans, snap, yellow', 'Ejotes amarillos'],
+    ['Peas, green', 'Guisantes'],
+    ['Peas, edible-podded', 'Tirabeques'],
+    ['Cabbage, red', 'Repollo morado'],
+    ['Cabbage, savoy', 'Repollo de Saboya'],
+    ['Cabbage, chinese (pe-tsai)', 'Col china napa'],
+    ['Pepper, hot chili, red', 'Chile rojo'],
+    ['Pepper, hot chili, green', 'Chile verde'],
+    ['Tomatoes, cherry', 'Tomate cherry'],
+    ['Tomatillos', 'Tomatillo'],
+    ['Squash, winter, acorn', 'Calabaza bellota'],
+    ['Squash, winter, spaghetti', 'Calabaza espagueti'],
+    ['Sprouts, alfalfa', 'Brotes de alfalfa'],
+    ['Japanese radish', 'Daikon'],
+    ['Horseradish', 'Rábano picante'],
+    ['Bitter melon', 'Melón amargo'],
+    ['Chayote', 'Chayote'],
+    ['Nopales', 'Nopal'],
+    ['Purslane', 'Verdolaga'],
+    ['Dandelion greens', 'Hojas de diente de león'],
+    ['Lotus root', 'Raíz de loto'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'verduras', description);
+  }
+});
+
 test('mapper: sin macros → pendiente (no se publica con datos incompletos)', () => {
   const f = { ...chickenBreast, foodNutrients: [nut(1008, '208', 'kcal', 120)] };
   const o = mapUsdaFood(f as any, 'sr_legacy');
