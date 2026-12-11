@@ -801,6 +801,24 @@ test('glosario: frutas y hortalizas adicionales', () => {
   }
 });
 
+test('glosario: variedades de frutas de hueso', () => {
+  const cases: Array<[string, string]> = [
+    ['Pluots, raw', 'Pluot crudo'],
+    ['Damson plums, raw', 'Ciruela damascena cruda'],
+    ['Mirabelle plums, raw', 'Ciruela mirabel cruda'],
+    ['Greengage plums, raw', 'Ciruela claudia cruda'],
+    ['White peaches, raw', 'Durazno blanco crudo'],
+    ['Donut peaches, raw', 'Durazno paraguayo crudo'],
+    ['White nectarines, raw', 'Nectarina blanca cruda'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'frutas', description);
+  }
+});
+
 test('glosario: tubérculos y raíces adicionales', () => {
   const cases: Array<[string, string]> = [
     ['Arrowroot, raw', 'Arrurruz crudo'],
