@@ -125,6 +125,22 @@ test('clasificador: nuevos cortes habituales de vacuno y cerdo', () => {
   }
 });
 
+test('clasificador: cortes adicionales de pollo y pavo', () => {
+  const cases: Array<[string, RegExp]> = [
+    ['Chicken, broilers or fryers, tenderloin, meat only, raw', /^Solomillo de pollo/],
+    ['Chicken, broilers or fryers, tenders, meat only, raw', /^Solomillo de pollo/],
+    ['Chicken, broilers or fryers, back, meat only, raw', /^Espalda de pollo/],
+    ['Turkey, neck, meat only, raw', /^Cuello de pavo/],
+    ['Turkey, skin, raw', /^Piel de pavo/],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.match(out.nameEs, expected, description);
+    assert.equal(out.category, 'carnes', description);
+  }
+});
+
 test('clasificador: verdura fresca "snap beans" NO es legumbre seca', () => {
   const c = classifyUsda({ description: 'Beans, snap, green, raw' });
   assert.equal(c.preparationState, 'raw');
