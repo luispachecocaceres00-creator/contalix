@@ -376,6 +376,36 @@ test('glosario: variedades de crustáceos y moluscos se clasifican en pescados y
   }
 });
 
+test('glosario: frutas y verduras internacionales amplían nombres y sinónimos', () => {
+  const cases: Array<[string, string, string]> = [
+    ['Jackfruit', 'Yaca', 'frutas'],
+    ['Starfruit', 'Carambola', 'frutas'],
+    ['Quince', 'Membrillo', 'frutas'],
+    ['Tamarind', 'Tamarindo', 'frutas'],
+    ['Soursop', 'Guanábana', 'frutas'],
+    ['Cherimoya', 'Chirimoya', 'frutas'],
+    ['Cape gooseberries', 'Uchuva', 'frutas'],
+    ['Fennel', 'Hinojo', 'verduras'],
+    ['Watercress', 'Berro', 'verduras'],
+    ['Bok choy', 'Col china pak choi', 'verduras'],
+    ['Endive', 'Endibia', 'verduras'],
+    ['Chicory', 'Achicoria', 'verduras'],
+    ['Mustard greens', 'Hojas de mostaza', 'verduras'],
+    ['Turnip greens', 'Hojas de nabo', 'verduras'],
+    ['Green onions', 'Cebollín', 'verduras'],
+    ['Shallots', 'Chalota', 'verduras'],
+    ['Chives', 'Cebollino', 'verduras'],
+    ['Bamboo shoots', 'Brotes de bambú', 'verduras'],
+    ['Hearts of palm', 'Palmito', 'verduras'],
+  ];
+  for (const [description, expected, category] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, category, description);
+  }
+});
+
 test('mapper: sin macros → pendiente (no se publica con datos incompletos)', () => {
   const f = { ...chickenBreast, foodNutrients: [nut(1008, '208', 'kcal', 120)] };
   const o = mapUsdaFood(f as any, 'sr_legacy');
