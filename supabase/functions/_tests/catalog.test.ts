@@ -805,7 +805,7 @@ test('glosario: tubérculos y raíces adicionales', () => {
   const cases: Array<[string, string]> = [
     ['Arrowroot, raw', 'Arrurruz crudo'],
     ['Konjac, raw', 'Konjac crudo'],
-    ['Tiger nuts, raw', 'Chufas crudas'],
+    ['Tiger nuts, raw', 'Chufa cruda'],
     ['Ube, raw', 'Ñame morado (ube) crudo'],
   ];
   for (const [description, expected] of cases) {
