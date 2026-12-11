@@ -1885,6 +1885,31 @@ test('clasificador: pescados de aguas frías y especies adicionales', () => {
   }
 });
 
+
+test('clasificador: nuevas especies de pescado de agua dulce y costeras', () => {
+  const cases: Array<[string, string]> = [
+    ['Fish, cobia, raw', 'Cobia'],
+    ['Fish, whitebait, raw', 'Morralleta'],
+    ['Fish, sand lance, raw', 'Lanzón de arena'],
+    ['Fish, northern pike, raw', 'Lucio del norte'],
+    ['Fish, gar, raw', 'Pejelagarto'],
+    ['Fish, bowfin, raw', 'Amía'],
+    ['Fish, muskellunge, raw', 'Muskallonga'],
+    ['Fish, crappie, raw', 'Mojarra negra'],
+    ['Fish, white bass, raw', 'Lobina blanca'],
+    ['Fish, shad, raw', 'Sábalo'],
+    ['Fish, gizzard shad, raw', 'Sábalo molleja'],
+    ['Fish, lake whitefish, raw', 'Corégono de lago'],
+    ['Fish, pickerel, raw', 'Lucio americano'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ': ' + out.nameEs);
+    assert.equal(out.category, 'pescados_mariscos');
+  }
+});
+
 // ===================== API =====================
 test('API: mapCatalogRow conserva null (≠ 0), normaliza numeric-texto y no expone inglés', () => {
   const m = mapCatalogRow({
