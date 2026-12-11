@@ -611,6 +611,10 @@ export const HEADS: HeadDef[] = [
       'king oyster': { es: 'seta de ostra rey', syn: ['seta rey'] },
       'shimeji': { es: 'shimeji' }, 'nameko': { es: 'nameko' },
       'black trumpet': { es: 'trompeta negra' },
+      'hedgehog': { es: 'lengua de vaca (hongo erizo)' }, 'lion\'s mane': { es: 'melena de león' },
+      'chicken of the woods': { es: 'pollo de los bosques' }, 'pioppino': { es: 'pioppino' },
+      'blewit': { es: 'pie azul' }, 'black truffle': { es: 'trufa negra' },
+      'white truffle': { es: 'trufa blanca' }, 'king bolete': { es: 'boleto rey' },
     },
   }),
 
