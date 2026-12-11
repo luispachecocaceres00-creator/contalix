@@ -84,7 +84,7 @@ class MassiveCatalogTests(unittest.TestCase):
             "completeness_score": 90, "quality_score": 88, "barcode": None,
         }
         row = catalog_v2_payload(source)
-        self.assertEqual(row["source_dataset"], "sr_legacy")
+        self.assertEqual(row["source_dataset"], "usda_sr_legacy")
         self.assertEqual(row["review_status"], "approved")
         self.assertEqual(row["verification_level"], "auto_rules")
         self.assertEqual(row["translation_method"], "glossary_v1")
@@ -113,7 +113,7 @@ class MassiveCatalogTests(unittest.TestCase):
             supabase_upsert_foods("https://example.supabase.co", "service-key", [row])
         request = mocked.call_args.args[0]
         self.assertEqual(request.full_url, "https://example.supabase.co/rest/v1/rpc/import_upsert_foods")
-        self.assertEqual(json.loads(request.data.decode("utf-8"))["p_rows"][0]["source_dataset"], "openfoodfacts")
+        self.assertEqual(json.loads(request.data.decode("utf-8"))["p_rows"][0]["source_dataset"], "open_food_facts")
 
     def test_01_all_25_categories_covered_and_recipes_filtered(self):
         samples = [

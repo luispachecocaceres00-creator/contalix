@@ -971,7 +971,12 @@ def supabase_sync_existing_keys(
                 "preparation_state": r.get("preparation_state") or "unknown",
                 "brand_name": r.get("brand_name"),
                 "is_branded": bool(r.get("is_branded")),
-                "dataset": r.get("source_dataset") or "local_curated",
+                "dataset": {
+                    "usda_foundation": "foundation",
+                    "usda_sr_legacy": "sr_legacy",
+                    "usda_fndds": "fndds",
+                    "open_food_facts": "openfoodfacts",
+                }.get(r.get("source_dataset"), r.get("source_dataset") or "local_curated"),
                 "completeness_score": 80,
                 "calories": r.get("calories"),
                 "protein": r.get("protein"),
@@ -991,6 +996,12 @@ def catalog_v2_payload(row: dict[str, Any]) -> dict[str, Any]:
     """Convierte el formato interno legacy al contrato de import_upsert_foods V2."""
     payload = dict(row)
     dataset = str(payload.get("source_dataset") or payload.get("dataset") or "nutremio_local")
+    dataset = {
+        "foundation": "usda_foundation",
+        "sr_legacy": "usda_sr_legacy",
+        "fndds": "usda_fndds",
+        "openfoodfacts": "open_food_facts",
+    }.get(dataset, dataset)
     translation_status = str(payload.get("translation_status") or "verified")
     review_status = str(payload.get("review_status") or (
         "pending_review" if translation_status in ("untranslated", "needs_review") else "approved"
