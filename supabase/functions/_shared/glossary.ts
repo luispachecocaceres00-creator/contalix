@@ -225,13 +225,8 @@ export const HEADS: HeadDef[] = [
   H({
     keys: keys('milk'), es: 'Leche', g: 'f', n: 's', cat: 'lacteos', sub: 'leche', defaultState: 'as_sold', syn: ['leche de vaca'],
   }),
-  H({ keys: keys('cream'), es: 'Crema de leche', g: 'f', n: 's', cat: 'lacteos', sub: 'crema', defaultState: 'as_sold', syn: ['nata', 'crema'] }),
-  H({ keys: keys('sour cream'), es: 'Crema agria', g: 'f', n: 's', cat: 'lacteos', sub: 'crema', defaultState: 'as_sold', syn: ['nata agria'] }),
-  H({ keys: keys('buttermilk'), es: 'Suero de mantequilla', g: 'm', n: 's', cat: 'lacteos', sub: 'leches fermentadas', defaultState: 'as_sold', syn: ['leche de mantequilla'] }),
-  H({ keys: keys('kefir'), es: 'Kéfir', g: 'm', n: 's', cat: 'lacteos', sub: 'leches fermentadas', defaultState: 'as_sold', syn: ['kefir'] }),
   H({ keys: keys('condensed milk'), es: 'Leche condensada', g: 'f', n: 's', cat: 'lacteos', sub: 'leche', defaultState: 'as_sold' }),
   H({ keys: keys('evaporated milk'), es: 'Leche evaporada', g: 'f', n: 's', cat: 'lacteos', sub: 'leche', defaultState: 'as_sold' }),
-  H({ keys: keys('whey'), es: 'Suero de leche', g: 'm', n: 's', cat: 'lacteos', sub: 'derivados lácteos', defaultState: 'as_sold' }),
 
   // ---------------- Cereales, granos y pseudocereales ----------------
   H({ keys: keys('rice'), es: 'Arroz', g: 'm', n: 's', cat: 'cereales', sub: 'arroz', rawIsDry: true }),
@@ -1117,7 +1112,6 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('ranch dressing'), es: 'Aderezo ranchero', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'aderezos', defaultState: 'as_sold' }),
   H({ keys: keys('italian dressing'), es: 'Aderezo italiano', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'aderezos', defaultState: 'as_sold' }),
   H({ keys: keys('tahini'), es: 'Tahini', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'cremas y pastas', defaultState: 'as_sold', syn: ['pasta de sésamo'] }),
-  H({ keys: keys('hummus'), es: 'Hummus', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'cremas y pastas', defaultState: 'as_sold', syn: ['crema de garbanzos'] }),
   H({ keys: keys('pesto'), es: 'Pesto', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold' }),
   H({ keys: keys('tomato sauce'), es: 'Salsa de tomate para cocinar', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold' }),
   H({ keys: keys('worcestershire sauce'), es: 'Salsa inglesa', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold', syn: ['salsa worcestershire'] }),
