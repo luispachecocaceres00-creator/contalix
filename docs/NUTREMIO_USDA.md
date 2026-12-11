@@ -6,7 +6,7 @@ El importador contempla Foundation Foods, SR Legacy, FNDDS y Branded. La ruta AP
 
 ## Límites de API
 
-La documentación oficial indica un límite predeterminado de 1.000 solicitudes por hora y por IP. Si se excede, la clave puede quedar bloqueada temporalmente. Nutremio espera 3,7 segundos entre páginas en modo API para mantenerse por debajo del límite.
+La documentación oficial indica un límite predeterminado de 1.000 solicitudes por hora y por IP. Si se excede, la clave puede quedar bloqueada temporalmente. Nutremio espera 3,7 segundos entre cada solicitud API, tanto en Python como en Edge Functions; el importador Edge persiste la hora de la última solicitud para mantener el intervalo al reanudar.
 
 - Guía oficial: https://fdc.nal.usda.gov/api-guide/
 - La API requiere una clave en cada solicitud.
