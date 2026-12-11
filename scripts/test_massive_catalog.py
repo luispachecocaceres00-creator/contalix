@@ -86,6 +86,13 @@ class MassiveCatalogTests(unittest.TestCase):
         row = catalog_v2_payload(source)
         self.assertEqual(row["source_dataset"], "usda_sr_legacy")
         self.assertEqual(catalog_v2_payload({"dataset": "branded"})["source_dataset"], "usda_branded")
+        curated = catalog_v2_payload({
+            "id": "lentejas-verdes-secas", "canonical_key": "legumbres|lentejas|verdes|dry_raw|generic",
+            "name_es": "Lentejas verdes secas", "source_id": "172420",
+            "dataset": "local_curated", "translation_status": "verified",
+        })
+        self.assertEqual(curated["source_dataset"], "curated_seed")
+        self.assertEqual(curated["verification_level"], "curated")
         self.assertEqual(catalog_v2_payload({"dataset": "openfoodfacts"})["source_dataset"], "open_food_facts")
         self.assertEqual(row["review_status"], "approved")
         self.assertEqual(row["verification_level"], "auto_rules")
