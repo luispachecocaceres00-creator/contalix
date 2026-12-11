@@ -339,10 +339,12 @@ def run_openfoodfacts_import(
                     flush_batch(page - 1, True)
                     break
                 stats["pages_completed"] += 1
+                processed_this_page = 0
                 for product in products:
                     if max_items is not None and stats["processed"] >= max_items:
                         break
                     stats["processed"] += 1
+                    processed_this_page += 1
                     try:
                         row, reason = map_off_product(product)
                     except Exception as exc:
@@ -360,8 +362,14 @@ def run_openfoodfacts_import(
                     stats["by_category"][row["category"]] += 1
                     stats["by_translation_status"][row["translation_status"]] += 1
                     batch.append(row)
-                is_last = len(products) < api_page_size
-                flush_batch(page, is_last)
+                cursor_page, is_last, page_complete = api_page_checkpoint(
+                    page, len(products), processed_this_page,
+                    len(products) < api_page_size,
+                )
+                flush_batch(cursor_page, is_last)
+                if not page_complete:
+                    # Se reanuda esta misma página; las filas ya vistas se filtran por checkpoint.
+                    break
                 if is_last:
                     stats["exhausted"] = True
                     break
