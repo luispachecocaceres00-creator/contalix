@@ -897,6 +897,13 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('potato chips'), es: 'Papas fritas de bolsa', g: 'f', n: 'p', cat: 'dulces_snacks', sub: 'snacks salados', defaultState: 'as_sold', syn: ['patatas fritas de bolsa', 'chips'] }),
   H({ keys: keys('popcorn'), es: 'Palomitas de maíz', g: 'f', n: 'p', cat: 'dulces_snacks', sub: 'snacks', defaultState: 'as_sold', syn: ['pochoclo', 'cabritas', 'popcorn'] }),
   H({ keys: keys('pretzels'), es: 'Pretzels', g: 'm', n: 'p', cat: 'dulces_snacks', sub: 'snacks salados', defaultState: 'as_sold', syn: ['galletas saladas tipo lazo'] }),
+  H({ keys: keys('rice cakes'), es: 'Tortitas de arroz', g: 'f', n: 'p', cat: 'dulces_snacks', sub: 'snacks', defaultState: 'as_sold', syn: ['galletas de arroz'] }),
+  H({ keys: keys('tortilla chips'), es: 'Totopos', g: 'm', n: 'p', cat: 'dulces_snacks', sub: 'snacks salados', defaultState: 'as_sold', syn: ['nachos', 'chips de tortilla'] }),
+  H({ keys: keys('plantain chips'), es: 'Chips de plátano', g: 'm', n: 'p', cat: 'dulces_snacks', sub: 'snacks salados', defaultState: 'as_sold', syn: ['platanitos'] }),
+  H({ keys: keys('pita chips'), es: 'Chips de pan pita', g: 'm', n: 'p', cat: 'dulces_snacks', sub: 'snacks salados', defaultState: 'as_sold' }),
+  H({ keys: keys('corn chips'), es: 'Chips de maíz', g: 'm', n: 'p', cat: 'dulces_snacks', sub: 'snacks salados', defaultState: 'as_sold' }),
+  H({ keys: keys('pork rinds'), es: 'Chicharrones', g: 'm', n: 'p', cat: 'dulces_snacks', sub: 'snacks salados', defaultState: 'as_sold', syn: ['cortezas de cerdo'] }),
+  H({ keys: keys('seaweed snack'), es: 'Snack de algas', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'snacks salados', defaultState: 'as_sold' }),
 
   // ---------------- Otros ingredientes ----------------
   H({ keys: keys('honey'), es: 'Miel', g: 'f', n: 's', cat: 'otros_ingredientes', sub: 'endulzantes', type: 'ingredient', defaultState: 'as_sold', syn: ['miel de abeja'] }),
