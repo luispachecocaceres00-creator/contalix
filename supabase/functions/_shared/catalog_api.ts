@@ -88,7 +88,7 @@ export function mapCatalogRow(row: FoodRow) {
 
 export const ALLOWED_STATES = [
   'raw', 'dry_raw', 'cooked', 'boiled', 'steamed', 'baked', 'grilled', 'roasted', 'fried', 'dried',
-  'canned_drained', 'canned_liquid', 'frozen', 'sprouted_raw', 'fermented', 'pickled', 'smoked', 'prepared', 'as_sold',
+  'canned_drained', 'canned_liquid', 'frozen', 'sprouted_raw', 'fermented', 'pickled', 'smoked', 'prepared', 'as_sold', 'unknown',
 ];
 
 export interface SearchParams { query: string; category: string | null; states: string[] | null; limit: number; offset: number }
@@ -101,7 +101,7 @@ export function parseSearchBody(body: any): SearchParams {
   let states: string[] | null = null;
   const rawStates = Array.isArray(body.states) ? body.states : typeof body.state === 'string' ? [body.state] : null;
   if (rawStates) {
-    states = rawStates.filter((s: unknown): s is string => typeof s === 'string' && ALLOWED_STATES.includes(s)).slice(0, 19);
+    states = rawStates.filter((s: unknown): s is string => typeof s === 'string' && ALLOWED_STATES.includes(s)).slice(0, 20);
     if (states!.length === 0) states = null;
   }
   const limit = Math.min(Math.max(Math.trunc(Number(body.limit)) || 40, 1), 100);
