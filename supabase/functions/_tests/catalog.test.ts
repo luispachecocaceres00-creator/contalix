@@ -953,7 +953,7 @@ test('glosario: frutas tropicales menos comunes y algas comestibles', () => {
 
 test('glosario: harinas alternativas de cereales y legumbres', () => {
   const cases: Array<[string, string]> = [
-    ['Rice flour, white', 'Harina de arroz'],
+    ['Rice flour, white', 'Harina de arroz blanca'],
     ['Oat flour', 'Harina de avena'],
     ['Buckwheat flour', 'Harina de trigo sarraceno'],
     ['Chickpea flour', 'Harina de garbanzo'],
