@@ -597,6 +597,9 @@ export const HEADS: HeadDef[] = [
   ...tuber(['celeriac'], 'Apio nabo', 'm', 'apio nabo'),
   ...tuber(['rutabagas'], 'Colinabo (rutabaga)', 'm', 'colinabo'),
   ...tuber(['arrowroot'], 'Arrurruz', 'm', 'arrurruz'),
+  ...tuber(['burdock root'], 'Raíz de bardana', 'f', 'raíz de bardana'),
+  ...tuber(['parsley root'], 'Raíz de perejil', 'f', 'raíz de perejil'),
+
   ...tuber(['konjac'], 'Konjac', 'm', 'konjac'),
   ...tuber(['tiger nuts', 'tigernuts'], 'Chufa', 'f', 'chufa', ['chufas', 'coquitos']),
   ...tuber(['ube', 'purple yam'], 'Ñame morado (ube)', 'm', 'ñame morado', ['ube']),
