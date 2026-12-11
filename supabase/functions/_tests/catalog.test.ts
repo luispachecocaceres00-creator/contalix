@@ -197,6 +197,25 @@ test('clasificador: amplía alimentos habituales de lácteos, carnes, granos y d
   }
 });
 
+test('glosario: variedades internacionales de quesos', () => {
+  const cases: Array<[string, string]> = [
+    ['Cheese, halloumi', 'Queso halloumi'],
+    ['Cheese, mascarpone', 'Queso mascarpone'],
+    ['Cheese, quark', 'Queso quark'],
+    ['Cheese, cotija', 'Queso cotija'],
+    ['Cheese, Oaxaca', 'Queso Oaxaca'],
+    ['Cheese, panela', 'Queso panela'],
+    ['Cheese, asadero', 'Queso asadero'],
+    ['Cheese, manchego', 'Queso manchego'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'quesos', description);
+  }
+});
+
 test('glosario: salsas y condimentos internacionales', () => {
   const cases: Array<[string, string]> = [
     ['Worcestershire sauce', 'Salsa inglesa'],
