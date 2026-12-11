@@ -197,6 +197,25 @@ test('clasificador: amplía alimentos habituales de lácteos, carnes, granos y d
   }
 });
 
+test('glosario: granos tradicionales y variedades de fideos', () => {
+  const cases: Array<[string, string]> = [
+    ['Rice, wild, raw', 'Arroz silvestre seco (crudo)'],
+    ['Farro, dry', 'Farro seco (crudo)'],
+    ['Freekeh, dry', 'Freekeh seco (crudo)'],
+    ['Kaniwa, dry', 'Cañihua seca (cruda)'],
+    ['Rice noodles, dry', 'Fideos de arroz secos (crudos)'],
+    ['Soba noodles, dry', 'Fideos soba secos (crudos)'],
+    ['Udon noodles, dry', 'Fideos udon secos (crudos)'],
+    ['Egg noodles, dry', 'Fideos al huevo secos (crudos)'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'cereales', description);
+  }
+});
+
 test('glosario: carnes de caza y aves no habituales internacionales', () => {
   const cases: Array<[string, string]> = [
     ['Elk, raw', 'Uapití crudo'],
