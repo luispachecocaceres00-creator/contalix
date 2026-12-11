@@ -185,6 +185,11 @@ class MassiveCatalogTests(unittest.TestCase):
         self.assertEqual(food_type, "generic")
         self.assertFalse(is_recipe)
         self.assertIsNone(reason)
+        prepared = classify_food(
+            description="Ready meal chicken curry", raw_category="", categories_tags=[], is_branded=False
+        )
+        self.assertEqual(prepared[:3], ("comidas_preparadas", "plato_preparado", "prepared_food"))
+        self.assertFalse(prepared[3])
         row = catalog_v2_payload({
             "id": "unknown-food", "canonical_key": "unknown-food",
             "name_es": "Producto desconocido", "dataset": "sr_legacy",
