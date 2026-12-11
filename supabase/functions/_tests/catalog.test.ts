@@ -394,7 +394,7 @@ test('glosario: frutas y verduras internacionales amplían nombres y sinónimos'
     ['Turnip greens, raw', 'Hojas de nabo crudas', 'verduras'],
     ['Green onions, raw', 'Cebollín crudo', 'verduras'],
     ['Shallots, raw', 'Chalota cruda', 'verduras'],
-    ['Chives, raw', 'Cebollín (cebollino) crudo', 'verduras'],
+    ['Chives, raw', 'Cebollín (cebollino) crudo', 'hierbas_especias'],
     ['Bamboo shoots', 'Brotes de bambú', 'verduras'],
     ['Hearts of palm', 'Palmito', 'verduras'],
   ];
