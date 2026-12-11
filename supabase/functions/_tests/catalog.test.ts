@@ -710,7 +710,7 @@ test('glosario: pescados y mariscos habituales de Chile', () => {
 
 test('glosario: variedades de crustáceos y moluscos se clasifican en pescados y mariscos', () => {
   const cases: Array<[string, string]> = [
-    ['Crustaceans, crab, dungeness, cooked', 'Cangrejo cocido'],
+    ['Crustaceans, crab, dungeness, cooked', 'Cangrejo Dungeness cocido'],
     ['Crustaceans, lobster, spiny, raw', 'Langosta cruda'],
     ['Mollusks, clam, softshell, raw', 'Almejas crudas'],
     ['Mollusks, mussel, mediterranean, cooked', 'Mejillones cocidos'],
@@ -1776,7 +1776,7 @@ test('API: validación de entrada de búsqueda', () => {
 test('glosario: crustáceos y moluscos internacionales', () => {
   const cases: Array<[string, string]> = [
     ['Crustaceans, crab, snow, cooked', 'Cangrejo de las nieves cocido'],
-    ['Crustaceans, crab, stone, cooked', 'Cangrejo de roca cocido'],
+    ['Crustaceans, crab, stone, cooked', 'Cangrejo de piedra cocido'],
     ['Crustaceans, lobster, american, cooked', 'Bogavante americano cocido'],
     ['Crustaceans, crayfish, cooked', 'Cangrejo de río cocido'],
     ['Crustaceans, krill, dried', 'Krill deshidratado'],
