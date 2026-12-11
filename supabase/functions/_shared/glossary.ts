@@ -578,7 +578,7 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('alcoholic beverage, wine, table, white'), es: 'Vino blanco', g: 'm', n: 's', cat: 'bebidas', sub: 'alcohólicas', defaultState: 'as_sold' }),
 
   // ---------------- Bebidas comerciales y gaseosas ----------------
-  H({ keys: keys('carbonated beverage, cola, contains caffeine', 'carbonated, cola, contains caffeine'), es: 'Refresco de cola', g: 'm', n: 's', cat: 'bebidas', sub: 'gaseosas', defaultState: 'as_sold', syn: ['gaseosa cola', 'refresco cola', 'bebida cola', 'cola'] }),
+  H({ keys: keys('cola soft drink', 'cola soda'), es: 'Refresco de cola', g: 'm', n: 's', cat: 'bebidas', sub: 'gaseosas', defaultState: 'as_sold', syn: ['gaseosa cola', 'refresco cola', 'bebida cola', 'cola'] }),
   H({ keys: keys('carbonated beverage, cola, contains caffeine, diet'), es: 'Refresco de cola sin azúcar', g: 'm', n: 's', cat: 'bebidas', sub: 'gaseosas sin azúcar', defaultState: 'as_sold', syn: ['cola zero', 'cola light', 'gaseosa light'] }),
   H({ keys: keys('carbonated beverage, lemon-lime'), es: 'Refresco de limón', g: 'm', n: 's', cat: 'bebidas', sub: 'gaseosas', defaultState: 'as_sold', syn: ['gaseosa lima-limón', 'refresco lima limón'] }),
   H({ keys: keys('carbonated beverage, orange'), es: 'Refresco de naranja', g: 'm', n: 's', cat: 'bebidas', sub: 'gaseosas', defaultState: 'as_sold', syn: ['gaseosa naranja'] }),
