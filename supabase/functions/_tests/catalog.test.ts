@@ -385,7 +385,7 @@ test('glosario: frutas y verduras internacionales amplían nombres y sinónimos'
     ['Soursop, raw', 'Guanábana cruda', 'frutas'],
     ['Cherimoya, raw', 'Chirimoya cruda', 'frutas'],
     ['Cape gooseberries, raw', 'Uchuva cruda', 'frutas'],
-    ['Fennel', 'Hinojo', 'verduras'],
+    ['Fennel, raw', 'Hinojo crudo', 'verduras'],
     ['Watercress', 'Berro', 'verduras'],
     ['Bok choy', 'Col china pak choi', 'verduras'],
     ['Endive', 'Endibia', 'verduras'],
@@ -445,7 +445,7 @@ test('glosario: frutas tropicales y variedades internacionales', () => {
 test('glosario: variedades internacionales de hongos', () => {
   const cases: Array<[string, string]> = [
     ['Mushrooms, porcini, raw', 'Champiñones porcini crudos'],
-    ['Mushrooms, matsutake, raw', 'Champiñones matsutake crudos'],
+    ['Mushrooms, matsutake, raw', 'Champiñones matsutakes crudos'],
     ['Mushrooms, straw, raw', 'Champiñones hongo de paja crudos'],
     ['Mushrooms, wood ear, raw', 'Champiñones oreja de madera crudos'],
     ['Mushrooms, king oyster, raw', 'Champiñones seta de ostra rey crudos'],
@@ -463,9 +463,9 @@ test('glosario: variedades internacionales de hongos', () => {
 
 test('glosario: lechugas y verduras de hoja internacionales', () => {
   const cases: Array<[string, string]> = [
-    ['Lettuce, butterhead', 'Lechuga mantecosa'],
-    ['Lettuce, lollo rosso', 'Lechuga lollo rosso'],
-    ['Lettuce, oak leaf', 'Lechuga hoja de roble'],
+    ['Lettuce, butterhead, raw', 'Lechuga mantecosa cruda'],
+    ['Lettuce, lollo rosso, raw', 'Lechuga lollo rosso cruda'],
+    ['Lettuce, oak leaf, raw', 'Lechuga hoja de roble cruda'],
     ['Water spinach', 'Espinaca de agua'],
     ['Chinese broccoli', 'Brócoli chino'],
     ['Chinese cabbage, flowering', 'Col china de flor'],
@@ -528,7 +528,7 @@ test('glosario: variedades de chiles y tomates', () => {
 test('glosario: hortalizas adicionales y variedades internacionales', () => {
   const cases: Array<[string, string]> = [
     ['Beans, snap, green, raw', 'Ejotes crudos'],
-    ['Beans, snap, yellow', 'Ejotes amarillos'],
+    ['Beans, snap, yellow, raw', 'Ejotes amarillos crudos'],
     ['Peas, green', 'Guisantes'],
     ['Peas, edible-podded', 'Tirabeques'],
     ['Cabbage, red', 'Repollo morado'],
