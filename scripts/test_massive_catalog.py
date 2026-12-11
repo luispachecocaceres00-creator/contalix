@@ -94,6 +94,7 @@ class MassiveCatalogTests(unittest.TestCase):
         })
         self.assertIsNone(reason)
         self.assertEqual(row["original_language"], "en")
+        self.assertEqual(row["original_name"], "Semi-hard cheese")
         self.assertEqual(row["translation_method"], "openfoodfacts_es")
         self.assertEqual(row["translation_confidence"], 0.9)
 
