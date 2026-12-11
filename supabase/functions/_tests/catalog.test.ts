@@ -70,7 +70,7 @@ test('nutrientes: formato abridged (nutrientId/value) y por número', () => {
 // ===================== 4/5. Traducción, variedades, preparaciones =====================
 test('clasificador: nombres en español, estado y variedad', () => {
   const c = classifyUsda({ description: 'Beans, black, mature seeds, cooked, boiled, without salt' });
-  assert.equal(c.status, 'approved'); assert.equal(c.nameEs, 'Porotos negros cocidos (sin sal)');
+  assert.equal(c.status, 'approved'); assert.equal(c.nameEs, 'Frijoles negros cocidos (sin sal)');
   assert.equal(c.preparationState, 'cooked'); assert.equal(c.variety, 'Negros');
   assert.ok(c.synonyms.includes('frijoles'));
 });
