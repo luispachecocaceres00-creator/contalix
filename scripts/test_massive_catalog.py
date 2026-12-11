@@ -8,6 +8,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 from pathlib import Path
 
@@ -27,6 +28,8 @@ from nutremio_catalog_core import (
     extract_off_nutrition,
     extract_usda_nutrition,
     translate_food_name,
+    catalog_v2_payload,
+    supabase_upsert_foods,
 )
 
 
@@ -70,6 +73,48 @@ def make_usda_item(
 
 
 class MassiveCatalogTests(unittest.TestCase):
+    def test_00_legacy_rows_are_converted_to_catalog_v2_contract(self):
+        source = {
+            "id": "usda-123", "canonical_key": "usda-fdc-123",
+            "name_es": "Pechuga de pollo", "original_name": "Chicken breast",
+            "original_language": "en", "source_id": "123", "source": "USDA",
+            "dataset": "sr_legacy", "translation_status": "translated",
+            "review_status": "approved", "calories": 120, "protein": 22.5,
+            "carbohydrates": 0, "fat": 2.6, "micronutrients": {"iron": 0.4},
+            "completeness_score": 90, "quality_score": 88, "barcode": None,
+        }
+        row = catalog_v2_payload(source)
+        self.assertEqual(row["source_dataset"], "sr_legacy")
+        self.assertEqual(row["review_status"], "approved")
+        self.assertEqual(row["verification_level"], "auto_rules")
+        self.assertEqual(row["translation_method"], "glossary_v1")
+        self.assertEqual(row["translation_confidence"], 0.85)
+        self.assertNotIn("dataset", row)
+        self.assertNotIn("translation_status", row)
+        self.assertNotIn("completeness_score", row)
+        self.assertEqual(row["micronutrients"], {"iron": 0.4})
+
+    def test_00_importer_uses_v2_rpc_not_direct_table_upsert(self):
+        class FakeResponse:
+            def __enter__(self):
+                return self
+            def __exit__(self, *_args):
+                return False
+            def read(self):
+                return b'{"inserted_approved":1,"errors":[]}'
+
+        row = {
+            "id": "off-123", "canonical_key": "off-ean-123", "name_es": "Leche",
+            "original_name": "Milk", "original_language": "en", "source_id": "123",
+            "source": "Open Food Facts", "dataset": "openfoodfacts",
+            "translation_status": "translated", "calories": 60,
+        }
+        with patch("nutremio_catalog_core.urllib.request.urlopen", return_value=FakeResponse()) as mocked:
+            supabase_upsert_foods("https://example.supabase.co", "service-key", [row])
+        request = mocked.call_args.args[0]
+        self.assertEqual(request.full_url, "https://example.supabase.co/rest/v1/rpc/import_upsert_foods")
+        self.assertEqual(json.loads(request.data.decode("utf-8"))["p_rows"][0]["source_dataset"], "openfoodfacts")
+
     def test_01_all_25_categories_covered_and_recipes_filtered(self):
         samples = [
             ("Whole milk", "Dairy and Egg Products", False, "lacteos"),
