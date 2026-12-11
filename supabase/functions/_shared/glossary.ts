@@ -362,8 +362,8 @@ export const HEADS: HeadDef[] = [
   ...veg(['hearts of palm'], 'Palmito', 'm', 'palmito'),
 
   // Hortalizas adicionales y variedades habituales
-  ...veg(['beans, snap, green'], 'Ejotes', 'm', 'ejote', ['judías verdes', 'vainitas', 'porotos verdes']),
-  ...veg(['beans, snap, yellow'], 'Ejotes amarillos', 'm', 'ejote', ['judías amarillas']),
+  ...veg(['beans, snap, green'], 'Ejotes', 'm', 'ejote', ['judías verdes', 'vainitas', 'porotos verdes'], 'p'),
+  ...veg(['beans, snap, yellow'], 'Ejotes amarillos', 'm', 'ejote', ['judías amarillas'], 'p'),
   ...veg(['peas, green'], 'Guisantes', 'm', 'guisante', ['arvejas', 'chícharos']),
   ...veg(['peas, edible-podded'], 'Tirabeques', 'm', 'tirabeque', ['arvejas chinas', 'bisaltos']),
   ...veg(['peas, sugar snap'], 'Guisantes dulces', 'm', 'guisante', ['tirabeques dulces']),
@@ -649,13 +649,13 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('basil, fresh'), es: 'Albahaca fresca', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
   H({ keys: keys('peppermint, fresh', 'spearmint, fresh'), es: 'Menta fresca', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw', syn: ['hierbabuena'] }),
   H({ keys: keys('chives, raw'), es: 'Cebollín (cebollino)', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
-  H({ keys: keys('oregano, fresh'), es: 'Orégano fresco', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
-  H({ keys: keys('thyme, fresh'), es: 'Tomillo fresco', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
-  H({ keys: keys('rosemary, fresh'), es: 'Romero fresco', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
-  H({ keys: keys('dill, fresh'), es: 'Eneldo fresco', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
-  H({ keys: keys('sage, fresh'), es: 'Salvia fresca', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
-  H({ keys: keys('tarragon, fresh'), es: 'Estragón fresco', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
-  H({ keys: keys('marjoram, fresh'), es: 'Mejorana fresca', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('oregano, fresh'), es: 'Orégano', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('thyme, fresh'), es: 'Tomillo', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('rosemary, fresh'), es: 'Romero', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('dill, fresh'), es: 'Eneldo', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('sage, fresh'), es: 'Salvia', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('tarragon, fresh'), es: 'Estragón', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('marjoram, fresh'), es: 'Mejorana', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
   H({ keys: keys('lemongrass'), es: 'Hierba limón', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw', syn: ['limoncillo', 'zacate limón', 'citronela culinaria'] }),
 
   // ---------------- Bebidas ----------------
