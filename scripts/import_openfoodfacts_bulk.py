@@ -92,6 +92,24 @@ def fetch_off_page(
     return ([], None)
 
 
+def product_matches_countries(product: dict[str, Any], countries_tag: str | None) -> bool:
+    """Filtra el dump global por cualquier mercado solicitado; sin filtro acepta todos."""
+    if not countries_tag:
+        return True
+    allowed = {
+        part.strip().lower().split(":")[-1].replace(" ", "-")
+        for part in re.split(r"[|,]", countries_tag) if part.strip()
+    }
+    raw_tags = product.get("countries_tags") or product.get("countries_tags_en") or []
+    if isinstance(raw_tags, str):
+        raw_tags = [raw_tags]
+    product_countries = {
+        str(tag).strip().lower().split(":")[-1].replace(" ", "-")
+        for tag in raw_tags if tag
+    }
+    return bool(allowed.intersection(product_countries))
+
+
 def map_off_product(product: dict[str, Any]) -> tuple[dict[str, Any] | None, str | None]:
     barcode_raw = str(product.get("code") or "").strip()
     barcode = "".join(ch for ch in barcode_raw if ch.isalnum())
@@ -306,6 +324,10 @@ def run_openfoodfacts_import(
                     stats["processed"] += 1
                     try:
                         product = json.loads(line)
+                        if not product_matches_countries(product, countries_tag):
+                            stats["discarded"] += 1
+                            stats["discard_reasons"]["outside_target_countries"] += 1
+                            continue
                         row, reason = map_off_product(product)
                     except Exception as exc:
                         stats["errors"] += 1
@@ -422,7 +444,7 @@ def main() -> None:
             input_path=args.input,
             checkpoint_db=db,
             category_tag=args.category_tag,
-            countries_tag=args.countries_tag if args.mode == "api" else None,
+            countries_tag=args.countries_tag,
             batch_size=args.batch_size,
             max_items=args.max_items,
             resume=not args.no_resume,
