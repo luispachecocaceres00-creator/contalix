@@ -2336,3 +2336,18 @@ test('glosario: verduras de hoja y variedades de arvejas', () => {
     assert.equal(out.category, 'verduras', description);
   }
 });
+
+
+test('glosario: infusiones habituales preparadas', () => {
+  const cases: Array<[string, string]> = [
+    ['Tea, black, brewed', 'Té negro preparado'],
+    ['Tea, green, brewed', 'Té verde preparado'],
+    ['Tea, chamomile, brewed', 'Infusión de manzanilla'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ': ' + out.nameEs);
+    assert.equal(out.category, 'bebidas', description);
+  }
+});
