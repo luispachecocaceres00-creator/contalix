@@ -227,7 +227,7 @@ export const HEADS: HeadDef[] = [
   }),
   H({
     keys: keys('beans'), es: 'Frijoles', g: 'm', n: 'p', cat: 'legumbres', sub: 'frijoles', rawIsDry: true,
-    syn: ['porotos', 'judías', 'alubias', 'habichuelas', 'caraotas', 'frijol', 'poroto', 'judía', 'alubia'],
+    syn: ['frijoles', 'porotos', 'judías', 'alubias', 'habichuelas', 'caraotas', 'frijol', 'poroto', 'judía', 'alubia'],
     subMode: 'adj', subRequired: true,
     subs: {
       'black': { es: 'negro' }, 'white': { es: 'blanco' }, 'small white': { es: 'blanco pequeño' },
