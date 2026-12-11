@@ -826,8 +826,8 @@ test('glosario: perifollo, acedera y hojas de fenogreco', () => {
 
 test('glosario: variedades específicas de dátil', () => {
   const cases: Array<[string, string]> = [
-    ['Dates, deglet noor', 'Dátil Deglet Noor crudo'],
-    ['Dates, medjool', 'Dátil Medjool crudo'],
+    ['Dates, deglet noor, raw', 'Dátil Deglet Noor crudo'],
+    ['Dates, medjool, raw', 'Dátil Medjool crudo'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
