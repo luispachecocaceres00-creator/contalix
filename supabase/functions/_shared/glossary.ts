@@ -67,6 +67,38 @@ const keys = (...k: string[]) => k;
 // Cabezas (primer segmento de la descripción)
 // ------------------------------------------------------------------
 export const HEADS: HeadDef[] = [
+
+  // ---------------- Alimentos cotidianos adicionales: bebidas vegetales y básicos ----------------
+  H({ keys: keys('almond milk'), es: 'Bebida de almendras', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas vegetales', defaultState: 'as_sold', syn: ['leche de almendras'] }),
+  H({ keys: keys('oat milk'), es: 'Bebida de avena', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas vegetales', defaultState: 'as_sold', syn: ['leche de avena'] }),
+  H({ keys: keys('soy milk', 'soymilk'), es: 'Bebida de soya', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas vegetales', defaultState: 'as_sold', syn: ['leche de soya', 'leche de soja'] }),
+  H({ keys: keys('rice milk'), es: 'Bebida de arroz', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas vegetales', defaultState: 'as_sold', syn: ['leche de arroz'] }),
+  H({ keys: keys('cashew milk'), es: 'Bebida de castaña de cajú', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas vegetales', defaultState: 'as_sold', syn: ['leche de anacardo'] }),
+  H({ keys: keys('coffee, instant, regular'), es: 'Café instantáneo', g: 'm', n: 's', cat: 'bebidas', sub: 'café', defaultState: 'as_sold' }),
+  H({ keys: keys('coffee, decaffeinated, brewed'), es: 'Café descafeinado preparado', g: 'm', n: 's', cat: 'bebidas', sub: 'café', defaultState: 'as_sold' }),
+  H({ keys: keys('tea, herbal, brewed'), es: 'Infusión de hierbas', g: 'f', n: 's', cat: 'bebidas', sub: 'infusiones', defaultState: 'as_sold', syn: ['té de hierbas'] }),
+  H({ keys: keys('cornstarch'), es: 'Almidón de maíz (maicena)', g: 'm', n: 's', cat: 'cereales', sub: 'almidones y féculas', type: 'ingredient', defaultState: 'as_sold', syn: ['maicena', 'fécula de maíz'] }),
+  H({ keys: keys('tapioca starch'), es: 'Almidón de tapioca', g: 'm', n: 's', cat: 'cereales', sub: 'almidones y féculas', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('potato starch'), es: 'Fécula de papa', g: 'f', n: 's', cat: 'cereales', sub: 'almidones y féculas', type: 'ingredient', defaultState: 'as_sold', syn: ['fécula de patata'] }),
+  H({ keys: keys('corn tortillas', 'tortillas, corn'), es: 'Tortilla de maíz', g: 'f', n: 's', cat: 'cereales', sub: 'panes planos', defaultState: 'as_sold', syn: ['tortillas de maíz'] }),
+  H({ keys: keys('rice cakes'), es: 'Tortitas de arroz', g: 'f', n: 'p', cat: 'cereales', sub: 'snacks de cereal', defaultState: 'as_sold', syn: ['galletas de arroz'] }),
+  H({ keys: keys('pasta, spaghetti'), es: 'Espaguetis', g: 'm', n: 'p', cat: 'cereales', sub: 'pasta', rawIsDry: true, syn: ['spaghetti'] }),
+  H({ keys: keys('pasta, macaroni'), es: 'Macarrones', g: 'm', n: 'p', cat: 'cereales', sub: 'pasta', rawIsDry: true, syn: ['macaroni'] }),
+  H({ keys: keys('pasta, penne'), es: 'Pasta penne', g: 'f', n: 's', cat: 'cereales', sub: 'pasta', rawIsDry: true }),
+  H({ keys: keys('mayonnaise'), es: 'Mayonesa', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'aderezos', type: 'prepared_food', defaultState: 'as_sold', syn: ['mahonesa'] }),
+  H({ keys: keys('tomato paste'), es: 'Pasta de tomate', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', type: 'ingredient', defaultState: 'as_sold', syn: ['concentrado de tomate'] }),
+  H({ keys: keys('tomato puree'), es: 'Puré de tomate', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'salsas', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('vinegar, apple cider'), es: 'Vinagre de manzana', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'vinagres', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('vinegar, balsamic'), es: 'Vinagre balsámico', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'vinagres', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('hot sauce'), es: 'Salsa picante', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('sriracha'), es: 'Salsa sriracha', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('pesto'), es: 'Salsa pesto', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('barbecue sauce'), es: 'Salsa barbacoa', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', type: 'prepared_food', defaultState: 'as_sold', syn: ['salsa BBQ'] }),
+  H({ keys: keys('spices, cumin, ground'), es: 'Comino molido', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'especias', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('spices, coriander, ground'), es: 'Cilantro molido (semillas)', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'especias', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('spices, chili flakes', 'spices, crushed red pepper'), es: 'Ají seco triturado', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'especias', type: 'ingredient', defaultState: 'as_sold', syn: ['hojuelas de chile', 'ají en hojuelas'] }),
+  H({ keys: keys('spices, smoked paprika'), es: 'Pimentón ahumado', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'especias', type: 'ingredient', defaultState: 'as_sold' }),
+
   // ---------------- Carnes y aves ----------------
   H({
     keys: keys('chicken', 'chicken, broilers or fryers', 'chicken, broiler or fryers', 'chicken, broilers or fryers, meat only'),
