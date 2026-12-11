@@ -435,6 +435,7 @@ test('glosario: huevos de aves distintas de la gallina', () => {
     ['Egg, duck, whole, fresh, raw', 'Huevo de pato entero crudo'],
     ['Egg, quail, whole, fresh, raw', 'Huevo de codorniz entero crudo'],
     ['Egg, goose, whole, fresh, raw', 'Huevo de ganso entero crudo'],
+    ['Egg, turkey, whole, fresh, raw', 'Huevo de pavo entero crudo'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
