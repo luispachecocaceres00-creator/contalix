@@ -942,6 +942,11 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('pita chips'), es: 'Chips de pan pita', g: 'm', n: 'p', cat: 'dulces_snacks', sub: 'snacks salados', defaultState: 'as_sold' }),
   H({ keys: keys('corn chips'), es: 'Chips de maíz', g: 'm', n: 'p', cat: 'dulces_snacks', sub: 'snacks salados', defaultState: 'as_sold' }),
   H({ keys: keys('pork rinds'), es: 'Chicharrones', g: 'm', n: 'p', cat: 'dulces_snacks', sub: 'snacks salados', defaultState: 'as_sold', syn: ['cortezas de cerdo'] }),
+  H({ keys: keys('fish roe', 'roe, fish'), es: 'Huevas de pescado', g: 'f', n: 'p', cat: 'pescados_mariscos', sub: 'huevas', defaultState: 'as_sold' }),
+  H({ keys: keys('caviar'), es: 'Caviar', g: 'm', n: 's', cat: 'pescados_mariscos', sub: 'huevas', defaultState: 'as_sold' }),
+  H({ keys: keys('salmon roe'), es: 'Huevas de salmón', g: 'f', n: 'p', cat: 'pescados_mariscos', sub: 'huevas', defaultState: 'as_sold' }),
+  H({ keys: keys('cod roe'), es: 'Huevas de bacalao', g: 'f', n: 'p', cat: 'pescados_mariscos', sub: 'huevas', defaultState: 'as_sold' }),
+  H({ keys: keys('lumpfish roe'), es: 'Huevas de lumpo', g: 'f', n: 'p', cat: 'pescados_mariscos', sub: 'huevas', defaultState: 'as_sold' }),
   H({ keys: keys('seaweed snack'), es: 'Snack de algas', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'snacks salados', defaultState: 'as_sold' }),
 
   // ---------------- Otros ingredientes ----------------
