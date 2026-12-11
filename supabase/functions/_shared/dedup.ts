@@ -52,13 +52,15 @@ export interface CatalogCandidate {
   external_refs: Array<{ source: string; sourceId: string; dataset: string; fdcId?: number | null; barcode?: string | null }>;
 }
 
+// Debe coincidir con public.source_priority() y los importadores Python.
 const DATASET_PRIORITY: Record<string, number> = {
   local_curated: 100,
-  foundation: 95,
-  sr_legacy: 90,
-  fndds: 85,
-  branded: 60,
-  openfoodfacts: 55,
+  foundation: 90,
+  sr_legacy: 80,
+  ciqual: 75,
+  fndds: 60,
+  openfoodfacts: 40,
+  branded: 30,
 };
 
 function normText(s: string | null | undefined): string {
