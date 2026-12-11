@@ -242,6 +242,18 @@ test('glosario: pescados y mariscos habituales de Chile', () => {
     ['Mollusks, cuttlefish, raw', 'Jibia cruda'],
     ['Mollusks, squid, raw', 'Calamar crudo'],
     ['Mollusks, octopus, cooked', 'Pulpo cocido'],
+    ['Fish, tilefish, raw', 'Blanquillo crudo'],
+    ['Fish, Patagonian toothfish, raw', 'Bacalao de profundidad crudo'],
+    ['Fish, elephant fish, raw', 'Pejegallo crudo'],
+    ['Fish, snoek, raw', 'Sierra cruda'],
+    ['Fish, dogfish, raw', 'Tollo crudo'],
+    ['Mollusks, sea urchin, raw', 'Erizo crudo'],
+    ['Mollusks, abalone, raw', 'Abalón crudo'],
+    ['Mollusks, razor clam, raw', 'Huepo crudo'],
+    ['Mollusks, surf clam, raw', 'Macha cruda'],
+    ['Mollusks, sea cucumber, raw', 'Pepino de mar crudo'],
+    ['Mollusks, sea squirt, raw', 'Piure crudo'],
+    ['Crustaceans, barnacle, cooked', 'Picoroco cocido'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
