@@ -308,6 +308,7 @@ class MassiveCatalogTests(unittest.TestCase):
                     "brands": "Soprole",
                     "categories": "Leches enteras",
                     "categories_tags": ["en:milks"],
+                    "countries_tags": ["en:chile"],
                     "nutriments": {"energy-kcal_100g": 60, "proteins_100g": 3.1, "carbohydrates_100g": 4.7, "fat_100g": 3.1, "salt_100g": 0.12},
                 },
                 {
@@ -316,6 +317,7 @@ class MassiveCatalogTests(unittest.TestCase):
                     "brands": "ZeroCola",
                     "categories": "Refrescos light",
                     "categories_tags": ["en:diet-sodas"],
+                    "countries_tags": ["en:chile"],
                     "nutriments": {"energy-kcal_100g": 0, "proteins_100g": 0, "carbohydrates_100g": 0, "fat_100g": 0},
                 },
             ]
