@@ -207,7 +207,7 @@ export const HEADS: HeadDef[] = [
       'stilton': { es: 'Queso stilton' }, 'paneer': { es: 'Queso paneer', syn: ['queso fresco indio'] },
       'romano': { es: 'Queso romano' }, 'asiago': { es: 'Queso asiago' },
       'fontina': { es: 'Queso fontina' }, 'limburger': { es: 'Queso limburger' },
-      'brick': { es: 'Queso brick' }, 'string cheese': { es: 'Queso en tiras' },
+      'brick': { es: 'Queso brick' }, 'string': { es: 'Queso en tiras' },
     },
   }),
   H({ keys: keys('milk, goat'), es: 'Leche de cabra', g: 'f', n: 's', cat: 'lacteos', sub: 'leche', defaultState: 'as_sold' }),
