@@ -57,7 +57,9 @@ export async function runOffStep(deps: { off: OffPort; db: ImportDb }, req: OffR
     Object.assign(result, { status, stats, nextPage: status === 'completed' ? null : page, error, retryAfterSeconds: retry });
     if (!req.dryRun) {
       await deps.db.saveJob(jobKey, {
-        status: status === 'running' ? 'paused' : status, cursor: { page }, stats,
+        status: status === 'running' ? 'paused' : status,
+        cursor: { page, lastRequestAt },
+        stats,
         last_error: error ?? null, lease_until: null,
         finished_at: status === 'completed' ? new Date().toISOString() : null,
       });
@@ -67,7 +69,7 @@ export async function runOffStep(deps: { off: OffPort; db: ImportDb }, req: OffR
 
   try {
     const minRequestIntervalMs = Math.min(Math.max(Number(req.minRequestIntervalMs ?? 6100), 0), 60000);
-    let lastRequestAt: number | undefined;
+    let lastRequestAt = job?.cursor?.lastRequestAt;
     for (let i = 0; i < maxPages; i++) {
       if ((stats.listed ?? 0) >= maxItems) return await finish('completed');
       if (lastRequestAt !== undefined && minRequestIntervalMs > 0) {
