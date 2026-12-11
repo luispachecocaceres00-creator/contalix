@@ -371,7 +371,12 @@ class MassiveCatalogTests(unittest.TestCase):
                 seed_rows = [json.loads(line) for line in seed_jsonl.read_text(encoding="utf-8").splitlines()]
                 proxy_rows = [row for row in seed_rows if row.get("is_proxy_data")]
                 self.assertGreater(len(proxy_rows), 0)
-                self.assertTrue(all(row["fdc_id"] in (172420, 174284) for row in proxy_rows))
+                fdc_counts = {}
+                for row in seed_rows:
+                    if row.get("fdc_id") is not None:
+                        fdc_counts[row["fdc_id"]] = fdc_counts.get(row["fdc_id"], 0) + 1
+                expected_proxy_ids = {fdc_id for fdc_id, count in fdc_counts.items() if count > 1}
+                self.assertEqual({row["fdc_id"] for row in proxy_rows}, expected_proxy_ids)
 
                 # fdcId 172420 pertenece a "lentejas-verdes-secas" en data/legumes_catalog.json
                 usda_dup, reason = map_usda_record(
