@@ -486,7 +486,12 @@ test('glosario: frutas y hortalizas adicionales', () => {
   const cases: Array<[string, string, string]> = [
     ['Mulberries, raw', 'Mora de morera cruda', 'frutas'],
     ['Kumquats, raw', 'Kumquat crudo', 'frutas'],
-    ['Pomelo, raw', 'Pampelmusa cruda', 'frutas'],
+    ['Tamarillo, raw', 'Tamarillo crudo', 'frutas'],
+    ['Lucuma, raw', 'Lúcuma cruda', 'frutas'],
+    ['Acerola, raw', 'Acerola cruda', 'frutas'],
+    ['Jaboticaba, raw', 'Jabuticaba cruda', 'frutas'],
+    ['Nance, raw', 'Nance crudo', 'frutas'],
+    ['Pummelo, raw', 'Pampelmusa cruda', 'frutas'],
     ['Water chestnuts, raw', 'Castaña de agua cruda', 'verduras'],
     ['Jerusalem artichoke, raw', 'Alcachofa de Jerusalén cruda', 'verduras'],
     ['Kohlrabi, raw', 'Colinabo crudo', 'verduras'],
