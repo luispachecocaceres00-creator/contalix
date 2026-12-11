@@ -406,6 +406,24 @@ test('glosario: frutas y verduras internacionales amplían nombres y sinónimos'
   }
 });
 
+test('glosario: hierbas frescas internacionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Oregano, fresh', 'Orégano fresco'],
+    ['Thyme, fresh', 'Tomillo fresco'],
+    ['Rosemary, fresh', 'Romero fresco'],
+    ['Dill, fresh', 'Eneldo fresco'],
+    ['Sage, fresh', 'Salvia fresca'],
+    ['Tarragon, fresh', 'Estragón fresco'],
+    ['Marjoram, fresh', 'Mejorana fresca'],
+    ['Lemongrass', 'Hierba limón'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'hierbas_especias', description);
+  }
+});
 test('glosario: hortalizas adicionales y variedades internacionales', () => {
   const cases: Array<[string, string]> = [
     ['Beans, snap, green, raw', 'Ejotes crudos'],
