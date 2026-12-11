@@ -1463,6 +1463,9 @@ export const HEADS: HeadDef[] = [
   // Bebidas e ingredientes de cocina.
   H({ keys: keys('coffee'), es: 'Café', g: 'm', n: 's', cat: 'bebidas', sub: 'café', defaultState: 'as_sold' }),
   H({ keys: keys('tea'), es: 'Té', g: 'm', n: 's', cat: 'bebidas', sub: 'té', defaultState: 'as_sold' }),
+  H({ keys: keys('tea, black, brewed'), es: 'Té negro preparado', g: 'm', n: 's', cat: 'bebidas', sub: 'té', defaultState: 'as_sold' }),
+  H({ keys: keys('tea, green, brewed'), es: 'Té verde preparado', g: 'm', n: 's', cat: 'bebidas', sub: 'té', defaultState: 'as_sold' }),
+  H({ keys: keys('tea, chamomile, brewed'), es: 'Infusión de manzanilla', g: 'f', n: 's', cat: 'bebidas', sub: 'infusiones', defaultState: 'as_sold', syn: ['té de manzanilla'] }),
   H({ keys: keys('vinegar'), es: 'Vinagre', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'vinagre', defaultState: 'as_sold' }),
   H({ keys: keys('chocolate'), es: 'Chocolate', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'chocolate', defaultState: 'as_sold' }),
   H({ keys: keys('sugar'), es: 'Azúcar', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'azúcar', defaultState: 'as_sold' }),
