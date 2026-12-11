@@ -927,7 +927,7 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
                 Text(
                   'Open Food Facts: base de datos ODbL 1.0; contenidos individuales DbCL 1.0. '
                   'Las bases derivadas deben respetar las condiciones de atribución y compartir bajo la misma licencia. '
-                  'https://world.openfoodfacts.org',
+                  'https://world.openfoodfacts.org · https://opendatacommons.org/licenses/odbl/1-0/',
                   style: TextStyle(fontSize: 11, color: _muted),
                 ),
                 SizedBox(height: 4),
