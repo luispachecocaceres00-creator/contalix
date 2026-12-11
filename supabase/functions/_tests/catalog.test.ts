@@ -247,6 +247,7 @@ test('glosario: pescados y mariscos habituales de Chile', () => {
     ['Fish, elephant fish, raw', 'Pejegallo crudo'],
     ['Fish, snoek, raw', 'Sierra cruda'],
     ['Fish, dogfish, raw', 'Tollo crudo'],
+    ['Fish, carp, raw', 'Carpa cruda'],
     ['Mollusks, sea urchin, raw', 'Erizo crudo'],
     ['Mollusks, abalone, raw', 'Abalón crudo'],
     ['Mollusks, razor clam, raw', 'Huepo crudo'],
