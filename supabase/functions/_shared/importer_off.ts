@@ -27,7 +27,7 @@ export function makeOffPort(fetchFn: (u: string, i?: RequestInit) => Promise<Res
       u.searchParams.set('sort_by', 'unique_scans_n');
       u.searchParams.set('page', String(page));
       u.searchParams.set('page_size', String(pageSize));
-      const res = await fetchFn(u.toString(), { headers: { 'User-Agent': 'Nutremio/1.0 (catalogo nutricional; contacto: configurar)' } });
+      const res = await fetchFn(u.toString(), { headers: { 'User-Agent': 'NutremioCatalogImporter/1.0 (https://nutremio.app)' } });
       if (res.status === 429) throw Object.assign(new Error('Open Food Facts: límite de solicitudes'), { rateLimited: true });
       if (!res.ok) throw new Error(`Open Food Facts respondió ${res.status}`);
       const data = await res.json();
