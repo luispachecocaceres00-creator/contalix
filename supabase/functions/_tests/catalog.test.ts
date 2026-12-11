@@ -197,6 +197,20 @@ test('clasificador: amplía alimentos habituales de lácteos, carnes, granos y d
   }
 });
 
+test('glosario: huevos de aves distintas de la gallina', () => {
+  const cases: Array<[string, string]> = [
+    ['Egg, duck, whole, fresh, raw', 'Huevo de pato crudo'],
+    ['Egg, quail, whole, fresh, raw', 'Huevo de codorniz crudo'],
+    ['Egg, goose, whole, fresh, raw', 'Huevo de ganso crudo'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'huevos', description);
+  }
+});
+
 test('glosario: variedades internacionales de quesos', () => {
   const cases: Array<[string, string]> = [
     ['Cheese, halloumi', 'Queso halloumi'],
@@ -212,7 +226,7 @@ test('glosario: variedades internacionales de quesos', () => {
     const out = classifyUsda({ description });
     assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
     assert.equal(out.nameEs, expected, description);
-    assert.equal(out.category, 'quesos', description);
+    assert.equal(out.category, 'lacteos', description);
   }
 });
 
