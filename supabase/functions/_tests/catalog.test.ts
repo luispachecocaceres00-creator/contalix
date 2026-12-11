@@ -231,6 +231,26 @@ test('glosario: especies de pescado y variantes USDA se traducen sin perder esta
   }
 });
 
+test('glosario: pescados y mariscos habituales de Chile', () => {
+  const cases: Array<[string, string]> = [
+    ['Fish, pomfret, raw', 'Reineta cruda'],
+    ['Fish, silverside, raw', 'Pejerrey crudo'],
+    ['Fish, conger eel, raw', 'Congrio crudo'],
+    ['Fish, horse mackerel, raw', 'Jurel crudo'],
+    ['Crustaceans, king crab, cooked', 'Centolla cocida'],
+    ['Mollusks, scallop, raw', 'Ostiones crudos'],
+    ['Mollusks, cuttlefish, raw', 'Jibia cruda'],
+    ['Mollusks, squid, raw', 'Calamar crudo'],
+    ['Mollusks, octopus, cooked', 'Pulpo cocido'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'pescados_mariscos');
+  }
+});
+
 test('glosario: variedades de crustáceos y moluscos se clasifican en pescados y mariscos', () => {
   const cases: Array<[string, string]> = [
     ['Crustaceans, crab, dungeness, cooked', 'Cangrejo cocido'],
