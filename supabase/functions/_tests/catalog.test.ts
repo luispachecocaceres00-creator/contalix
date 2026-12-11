@@ -232,6 +232,25 @@ test('glosario: snacks salados internacionales', () => {
   }
 });
 
+test('glosario: carnes de mamíferos internacionales', () => {
+  const cases: Array<[string, string]> = [
+    ['Camel, raw', 'Camello crudo'],
+    ['Horse, raw', 'Caballo crudo'],
+    ['Yak, raw', 'Yak crudo'],
+    ['Llama, raw', 'Llama cruda'],
+    ['Alpaca, raw', 'Alpaca cruda'],
+    ['Moose, raw', 'Alce crudo'],
+    ['Antelope, raw', 'Antílope crudo'],
+    ['Water buffalo, raw', 'Búfalo de agua crudo'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, 'carnes', description);
+  }
+});
+
 test('glosario: postres internacionales adicionales', () => {
   const cases: Array<[string, string]> = [
     ['Baklava', 'Baklava'],
