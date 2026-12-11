@@ -183,10 +183,17 @@ begin
       -- ¿Existe ya? Por origen, por FDC ID, por id o por clave canónica.
       select f.* into e
       from public.foods f
-      where (f.source_dataset = r->>'source_dataset' and f.source_id = r->>'source_id')
-         or (nullif(r->>'fdc_id','') is not null and f.fdc_id = (r->>'fdc_id')::integer)
+      where (
+           (r->>'source_dataset' <> 'curated_seed'
+            and f.source_dataset = r->>'source_dataset'
+            and f.source_id = r->>'source_id')
+         or (r->>'source_dataset' <> 'curated_seed'
+            and f.source_dataset <> 'curated_seed'
+            and nullif(r->>'fdc_id','') is not null
+            and f.fdc_id = (r->>'fdc_id')::integer)
          or f.id = r->>'id'
          or f.canonical_key = r->>'canonical_key'
+      )
       order by f.locked desc, (f.verification_level = 'curated') desc, f.id
       limit 1;
       v_found := found;
@@ -316,7 +323,10 @@ begin
           (r->>'sugars')::numeric,
           v_micro_new, coalesce(r->'portions', '[]'::jsonb),
           r->>'notes', '',
-          v_status, coalesce(r->>'verification_level', 'unverified'), false,
+          v_status,
+          case when r->>'source_dataset' = 'curated_seed' then 'curated'
+               else coalesce(r->>'verification_level', 'unverified') end,
+          (r->>'source_dataset' = 'curated_seed'),
           r->>'translation_method', (r->>'translation_confidence')::numeric,
           array(select jsonb_array_elements_text(coalesce(r->'unknown_terms','[]'::jsonb)))
         );
