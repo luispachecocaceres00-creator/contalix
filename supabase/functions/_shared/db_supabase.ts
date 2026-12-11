@@ -21,16 +21,22 @@ export function toCatalogV2Payload(row: Record<string, unknown>): Record<string,
   const review_status = ['approved', 'pending_review'].includes(requestedReview)
     ? requestedReview
     : 'pending_review';
+  const requestedVerification = String(row.verification_level ?? '');
   const verification_level = source_dataset === 'curated_seed'
     ? 'curated'
-    : review_status === 'approved' ? 'auto_rules' : 'unverified';
-  const translation_method = source_dataset === 'curated_seed'
-    ? 'manual'
-    : translationStatus === 'verified' && row.original_language === 'es'
-      ? 'source_es'
-      : ['translated', 'verified'].includes(translationStatus)
-        ? 'glossary_v1'
-        : 'needs_review';
+    : ['auto_rules', 'unverified'].includes(requestedVerification)
+      ? requestedVerification
+      : review_status === 'approved' ? 'auto_rules' : 'unverified';
+  const requestedMethod = typeof row.translation_method === 'string' ? row.translation_method : '';
+  const translation_method = requestedMethod || (
+    source_dataset === 'curated_seed'
+      ? 'manual'
+      : translationStatus === 'verified' && row.original_language === 'es'
+        ? 'source_es'
+        : ['translated', 'verified'].includes(translationStatus)
+          ? 'glossary_v1'
+          : 'needs_review'
+  );
   const translation_confidence = typeof row.translation_confidence === 'number'
     ? row.translation_confidence
     : translationStatus === 'verified' ? 1.0
