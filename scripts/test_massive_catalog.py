@@ -79,7 +79,7 @@ class MassiveCatalogTests(unittest.TestCase):
             "name_es": "Pechuga de pollo", "original_name": "Chicken breast",
             "original_language": "en", "source_id": "123", "source": "USDA",
             "dataset": "sr_legacy", "translation_status": "translated",
-            "review_status": "approved", "calories": 120, "protein": 22.5,
+            "review_status": "approved", "verification_level": "curated", "calories": 120, "protein": 22.5,
             "carbohydrates": 0, "fat": 2.6, "micronutrients": {"iron": 0.4},
             "completeness_score": 90, "quality_score": 88, "barcode": None,
         }

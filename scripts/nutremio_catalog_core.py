@@ -1000,7 +1000,11 @@ def catalog_v2_payload(row: dict[str, Any]) -> dict[str, Any]:
 
     payload["source_dataset"] = dataset
     payload["review_status"] = review_status
-    payload["verification_level"] = str(payload.get("verification_level") or "auto_rules")
+    verification_level = str(payload.get("verification_level") or "auto_rules")
+    # El proceso automático nunca puede declarar un alimento como curado.
+    if verification_level not in ("auto_rules", "unverified"):
+        verification_level = "auto_rules" if review_status == "approved" else "unverified"
+    payload["verification_level"] = verification_level
     payload["translation_method"] = payload.get("translation_method") or (
         "source_es" if translation_status == "verified" and payload.get("original_language") == "es"
         else "glossary_v1" if translation_status in ("translated", "verified")
