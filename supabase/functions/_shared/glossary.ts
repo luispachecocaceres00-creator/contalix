@@ -941,6 +941,18 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('hummus'), es: 'Hummus', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'cremas y pastas', defaultState: 'as_sold', syn: ['crema de garbanzos'] }),
   H({ keys: keys('pesto'), es: 'Pesto', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold' }),
   H({ keys: keys('tomato sauce'), es: 'Salsa de tomate para cocinar', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold' }),
+  H({ keys: keys('worcestershire sauce'), es: 'Salsa inglesa', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold', syn: ['salsa worcestershire'] }),
+  H({ keys: keys('fish sauce'), es: 'Salsa de pescado', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold' }),
+  H({ keys: keys('oyster sauce'), es: 'Salsa de ostras', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold' }),
+  H({ keys: keys('hoisin sauce'), es: 'Salsa hoisin', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold' }),
+  H({ keys: keys('teriyaki sauce'), es: 'Salsa teriyaki', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold' }),
+  H({ keys: keys('sriracha'), es: 'Salsa sriracha', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold' }),
+  H({ keys: keys('gochujang'), es: 'Pasta de chile gochujang', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'pastas', defaultState: 'as_sold' }),
+  H({ keys: keys('chutney'), es: 'Chutney', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold' }),
+  H({ keys: keys('guacamole'), es: 'Guacamole', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold' }),
+  H({ keys: keys('tzatziki'), es: 'Salsa tzatziki', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold' }),
+  H({ keys: keys('chimichurri'), es: 'Chimichurri', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold' }),
+  H({ keys: keys('aioli', 'aioli sauce'), es: 'Alioli', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold', syn: ['allioli'] }),
 
   // ---------------- Cereales de desayuno y productos deportivos ----------------
   H({ keys: keys('ready-to-eat cereal'), es: 'Cereal de desayuno', g: 'm', n: 's', cat: 'cereales_granos', sub: 'cereales de desayuno', defaultState: 'as_sold', syn: ['cereal'] }),
