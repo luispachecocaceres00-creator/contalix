@@ -1803,7 +1803,6 @@ export const MODS: Record<string, ModDef> = {
   'composite': IGN, 'ready-to-heat': N('listo para calentar'),
   'refrigerated dough': N('masa refrigerada'), 'vitamins a and d': N('con vitaminas A y D'),
   'denuded': N('desgrasado'), 'spiral slice': N('cortado en espiral'),
-  'slow roasted': S('roasted'), 'raw or unheated': S('as_sold'),
   'jellied': N('en gelatina'), 'corned beef': P('carne de vacuno curada'),
   'breakfast strips': P('tiras para desayuno'), 'netted': N('enmallado'),
   'rolled': V('enrollado'), 'square-cut': V('corte cuadrado'),
