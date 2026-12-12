@@ -69,12 +69,34 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === 'reclassify') {
-      const result = await runReclassify(
-        { db },
-        { dataset: ({ foundation: 'usda_foundation', sr_legacy: 'usda_sr_legacy', fndds: 'usda_fndds' } as const)[dataset],
-          limit: body.limit, afterId: body.afterId, dryRun: body.dryRun === true },
-      );
-      return Response.json({ success: true, status: result.done ? 'completed' : 'running', ...result }, { headers: corsHeaders });
+      const sourceDataset = ({ foundation: 'usda_foundation', sr_legacy: 'usda_sr_legacy', fndds: 'usda_fndds' } as const)[dataset];
+      const batchLimit = Math.min(Math.max(Number(body.limit) || 500, 1), 500);
+      let afterId = body.afterId ?? null;
+      let examined = 0;
+      let promoted = 0;
+      let stillPending = 0;
+      let lastId: string | null = afterId;
+      let done = false;
+
+      // Reprocesa hasta 10 lotes de 500 por llamada (máximo 5.000 registros),
+      // evitando que el usuario tenga que lanzar una petición por cada página.
+      for (let batch = 0; batch < 10; batch++) {
+        const result = await runReclassify(
+          { db },
+          { dataset: sourceDataset, limit: batchLimit, afterId, dryRun: body.dryRun === true },
+        );
+        examined += result.examined;
+        promoted += result.promoted;
+        stillPending += result.stillPending;
+        lastId = result.lastId ?? lastId;
+        done = result.done;
+        if (done || !result.lastId || result.examined === 0) break;
+        afterId = result.lastId;
+      }
+      return Response.json({
+        success: true, status: done ? 'completed' : 'running',
+        examined, promoted, stillPending, lastId, done,
+      }, { headers: corsHeaders });
     }
 
     const usdaApiKey = Deno.env.get('USDA_API_KEY');
