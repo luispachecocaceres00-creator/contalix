@@ -1637,16 +1637,6 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('chestnuts'), es: 'Castañas', g: 'f', n: 'p', cat: 'frutos_secos_semillas', sub: 'frutos secos', defaultState: 'as_sold' }),
   H({ keys: keys('mixed nuts'), es: 'Frutos secos mixtos', g: 'm', n: 'p', cat: 'frutos_secos_semillas', sub: 'frutos secos', defaultState: 'as_sold' }),
 
-];
-
-function fruit(k: string[], es: string, g: Gender, sub: string, syn: string[] = []): HeadDef[] {
-  return [H({ keys: k, es, g, n: 's', cat: 'frutas', sub, syn })];
-}
-function veg(k: string[], es: string, g: Gender, sub: string, syn: string[] = [], n: Num = 's'): HeadDef[] {
-  return [H({ keys: k, es, g, n, cat: 'verduras', sub, syn })];
-}
-function tuber(k: string[], es: string, g: Gender, sub: string, syn: string[] = []): HeadDef[] {
-  return [H({ keys: k, es, g, n: 's', cat: 'tuberculos_raices', sub, syn })
   // Recuperación amplia de familias cotidianas SR Legacy (nombres en español).
   H({ keys: keys('pie crust'), es: 'Masa de tarta', g: 'f', n: 's', cat: 'cereales', sub: 'masas y bases', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('rolls'), es: 'Panecillos', g: 'm', n: 'p', cat: 'cereales', sub: 'panes y panecillos', defaultState: 'as_sold' }),
@@ -1672,7 +1662,17 @@ function tuber(k: string[], es: string, g: Gender, sub: string, syn: string[] = 
   H({ keys: keys('tomato products'), es: 'Productos de tomate', g: 'm', n: 'p', cat: 'verduras', sub: 'tomate y derivados', defaultState: 'as_sold' }),
   H({ keys: keys('pancreas'), es: 'Páncreas', g: 'm', n: 's', cat: 'carnes', sub: 'vísceras', defaultState: 'raw' }),
 ];
+
+function fruit(k: string[], es: string, g: Gender, sub: string, syn: string[] = []): HeadDef[] {
+  return [H({ keys: k, es, g, n: 's', cat: 'frutas', sub, syn })];
 }
+function veg(k: string[], es: string, g: Gender, sub: string, syn: string[] = [], n: Num = 's'): HeadDef[] {
+  return [H({ keys: k, es, g, n, cat: 'verduras', sub, syn })];
+}
+function tuber(k: string[], es: string, g: Gender, sub: string, syn: string[] = []): HeadDef[] {
+  return [H({ keys: k, es, g, n: 's', cat: 'tuberculos_raices', sub, syn })
+  return [H({ keys: k, es, g, n: 's', cat: 'tuberculos_raices', sub, syn })];
+}}
 
 // ------------------------------------------------------------------
 // Modificadores (segmentos posteriores al primero)
