@@ -218,6 +218,30 @@ test('reclasificación: promueve alimentos cotidianos comprendidos por el glosar
   assert.equal(r.examined, 1); assert.equal(r.promoted, 1); assert.equal(r.skippedNotPriority, 0);
 });
 
+test('reclasificación: traduce variantes comunes de pavo con hueso retirado', async () => {
+  const db = new FakeDb();
+  db.foods.set('11', {
+    id: 'usda-11', canonical_key: 'usda-fdc-11', source_id: '11', source_dataset: 'usda_sr_legacy', source: 'USDA', fdc_id: 11,
+    original_name: 'Turkey, wing, smoked, cooked, with skin, bone removed', source_category: 'Poultry Products', category: 'aves',
+    review_status: 'pending_review', calories: 221, protein: 27.4, carbohydrates: 0, fat: 12.41, micronutrients: {},
+  });
+  const r = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
+  assert.equal(r.promoted, 1);
+  assert.equal(r.stillPending, 0);
+});
+
+test('reclasificación: excluye productos vegetales mal clasificados como aves', async () => {
+  const db = new FakeDb();
+  db.foods.set('12', {
+    id: 'usda-12', canonical_key: 'usda-fdc-12', source_id: '12', source_dataset: 'usda_sr_legacy', source: 'USDA', fdc_id: 12,
+    original_name: 'Chicken, meatless, breaded, fried', source_category: 'Legumes and Legume Products', category: 'aves',
+    review_status: 'pending_review', calories: 234, protein: 21.28, carbohydrates: 8.51, fat: 12.77, micronutrients: {},
+  });
+  const r = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
+  assert.equal(r.promoted, 0);
+  assert.equal(r.skippedNotPriority, 1);
+});
+
 test('reclasificación: deja intactas las legumbres del catálogo curado', async () => {
   const db = new FakeDb();
   db.foods.set('10', {
