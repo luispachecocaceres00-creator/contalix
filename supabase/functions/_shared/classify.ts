@@ -84,11 +84,20 @@ function findHead(segs: string[]): HeadHit | undefined {
 
   // Algunos registros de productos horneados comienzan con marca o descripción comercial.
   // Solo se recuperan cabezas inequívocas al final del primer segmento.
-  const first = stripParens(segs[0] ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
-  const safeSuffixHeads = ['biscuits', 'waffles', 'waffle', 'cookies', 'crackers', 'doughnuts', 'muffins', 'muffin', 'sausage', 'bologna', 'noodles'];
-  for (const key of safeSuffixHeads) {
-    const head = headIndex.get(key);
-    if (head && (first === key || first.endsWith(' ' + key))) return { head, consumed: 1 };
+  const safeSuffixHeads = [
+    'biscuits', 'waffles', 'waffle', 'cookies', 'cookie', 'crackers',
+    'doughnuts', 'muffins', 'muffin', 'sausage', 'bologna', 'salami',
+    'noodles', 'tofu', 'soymilk', 'soy milk', 'juice drinks', 'juice drink',
+  ];
+  // Marcas y nombres comerciales pueden ocupar segmentos iniciales antes de la cabeza real.
+  for (let offset = 0; offset < Math.min(3, segs.length); offset++) {
+    const candidate = stripParens(segs[offset] ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+    for (const key of safeSuffixHeads) {
+      const head = headIndex.get(key);
+      if (head && (candidate === key || candidate.endsWith(' ' + key))) {
+        return { head, consumed: offset + 1 };
+      }
+    }
   }
   return undefined;
 }
