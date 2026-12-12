@@ -293,6 +293,7 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
         return const Color(0xFFE6F7F5);
       case PreparationState.cannedDrained:
       case PreparationState.cannedLiquid:
+      case PreparationState.asSold:
         return const Color(0xFFEDF2F7);
       case PreparationState.frozen:
         return const Color(0xFFE3F2FD);
