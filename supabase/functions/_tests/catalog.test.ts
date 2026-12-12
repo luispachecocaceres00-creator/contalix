@@ -2445,3 +2445,26 @@ test('glosario: lácteos en polvo y yogur helado', () => {
     assert.equal(out.category, 'lacteos', description);
   }
 });
+
+
+test('glosario: frutas deshidratadas, harinas y condimentos adicionales', () => {
+  const cases: Array<[string, string, string]> = [
+    ['Raisins, seedless', 'Pasas', 'frutas'],
+    ['Apricots, dried', 'Damascos deshidratados', 'frutas'],
+    ['Figs, dried', 'Higos deshidratados', 'frutas'],
+    ['Prunes, dried', 'Ciruelas pasas', 'frutas'],
+    ['Oat bran, raw', 'Salvado de avena', 'cereales'],
+    ['Rice flour, white', 'Harina de arroz', 'cereales'],
+    ['Cornmeal, whole-grain, yellow', 'Harina integral de maíz', 'cereales'],
+    ['Buckwheat flour, whole-groat', 'Harina de trigo sarraceno', 'cereales'],
+    ['Vinegar, rice', 'Vinagre de arroz', 'salsas_condimentos'],
+    ['Coconut cream', 'Crema de coco', 'bebidas'],
+  ];
+  for (const [description, expected, category] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ': ' + out.nameEs);
+    assert.equal(out.category, category, description);
+  }
+});
+
