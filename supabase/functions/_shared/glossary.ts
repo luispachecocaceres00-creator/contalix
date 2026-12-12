@@ -1895,7 +1895,6 @@ export const MODS: Record<string, ModDef> = {
   'c and e': N('C y E agregadas'),
   'without added sugar': N('sin azúcar agregada'),
   'with added sugar': N('con azúcar agregada'),
-  'oil-roasted': S('roasted', 'tostado en aceite'),
   'stick': N('en barra'),
   'composite': IGN,
   'home-prepared': N('preparado en casa'),
@@ -1973,7 +1972,6 @@ export const MODS: Record<string, ModDef> = {
   'imitation': N('tipo imitación'),
   'made from surimi': N('elaborado con surimi'),
   'home recipe': IGN,
-  'meat only': IGN,
   'meat and skin': IGN,
   'back meat only': IGN,
   'luncheon meat': N('fiambre'),
@@ -2047,9 +2045,7 @@ export const MODS: Record<string, ModDef> = {
   'american': N('estilo americano'),
   'florida': IGN,
   'domesticated': IGN,
-  'summer': IGN,
   'egg': N('con huevo'),
-  'with added salt': N('con sal agregada'),
   'prepared with 2% milk': N('preparado con leche semidescremada'),
   '80% margarine': N('con margarina'),
   'and eggs': N('con huevo'),
@@ -2189,11 +2185,9 @@ export const MODS: Record<string, ModDef> = {
   'spaghetti': N('tipo espagueti'),
   'stabilized': IGN,
   'incomplete': IGN,
-  'imported': N('importado'),
   'summer': IGN,
   'vegetables': N('con verduras'),
   'with added salt': N('con sal agregada'),
-  'made with low fat (2%) milk': N('preparado con leche semidescremada'),
 };
 
 // Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
