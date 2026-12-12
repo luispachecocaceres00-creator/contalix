@@ -1670,7 +1670,6 @@ function tuber(k: string[], es: string, g: Gender, sub: string, syn: string[] = 
   H({ keys: keys('balsam-pear'), es: 'Melón amargo', g: 'm', n: 's', cat: 'verduras', sub: 'hortalizas', defaultState: 'as_sold', syn: ['cundeamor'] }),
   H({ keys: keys('gourd'), es: 'Calabaza', g: 'f', n: 's', cat: 'verduras', sub: 'zapallos y calabazas', defaultState: 'as_sold' }),
   H({ keys: keys('tomato products'), es: 'Productos de tomate', g: 'm', n: 'p', cat: 'verduras', sub: 'tomate y derivados', defaultState: 'as_sold' }),
-  H({ keys: keys('succotash'), es: 'Mezcla de maíz y porotos lima', g: 'f', n: 's', cat: 'legumbres', sub: 'preparaciones con legumbres', type: 'prepared_food', defaultState: 'as_sold' }),
   H({ keys: keys('pancreas'), es: 'Páncreas', g: 'm', n: 's', cat: 'carnes', sub: 'vísceras', defaultState: 'raw' }),
 ];
 }
