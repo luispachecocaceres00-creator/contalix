@@ -1,7 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { makeDb } from '../_shared/db_supabase.ts';
-import { runReclassify, runUsdaStep } from '../_shared/importer.ts';
-import { UsdaClient } from '../_shared/usda_client.ts';
+import { makeDb } from './_shared/db_supabase.ts';
+import { runReclassify, runUsdaStep } from './_shared/importer.ts';
+import { UsdaClient } from './_shared/usda_client.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
