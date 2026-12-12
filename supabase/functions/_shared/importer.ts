@@ -40,6 +40,7 @@ export interface ImportDb {
   logEntries(entries: LogEntry[]): Promise<void>;
   clearLog(dataset: string, sourceIds: string[]): Promise<void>;
   listPending(dataset: string, afterId: string | null, limit: number): Promise<Array<Record<string, any>>>;
+  updatePendingDiagnostics(rows: Array<{ id: string; unknown_terms: string[]; translation_method: string; translation_confidence: number }>): Promise<void>;
 }
 
 export interface ImportRequest {
@@ -290,6 +291,7 @@ export async function runReclassify(
   const limit = Math.min(Math.max(Number(req.limit) || 200, 1), 500);
   const rows = await deps.db.listPending(req.dataset, req.afterId ?? null, limit);
   const updates: Record<string, unknown>[] = [];
+  const diagnostics: Array<{ id: string; unknown_terms: string[]; translation_method: string; translation_confidence: number }> = [];
   let stillPending = 0;
   let skippedNotPriority = 0;
   for (const r of rows) {
@@ -312,7 +314,11 @@ export async function runReclassify(
         review_status: 'approved', verification_level: 'auto_rules',
         translation_method: cls.method, translation_confidence: cls.confidence, unknown_terms: [],
       });
-    } else stillPending++;
+    } else {
+      stillPending++;
+      const currentUnknown = cls.unknownTerms.length ? cls.unknownTerms : [cls.reason ?? 'control_calidad_nutricional'];
+      diagnostics.push({ id: String(r.id), unknown_terms: q.ok ? currentUnknown : [...currentUnknown, 'control_calidad_nutricional'], translation_method: cls.method, translation_confidence: cls.confidence });
+    }
   }
   let promoted = 0;
   if (!req.dryRun && updates.length) {
@@ -325,6 +331,7 @@ export async function runReclassify(
     const resolvedIds = updates.map((u) => String(u.source_id)).filter((id) => !unresolved.has(id));
     await deps.db.clearLog(req.dataset, resolvedIds);
   } else promoted = updates.length;
+  if (!req.dryRun && diagnostics.length) await deps.db.updatePendingDiagnostics(diagnostics);
   return {
     examined: rows.length, promoted, stillPending, skippedNotPriority,
     lastId: rows.length ? String(rows[rows.length - 1].id) : null, done: rows.length < limit,
