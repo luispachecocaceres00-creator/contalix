@@ -1659,6 +1659,24 @@ const P = (es: string): ModDef => ({ kind: 'part', es });
 const IGN: ModDef = { kind: 'ignore' };
 
 export const MODS: Record<string, ModDef> = {
+  // Descriptores avícolas y de grasas frecuentes que no deben bloquear alimentos base.
+  'capons': V('capón'), 'cornish game hens': V('gallina de Cornualles'),
+  'cooked simmered': S('cooked'), 'cooked without skin': S('cooked'),
+  'whipped': N('batido'), 'clarified butter (ghee)': N('clarificada (ghee)'),
+  'margarine-type vegetable oil spread': N('untable vegetal tipo margarina'),
+  'margarine-like vegetable oil spread': N('untable vegetal tipo margarina'),
+  'hard': N('sólida'), 'linoleic': N('alto en ácido linoleico'),
+  'partially hydrogenated': N('parcialmente hidrogenado'),
+  'soybean (hydrogenated)': N('de soya hidrogenada'),
+  'contains added sliced flaxseed': N('con linaza laminada agregada'),
+  'dark meat from whole': N('carne oscura de ave entera'),
+  'light and dark meat': N('carne clara y oscura'),
+  'deli cut': N('corte de fiambre'), 'lemon pepper flavor': N('sabor limón y pimienta'),
+  '97% fat-free': N('97% libre de grasa'), '85% lean': N('85% magro'),
+  '93% lean': N('93% magro'), 'pan-broiled crumbles': S('grilled'),
+  'fryer-roasters': V('pollo para asar'), 'young hen': V('gallina joven'),
+
+
   // Descriptores frecuentes SR Legacy que deben conservarse en español.
   'imported': N('importado'), 'new zealand': N('de Nueva Zelanda'),
   'australian': V('australiano'), 'cured': N('curado'),
