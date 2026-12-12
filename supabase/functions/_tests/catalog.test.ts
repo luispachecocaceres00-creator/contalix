@@ -2429,3 +2429,19 @@ test('glosario: fiambres y embutidos internacionales', () => {
     assert.equal(out.category, 'carnes', description);
   }
 });
+
+
+test('glosario: lácteos en polvo y yogur helado', () => {
+  const cases: Array<[string, string]> = [
+    ['Milk, dry, nonfat, regular', 'Leche en polvo descremada'],
+    ['Milk, dry, whole', 'Leche entera en polvo'],
+    ['Whey, sweet, dried', 'Suero de leche dulce en polvo'],
+    ['Yogurt, frozen', 'Yogur helado'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.startsWith(expected), description + ': ' + out.nameEs);
+    assert.equal(out.category, 'lacteos', description);
+  }
+});
