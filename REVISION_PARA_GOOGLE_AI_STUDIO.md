@@ -22,7 +22,7 @@ Nutremio es una aplicación de nutrición en Flutter + Supabase. El catálogo de
 - La aplicación debe registrar alimentos y sumar correctamente calorías, macronutrientes y micronutrientes.
 
 ## Contexto técnico ya comprobado
-- Las tres migraciones `202612100001_catalog_v2_schema.sql`, `202612100002_catalog_v2_search.sql` y `202612100003_catalog_v2_import.sql` se aplicaron correctamente en una base PostgreSQL 16 temporal de Docker.
+- Las tres migraciones `202612110001_catalog_v2_schema.sql`, `202612110002_catalog_v2_search.sql` y `202612110003_catalog_v2_import.sql` se probaron correctamente en una base PostgreSQL 16 temporal de Docker bajo sus nombres anteriores; los mismos archivos se renumeraron posteriormente como `202612110001`–`202612110003` para evitar la colisión con la migración legacy que ya existía en `main`.
 - La semilla `supabase/seed_legumes.sql` contiene 57 registros y se cargó correctamente en esa base temporal.
 - Después de cargarla, los 57 alimentos estaban `approved`, `curated`, pero `locked=false`; se actualizaron a `locked=true` únicamente en la base temporal para reproducir la protección esperada.
 - La prueba `supabase/tests/catalog_tests.sql` pasó las pruebas 1 a 8:

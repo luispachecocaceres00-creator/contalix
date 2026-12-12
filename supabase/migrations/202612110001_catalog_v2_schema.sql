@@ -1,5 +1,5 @@
 -- ============================================================
--- NUTREMIO · Migración 1/3 · Catálogo universal v2 (esquema)
+-- NUTREMIO · Migración 1/4 · Catálogo universal v2 (esquema)
 --
 -- Qué hace (todo aditivo; no borra ni modifica datos nutricionales):
 --   * Añade estado de revisión (aprobado / pendiente / duplicado / rechazado)
@@ -13,7 +13,7 @@
 --   * Amplía la precisión decimal (numeric(8,2) -> numeric(12,3)) para no
 --     perder micronutrientes pequeños. Ampliar la escala no altera valores.
 --
--- Orden de ejecución: schema.sql -> foods_schema.sql -> 202612090001 -> ESTA.
+-- Orden de ejecución: schema.sql -> foods_schema.sql -> migraciones anteriores (incluida 202612100001) -> esta migración V2.
 -- Es idempotente: se puede ejecutar más de una vez.
 -- ============================================================
 
@@ -76,7 +76,7 @@ alter table public.foods add constraint foods_preparation_state_check
   check (preparation_state in (
     'raw','dry_raw','cooked','boiled','steamed','baked','grilled','roasted',
     'fried','dried','canned_drained','canned_liquid','frozen','sprouted_raw',
-    'fermented','pickled','smoked','prepared','as_sold'
+    'fermented','pickled','smoked','prepared','as_sold','unknown'
   ));
 
 -- ------------------------------------------------------------
@@ -84,7 +84,7 @@ alter table public.foods add constraint foods_preparation_state_check
 -- ------------------------------------------------------------
 alter table public.foods
   add column if not exists review_status text not null default 'approved',
-  add column if not exists verification_level text not null default 'curated',
+  add column if not exists verification_level text not null default 'unverified',
   add column if not exists locked boolean not null default false,
   add column if not exists source_dataset text,
   add column if not exists source_category text,
@@ -225,19 +225,83 @@ create trigger trg_foods_prepare_row
 -- ------------------------------------------------------------
 -- Backfill de filas existentes (las 57 legumbres semilla).
 -- ------------------------------------------------------------
+-- Solo los 57 IDs del catálogo local se consideran semillas curadas.
+-- No asumir que todas las filas preexistentes de foods son semillas: podrían
+-- ser importaciones antiguas o registros añadidos por la aplicación.
 update public.foods
 set source_dataset = case
       when source ilike '%Foundation%' then 'usda_foundation'
       when source ilike '%SR Legacy%'  then 'usda_sr_legacy'
       when source ilike '%FNDDS%'      then 'usda_fndds'
       when source ilike '%CIQUAL%'     then 'ciqual'
-      else 'curated_seed'
+      else 'legacy_unclassified'
     end
 where source_dataset is null;
 
 update public.foods
-set translation_method = 'manual'
-where translation_method is null and verification_level = 'curated';
+set source_dataset = 'curated_seed',
+    verification_level = 'curated',
+    translation_method = coalesce(translation_method, 'manual'),
+    locked = true
+where id = any(array[
+  'lentejas-verdes-secas',
+  'lentejas-verdes-cocidas',
+  'lentejas-pardinas-secas',
+  'lentejas-pardinas-cocidas',
+  'lentejas-marrones-secas',
+  'lentejas-marrones-cocidas',
+  'lentejas-negras-beluga-secas',
+  'lentejas-negras-beluga-cocidas',
+  'lentejas-rojas-secas',
+  'lentejas-rojas-cocidas',
+  'lentejas-amarillas-secas',
+  'lentejas-amarillas-cocidas',
+  'lentejas-germinadas-crudas',
+  'porotos-negros-secos',
+  'porotos-negros-cocidos',
+  'porotos-negros-conserva',
+  'porotos-blancos-secos',
+  'porotos-blancos-cocidos',
+  'porotos-blancos-conserva',
+  'porotos-blancos-great-northern-secos',
+  'porotos-rojos-kidney-secos',
+  'porotos-rojos-kidney-cocidos',
+  'porotos-rojos-kidney-conserva',
+  'porotos-pintos-secos',
+  'porotos-pintos-cocidos',
+  'porotos-pintos-conserva',
+  'porotos-mung-secos',
+  'porotos-mung-cocidos',
+  'brotes-poroto-mung-crudos',
+  'porotos-aduki-secos',
+  'porotos-aduki-cocidos',
+  'porotos-cranberry-tortola-secos',
+  'porotos-cranberry-tortola-cocidos',
+  'porotos-caupi-ojo-negro-secos',
+  'porotos-caupi-ojo-negro-cocidos',
+  'porotos-lima-pallares-inmaduros-crudos',
+  'porotos-refritos-conserva',
+  'garbanzos-secos',
+  'garbanzos-cocidos',
+  'garbanzos-conserva-escurridos',
+  'hummus-garbanzos-preparado',
+  'arvejas-verdes-enteras-crudas',
+  'arvejas-verdes-enteras-cocidas',
+  'arvejas-verdes-congeladas',
+  'arvejas-verdes-conserva-escurridas',
+  'arvejas-verdes-partidas-secas',
+  'arvejas-verdes-partidas-cocidas',
+  'arvejas-amarillas-partidas-secas',
+  'arvejas-amarillas-partidas-cocidas',
+  'soya-grano-seco',
+  'soya-grano-cocido',
+  'edamame-soya-tierna-congelada',
+  'edamame-soya-tierna-cocida',
+  'habas-secas-crudas',
+  'habas-secas-cocidas',
+  'lupinos-altramuces-secos',
+  'lupinos-altramuces-cocidos'
+]::text[]);
 
 -- Fuerza el trigger para rellenar search_document, identity_key, etc.
 update public.foods set name_es = name_es;
@@ -259,7 +323,8 @@ where f.source_dataset is not null
 
 -- Las filas importadas antes de esta migración y aprobadas a mano están
 -- protegidas: el importador solo puede completar nutrientes vacíos.
-update public.foods set locked = true where verification_level = 'curated';
+-- Las semillas curadas se bloquean explícitamente por sus 57 IDs conocidos.
+-- No bloquear indiscriminadamente registros legacy.
 
 -- ------------------------------------------------------------
 -- Índices
@@ -281,12 +346,13 @@ create index if not exists idx_foods_review_status
   where review_status <> 'approved';
 
 -- Única por (dataset, id de origen) para filas importadas automáticamente.
--- Las filas curadas (locked) quedan fuera: la semilla usa a propósito una misma
--- referencia CIQUAL como proxy de dos alimentos (lentejas rojas y amarillas
--- cocidas), y eso no debe bloquear la migración.
+-- Las filas curadas (locked) y legacy sin dataset fiable quedan fuera: pueden
+-- compartir IDs de origen de proveedores distintos y no deben bloquear la migración.
 create unique index if not exists uq_foods_source_dataset_id
   on public.foods (source_dataset, source_id)
-  where source_dataset is not null and locked = false;
+  where source_dataset is not null
+    and source_dataset <> 'legacy_unclassified'
+    and locked = false;
 
 create index if not exists idx_foods_source_dataset_id
   on public.foods (source_dataset, source_id);

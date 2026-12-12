@@ -2,6 +2,70 @@
 // Edge Functions de importación; nunca se expone al cliente.
 import type { ImportDb } from './importer.ts';
 
+const SOURCE_DATASET_MAP: Record<string, string> = {
+  foundation: 'usda_foundation',
+  sr_legacy: 'usda_sr_legacy',
+  fndds: 'usda_fndds',
+  branded: 'usda_branded',
+  openfoodfacts: 'open_food_facts',
+  local_curated: 'curated_seed',
+};
+
+export function toCatalogV2Payload(row: Record<string, unknown>): Record<string, unknown> {
+  const dataset = String(row.source_dataset ?? row.dataset ?? 'nutremio_local');
+  const source_dataset = SOURCE_DATASET_MAP[dataset] ?? dataset;
+  const translationStatus = String(row.translation_status ?? 'verified');
+  const requestedReview = String(row.review_status ?? (
+    ['untranslated', 'needs_review'].includes(translationStatus) ? 'pending_review' : 'approved'
+  ));
+  const review_status = ['approved', 'pending_review'].includes(requestedReview)
+    ? requestedReview
+    : 'pending_review';
+  const requestedVerification = String(row.verification_level ?? '');
+  const verification_level = source_dataset === 'curated_seed'
+    ? 'curated'
+    : ['auto_rules', 'unverified'].includes(requestedVerification)
+      ? requestedVerification
+      : review_status === 'approved' ? 'auto_rules' : 'unverified';
+  const requestedMethod = typeof row.translation_method === 'string' ? row.translation_method : '';
+  const translation_method = requestedMethod || (
+    source_dataset === 'curated_seed'
+      ? 'manual'
+      : translationStatus === 'verified' && row.original_language === 'es'
+        ? 'source_es'
+        : ['translated', 'verified'].includes(translationStatus)
+          ? 'glossary_v1'
+          : 'needs_review'
+  );
+  const translation_confidence = typeof row.translation_confidence === 'number'
+    ? row.translation_confidence
+    : translationStatus === 'verified' ? 1.0
+      : translationStatus === 'translated' ? 0.85 : null;
+
+  const payload: Record<string, unknown> = { ...row };
+  for (const key of [
+    'dataset', 'barcode', 'completeness_score', 'completeness_level', 'quality_score',
+    'quality_flags', 'translation_status', 'search_text', 'external_refs', 'cholesterol', 'salt',
+  ]) delete payload[key];
+
+  const micronutrients = row.micronutrients && typeof row.micronutrients === 'object'
+    ? { ...(row.micronutrients as Record<string, unknown>) }
+    : {};
+  if (row.cholesterol !== null && row.cholesterol !== undefined) micronutrients.cholesterol = row.cholesterol;
+  if (row.salt !== null && row.salt !== undefined) micronutrients.salt = row.salt;
+
+  return {
+    ...payload,
+    source_dataset,
+    review_status,
+    verification_level,
+    translation_method,
+    translation_confidence,
+    unknown_terms: Array.isArray(row.unknown_terms) ? row.unknown_terms : [],
+    micronutrients,
+  };
+}
+
 // deno-lint-ignore no-explicit-any
 export function makeDb(supabase: any): ImportDb {
   const must = (error: { message: string } | null, ctx: string) => {
@@ -39,7 +103,8 @@ export function makeDb(supabase: any): ImportDb {
       return out;
     },
     async upsertFoods(rows) {
-      const { data, error } = await supabase.rpc('import_upsert_foods', { p_rows: rows });
+      const payloads = rows.map(toCatalogV2Payload);
+      const { data, error } = await supabase.rpc('import_upsert_foods', { p_rows: payloads });
       must(error, 'import_upsert_foods');
       return data;
     },
@@ -53,6 +118,16 @@ export function makeDb(supabase: any): ImportDb {
       if (sourceIds.length === 0) return;
       const { error } = await supabase.from('food_import_log').delete().eq('source_dataset', dataset).in('source_id', sourceIds);
       must(error, 'clearLog');
+    },
+    async updatePendingDiagnostics(rows) {
+      for (const row of rows) {
+        const { error } = await supabase.from('foods').update({
+          unknown_terms: row.unknown_terms,
+          translation_method: row.translation_method,
+          translation_confidence: row.translation_confidence,
+        }).eq('id', row.id).eq('review_status', 'pending_review').eq('locked', false);
+        must(error, 'updatePendingDiagnostics');
+      }
     },
     async listPending(dataset, afterId, limit) {
       let q = supabase.from('foods').select('*').eq('source_dataset', dataset).eq('review_status', 'pending_review')

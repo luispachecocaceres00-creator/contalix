@@ -24,11 +24,11 @@ export interface Classification {
   synonyms: string[];
   regionalNames: string[];
   confidence: number;
-  method: 'glossary_v1';
+  method: 'glossary_v5';
   unknownTerms: string[];
 }
 
-export const CLASSIFIER_VERSION = 'glossary_v1';
+export const CLASSIFIER_VERSION = 'glossary_v5';
 
 // ---------------- Índice de cabezas ----------------
 interface HeadHit {
@@ -64,6 +64,15 @@ export function splitTop(description: string): string[] {
 }
 
 function findHead(segs: string[]): HeadHit | undefined {
+  // USDA antepone a veces una familia genérica («Beverages, tea, ...»).
+  // Si el segmento siguiente ya identifica un alimento del glosario, esa
+  // cabeza específica debe prevalecer sobre la etiqueta de familia.
+  const genericPrefixes = new Set(['beverages']);
+  if (segs.length > 1 && genericPrefixes.has(stripParens(segs[0]).toLowerCase())) {
+    const specific = findHead(segs.slice(1));
+    if (specific) return { ...specific, consumed: specific.consumed + 1 };
+  }
+
   const max = Math.min(5, segs.length);
   for (let n = max; n >= 1; n--) {
     const joined = segs.slice(0, n).join(', ');
@@ -71,6 +80,24 @@ function findHead(segs: string[]): HeadHit | undefined {
     if (direct) return { head: direct, consumed: n };
     const promoted = promotedIndex.get(joined) ?? promotedIndex.get(stripParens(joined));
     if (promoted) return { head: promoted.head, consumed: n, promotedSub: promoted.sub };
+  }
+
+  // Algunos registros de productos horneados comienzan con marca o descripción comercial.
+  // Solo se recuperan cabezas inequívocas al final del primer segmento.
+  const safeSuffixHeads = [
+    'biscuits', 'waffles', 'waffle', 'cookies', 'cookie', 'crackers',
+    'doughnuts', 'muffins', 'muffin', 'sausage', 'bologna', 'salami',
+    'noodles', 'tofu', 'soymilk', 'soy milk', 'juice drinks', 'juice drink',
+  ];
+  // Marcas y nombres comerciales pueden ocupar segmentos iniciales antes de la cabeza real.
+  for (let offset = 0; offset < Math.min(3, segs.length); offset++) {
+    const candidate = stripParens(segs[offset] ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+    for (const key of safeSuffixHeads) {
+      const head = headIndex.get(key);
+      if (head && (candidate === key || candidate.endsWith(' ' + key))) {
+        return { head, consumed: offset + 1 };
+      }
+    }
   }
   return undefined;
 }
@@ -233,6 +260,16 @@ export function classifyUsda(input: ClassifyInput): Classification {
   if (state === 'raw' && (sub?.rawIsDry ?? head.rawIsDry)) state = 'dry_raw';
   if (flags.has('cooked') && states.length > 0 && state === 'raw') state = 'raw';
   if (!state && head.defaultState) state = head.defaultState;
+  // En productos que se consumen tal como se comercializan, la ausencia de
+  // un descriptor de cocción no debe bloquear la clasificación. Carnes,
+  // aves y pescados siguen exigiendo estado explícito para no inventarlo.
+  if (!state && new Set([
+    'frutas', 'verduras', 'bebidas', 'cafe_te_vegetales', 'jugos',
+    'dulces_snacks', 'lacteos', 'quesos', 'aceites_grasas',
+    'salsas_condimentos', 'frutos_secos_semillas', 'panes',
+    'cereales', 'cereales_granos', 'pastas', 'harinas_panaderia', 'embutidos', 'tuberculos_raices', 'hongos', 'hierbas_especias', 'otros_ingredientes',
+    'huevos', 'comidas_preparadas',
+  ]).has(head.cat)) state = 'as_sold';
   if (!state) unknown.push('(estado de preparación no indicado)');
 
   // ---- Nombre ----
@@ -316,3 +353,4 @@ export function classifyUsda(input: ClassifyInput): Classification {
   }
   return base;
 }
+

@@ -1,7 +1,7 @@
 -- ============================================================
 -- NUTREMIO · Pruebas SQL del catálogo (se ejecutan en una transacción
 -- que se revierte: no deja datos). Requiere haber aplicado:
---   schema.sql, delete_account.sql, foods_schema.sql, migraciones 202612090001 y 202612100001-3,
+--   schema.sql, delete_account.sql, foods_schema.sql, migraciones 202612090001 y 202612110001-4,
 --   seed_legumes.sql.
 -- Ejecutar con: supabase/tests/run_sql_tests.sh  (ver docs/CATALOGO.md)
 -- Cada prueba usa ASSERT; cualquier fallo detiene el script con error.
@@ -90,6 +90,7 @@ do $$ begin
   -- Mismo alimento visible (mismo nombre + estado) desde otra fuente -> 'duplicate'
   perform public.import_upsert_foods($j$[{"id":"usda-t-9999","canonical_key":"usda-fdc-t9999","name_es":"Pechuga de pollo cruda","original_name":"Chicken breast, raw (otra fuente)","food_type":"generic","category":"carnes","subcategory":"pollo","variety":"Pechuga","preparation_state":"raw","preparation_label":"Crudo","source":"USDA FNDDS","source_id":"9999","source_dataset":"usda_fndds","fdc_id":9999999,"calories":119,"review_status":"approved","verification_level":"auto_rules"}]$j$::jsonb);
   assert (select review_status from public.foods where id='usda-t-9999') = 'duplicate', '7a: marcado duplicado';
+  assert exists (select 1 from public.food_import_log where source_dataset='usda_fndds' and source_id='9999' and outcome='duplicate'), '7a.1: duplicado registrado';
   assert (select count(*) from public.search_foods_v2('pechuga de pollo cruda')) = 1, '7b: una sola fila visible';
   -- Mismo FDC ID que la semilla (172420) con otro id -> no crea fila nueva
   declare n_before int; n_after int;
@@ -140,8 +141,10 @@ end $$;
 -- ---------- 10. pending_review no visible y promoción
 do $$ begin
   assert not exists (select 1 from public.search_foods_v2('sin traducir seguro')), '10a: pendiente oculto en búsqueda';
+  assert exists (select 1 from public.food_import_log where source_dataset='usda_sr_legacy' and source_id='2001' and outcome='pending_review' and 'weird'=any(unknown_terms)), '10a.1: pendiente y términos desconocidos registrados';
   perform public.import_upsert_foods($j$[{"id":"usda-t-2001","canonical_key":"usda-fdc-t2001","name_es":"Alimento ya traducido","original_name":"Weird foodstuff, raw","category":"otros","subcategory":"otros","variety":"General","preparation_state":"raw","preparation_label":"Crudo","source":"USDA","source_id":"2001","source_dataset":"usda_sr_legacy","calories":50,"review_status":"approved","verification_level":"auto_rules","translation_method":"glossary_v2"}]$j$::jsonb);
   assert (select review_status from public.foods where id='usda-t-2001') = 'approved', '10b: promovido al mejorar el glosario';
+  assert not exists (select 1 from public.food_import_log where source_dataset='usda_sr_legacy' and source_id='2001'), '10b.1: registro pendiente limpiado al aprobar';
   assert exists (select 1 from public.search_foods_v2('alimento ya traducido')), '10c: visible tras promoción';
   raise notice 'PASS 10 pendientes ocultos y promoción';
 end $$;
@@ -265,6 +268,7 @@ do $$ declare r jsonb; begin
     {"id":"t-bad","canonical_key":"t-bad","name_es":"Imposible","category":"x","subcategory":"x","variety":"x","preparation_state":"raw","preparation_label":"Crudo","source":"x","source_id":"bad1","source_dataset":"usda_sr_legacy","calories":5000,"review_status":"approved"},
     {"id":"t-good","canonical_key":"t-good","name_es":"Alimento bueno de prueba","category":"x","subcategory":"x","variety":"x","preparation_state":"raw","preparation_label":"Crudo","source":"x","source_id":"good1","source_dataset":"usda_sr_legacy","calories":50,"review_status":"approved"}]$j$::jsonb);
   assert jsonb_array_length(r->'errors') = 1, '17a: 1 error (kcal fuera de rango)';
+  assert exists (select 1 from public.food_import_log where source_dataset='usda_sr_legacy' and source_id='bad1' and outcome='error'), '17a.1: error persistido en el log';
   assert (r->>'inserted_approved')::int = 1, '17b: la fila buena sí se inserta';
   assert not exists (select 1 from public.foods where id='t-bad'), '17c';
   raise notice 'PASS 17 aislamiento de errores por fila';

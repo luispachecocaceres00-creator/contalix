@@ -1,0 +1,58 @@
+name: Nutremio CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+# Una sola ejecución vigente por PR: evita acumular dos workflows (push + pull_request)
+# por cada commit y cancela la ejecución anterior cuando llega un commit más nuevo.
+concurrency:
+  group: nutremio-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  python-catalog:
+    name: Python catalog tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run catalog tests
+        run: python -m unittest scripts.test_massive_catalog -v
+
+  flutter:
+    name: Flutter tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+          pub-cache: true
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Run Flutter tests
+        run: flutter test
+
+  edge-functions:
+    name: Supabase Edge Function tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check production Edge Functions
+        run: deno check supabase/functions/importar-usda/index.ts supabase/functions/importar-openfoodfacts/index.ts
+      - name: Run Edge Function tests
+        run: deno test --no-check --allow-env --allow-net supabase/functions/_tests

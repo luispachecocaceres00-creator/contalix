@@ -47,17 +47,20 @@ export interface CatalogCandidate {
   quality_score: number;
   quality_flags: string[];
   translation_status: 'verified' | 'translated' | 'needs_review' | 'untranslated';
+  review_status: 'approved' | 'pending_review' | 'duplicate' | 'rejected';
   search_text: string;
   external_refs: Array<{ source: string; sourceId: string; dataset: string; fdcId?: number | null; barcode?: string | null }>;
 }
 
+// Debe coincidir con public.source_priority() y los importadores Python.
 const DATASET_PRIORITY: Record<string, number> = {
-  local_curated: 100,
-  foundation: 95,
-  sr_legacy: 90,
-  fndds: 85,
-  branded: 60,
-  openfoodfacts: 55,
+  local_curated: 100, curated_seed: 100,
+  foundation: 90, usda_foundation: 90,
+  sr_legacy: 80, usda_sr_legacy: 80,
+  ciqual: 75,
+  fndds: 60, usda_fndds: 60,
+  openfoodfacts: 40, open_food_facts: 40,
+  branded: 30, usda_branded: 30,
 };
 
 function normText(s: string | null | undefined): string {
@@ -104,8 +107,8 @@ export function chooseWinner(
   existing: CatalogCandidate,
   incoming: CatalogCandidate,
 ): { winner: CatalogCandidate; merged: CatalogCandidate } {
-  const existingRank = (DATASET_PRIORITY[existing.dataset] ?? 50) * 1000 + existing.completeness_score;
-  const incomingRank = (DATASET_PRIORITY[incoming.dataset] ?? 50) * 1000 + incoming.completeness_score;
+  const existingRank = (DATASET_PRIORITY[existing.dataset] ?? 10) * 1000 + existing.completeness_score;
+  const incomingRank = (DATASET_PRIORITY[incoming.dataset] ?? 10) * 1000 + incoming.completeness_score;
 
   const primary = incomingRank > existingRank ? incoming : existing;
   const secondary = primary === incoming ? existing : incoming;
@@ -292,6 +295,7 @@ export function buildCatalogCandidate(params: {
     quality_score: params.qualityScore,
     quality_flags: params.qualityFlags,
     translation_status: params.translationStatus,
+    review_status: params.translationStatus === 'untranslated' ? 'pending_review' : 'approved',
     search_text: searchText,
     external_refs: [
       {
