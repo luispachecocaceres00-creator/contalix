@@ -1,8 +1,8 @@
-# Contalix - APK de prueba para Android en Codemagic
+# Nutremio - APK de prueba para Android en Codemagic
 
 workflows:
   android-apk-prueba:
-    name: Contalix - APK de prueba
+    name: Nutremio - APK de prueba
     instance_type: mac_mini_m2
     max_build_duration: 30
 
@@ -54,7 +54,7 @@ workflows:
                   1
               )
 
-          s = s.replace('android:label="contalix"', 'android:label="Contalix"')
+          s = s.replace('android:label="contalix"', 'android:label="Nutremio"')
 
           if 'android:scheme="contalix"' not in s:
               filt = """
@@ -105,7 +105,7 @@ workflows:
       - build/app/outputs/flutter-apk/*.apk
 
   web-chrome:
-    name: Contalix - Versión web
+    name: Nutremio - Versión web
     instance_type: mac_mini_m2
     max_build_duration: 30
 
