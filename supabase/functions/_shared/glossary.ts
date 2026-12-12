@@ -1907,6 +1907,13 @@ export const MODS: Record<string, ModDef> = {
   'with sucralose': N('con sucralosa'),
   'with added calcium': N('con calcio agregado'),
   'with added vitamin d': N('con vitamina D agregada'),
+  // Variantes frecuentes y nombres comerciales genéricos.
+  'v8 splash juice drinks': N('bebida de jugo V8 Splash'),
+  'america's beef roast': N('asado de vacuno estilo americano'),
+  'chuck eye country-style ribs': P('costillas estilo country de aguja'),
+  'bottom sirloin': P('punta de ganso'),
+  '(boston butt)': N('corte Boston butt'),
+
 };
 
 // Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
