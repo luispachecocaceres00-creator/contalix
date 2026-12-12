@@ -257,7 +257,7 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   const sourceCategory = String(row.source_category ?? '').toLowerCase();
   // Evita falsos positivos: algunos productos vegetales tipo "chicken meatless"
   // llegan clasificados por USDA dentro de aves, pero pertenecen a legumbres.
-  if (sourceCategory.includes('legume') || /\\bmeatless\\b/i.test(original)) return false;
+  if (sourceCategory.includes('legume') || /\bmeatless\b/i.test(original)) return false;
   return !NON_EVERYDAY_PATTERNS.some((pattern) => pattern.test(original));
 }
 
