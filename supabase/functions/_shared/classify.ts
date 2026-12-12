@@ -233,6 +233,16 @@ export function classifyUsda(input: ClassifyInput): Classification {
   if (state === 'raw' && (sub?.rawIsDry ?? head.rawIsDry)) state = 'dry_raw';
   if (flags.has('cooked') && states.length > 0 && state === 'raw') state = 'raw';
   if (!state && head.defaultState) state = head.defaultState;
+  // En productos que se consumen tal como se comercializan, la ausencia de
+  // un descriptor de cocción no debe bloquear la clasificación. Carnes,
+  // aves y pescados siguen exigiendo estado explícito para no inventarlo.
+  if (!state && new Set([
+    'frutas', 'verduras', 'bebidas', 'cafe_te_vegetales', 'jugos',
+    'dulces_snacks', 'lacteos', 'quesos', 'aceites_grasas',
+    'salsas_condimentos', 'frutos_secos_semillas', 'panes',
+    'cereales_granos', 'pastas', 'harinas_panaderia', 'embutidos',
+    'huevos', 'comidas_preparadas',
+  ]).has(head.cat)) state = 'as_sold';
   if (!state) unknown.push('(estado de preparación no indicado)');
 
   // ---- Nombre ----
