@@ -258,7 +258,7 @@ export function classifyUsda(input: ClassifyInput): Classification {
     'frutas', 'verduras', 'bebidas', 'cafe_te_vegetales', 'jugos',
     'dulces_snacks', 'lacteos', 'quesos', 'aceites_grasas',
     'salsas_condimentos', 'frutos_secos_semillas', 'panes',
-    'cereales_granos', 'pastas', 'harinas_panaderia', 'embutidos',
+    'cereales', 'cereales_granos', 'pastas', 'harinas_panaderia', 'embutidos', 'tuberculos_raices', 'hongos', 'hierbas_especias', 'otros_ingredientes',
     'huevos', 'comidas_preparadas',
   ]).has(head.cat)) state = 'as_sold';
   if (!state) unknown.push('(estado de preparación no indicado)');
