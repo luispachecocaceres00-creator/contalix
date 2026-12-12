@@ -82,25 +82,15 @@ function findHead(segs: string[]): HeadHit | undefined {
     if (promoted) return { head: promoted.head, consumed: n, promotedSub: promoted.sub };
   }
 
-  // Algunos registros de productos horneados comienzan con la marca o una
-  // descripción comercial («Pillsbury Golden Layer Buttermilk Biscuits»).
-  // Solo se permite recuperar cabezas inequívocas al final del primer segmento;
-  // no se adivina a partir de palabras intermedias.
-  const first = stripParens(segs[0] ?? '').toLowerCase().replace(/\\s+/g, ' ').trim();
-  const safeSuffixHeads = [
-    'biscuits', 'waffles', 'waffle', 'cookies', 'crackers', 'doughnuts',
-    'muffins', 'muffin', 'sausage', 'bologna', 'noodles',
-  ];
+  // Algunos registros de productos horneados comienzan con marca o descripción comercial.
+  // Solo se recuperan cabezas inequívocas al final del primer segmento.
+  const first = stripParens(segs[0] ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const safeSuffixHeads = ['biscuits', 'waffles', 'waffle', 'cookies', 'crackers', 'doughnuts', 'muffins', 'muffin', 'sausage', 'bologna', 'noodles'];
   for (const key of safeSuffixHeads) {
     const head = headIndex.get(key);
-    if (head && new RegExp('(?:^|\\\\s)' + key.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\  for (let n = max; n >= 1; n--) {
-    const joined = segs.slice(0, n).join(', ');
-    const direct = headIndex.get(joined) ?? headIndex.get(stripParens(joined));
-    if (direct) return { head: direct, consumed: n };
-    const promoted = promotedIndex.get(joined) ?? promotedIndex.get(stripParens(joined));
-    if (promoted) return { head: promoted.head, consumed: n, promotedSub: promoted.sub };
+    if (head && (first === key || first.endsWith(' ' + key))) return { head, consumed: 1 };
   }
-  return undefined;') + '
+  return undefined;
 }
 
 // ---------------- Morfología ----------------
