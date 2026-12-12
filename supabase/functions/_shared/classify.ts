@@ -24,11 +24,11 @@ export interface Classification {
   synonyms: string[];
   regionalNames: string[];
   confidence: number;
-  method: 'glossary_v1';
+  method: 'glossary_v2';
   unknownTerms: string[];
 }
 
-export const CLASSIFIER_VERSION = 'glossary_v1';
+export const CLASSIFIER_VERSION = 'glossary_v2';
 
 // ---------------- Índice de cabezas ----------------
 interface HeadHit {
