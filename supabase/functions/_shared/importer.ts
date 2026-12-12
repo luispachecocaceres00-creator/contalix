@@ -232,6 +232,30 @@ function logEntry(
   return { source_dataset: dataset, source_id: sourceId, original_name: name, outcome, reason, unknown_terms: unknown, job_key: jobKey };
 }
 
+// Selección editorial del catálogo cotidiano de Nutremio.
+// Se excluyen expresamente las legumbres (catálogo curado independiente),
+// categorías desconocidas y variantes de baja utilidad cotidiana.
+const EVERYDAY_CATEGORIES = new Set([
+  'carnes', 'aves', 'pescados_mariscos', 'verduras', 'frutas',
+  'dulces_snacks', 'lacteos', 'quesos', 'panes', 'cereales_granos',
+  'frutos_secos_semillas', 'aceites_grasas', 'huevos', 'embutidos',
+  'harinas_panaderia', 'cafe_te_vegetales', 'jugos', 'pastas',
+  'salsas_condimentos', 'comidas_preparadas',
+]);
+const NON_EVERYDAY_PATTERNS = [
+  /alcoholic beverage/i, /\\bwine, table\\b/i, /\\bbeer,\\b/i,
+  /\\b(distilled|liqueur|proof)\\b/i, /australian, imported/i,
+  /\\bwagyu\\b/i, /aust\\. marble score/i, /\\bgrass-fed\\b/i,
+  /food distribution program/i, /infant formula|baby food/i,
+  /\\bindustrial\\b/i,
+];
+function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
+  const category = String(row.category ?? '').toLowerCase();
+  if (category === 'legumbres' || !EVERYDAY_CATEGORIES.has(category)) return false;
+  const original = String(row.original_name ?? '');
+  return !NON_EVERYDAY_PATTERNS.some((pattern) => pattern.test(original));
+}
+
 // ---------------------------------------------------------------------------
 // Reclasificación SIN llamar a USDA: relee los pendientes, repite la
 // clasificación con el glosario actual y los promueve si ahora son seguros.
@@ -239,12 +263,14 @@ function logEntry(
 export async function runReclassify(
   deps: { db: ImportDb },
   req: { dataset: string; limit?: number; afterId?: string | null; dryRun?: boolean },
-): Promise<{ examined: number; promoted: number; stillPending: number; lastId: string | null; done: boolean }> {
+): Promise<{ examined: number; promoted: number; stillPending: number; skippedNotPriority: number; lastId: string | null; done: boolean }> {
   const limit = Math.min(Math.max(Number(req.limit) || 200, 1), 500);
   const rows = await deps.db.listPending(req.dataset, req.afterId ?? null, limit);
   const updates: Record<string, unknown>[] = [];
   let stillPending = 0;
+  let skippedNotPriority = 0;
   for (const r of rows) {
+    if (!isEverydayCatalogCandidate(r)) { skippedNotPriority++; continue; }
     const cls = classifyUsda({ description: r.original_name, sourceCategory: r.source_category ?? undefined });
     const micros = r.micronutrients ?? {};
     const q = checkQuality({
@@ -277,7 +303,7 @@ export async function runReclassify(
     await deps.db.clearLog(req.dataset, resolvedIds);
   } else promoted = updates.length;
   return {
-    examined: rows.length, promoted, stillPending,
+    examined: rows.length, promoted, stillPending, skippedNotPriority,
     lastId: rows.length ? String(rows[rows.length - 1].id) : null, done: rows.length < limit,
   };
 }
