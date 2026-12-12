@@ -2475,7 +2475,7 @@ test('glosario: derivados de coco, cítricos y condimentos', () => {
     ['Apple cider vinegar', 'Vinagre de manzana', 'salsas_condimentos'],
     ['White wine vinegar', 'Vinagre de vino blanco', 'salsas_condimentos'],
     ['Red wine vinegar', 'Vinagre de vino tinto', 'salsas_condimentos'],
-    ['Kimchi', 'Kimchi', 'verduras'],
+    ['Kimchi', 'Kimchi fermentado', 'verduras'],
     ['Olive tapenade', 'Tapenade de aceitunas', 'salsas_condimentos'],
   ];
   for (const [description, expected, category] of cases) {
