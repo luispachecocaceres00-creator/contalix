@@ -371,7 +371,7 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('butter'), es: 'Mantequilla', g: 'f', n: 's', cat: 'lacteos', sub: 'mantequilla', type: 'ingredient', syn: ['manteca'], defaultState: 'as_sold' }),
   H({
     keys: keys('cheese'), es: 'Queso', g: 'm', n: 's', cat: 'lacteos', sub: 'queso', defaultState: 'as_sold',
-    subMode: 'noun', subRequired: true, promoteSubs: true,
+    subMode: 'noun', promoteSubs: true,
     subs: {
       'cheddar': { es: 'Queso cheddar' }, 'mozzarella': { es: 'Queso mozzarella', syn: ['mozarela'] },
       'parmesan': { es: 'Queso parmesano', syn: ['parmesano'] }, 'swiss': { es: 'Queso suizo (tipo emmental)', syn: ['emmental'] },
@@ -1624,6 +1624,19 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('tea'), es: 'Té', g: 'm', n: 's', cat: 'bebidas', sub: 'té', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('muffin', 'muffins'), es: 'Muffin', g: 'm', n: 's', cat: 'cereales', sub: 'productos de panadería', type: 'prepared_food', defaultState: 'as_sold', syn: ['queque individual'] }),
 
+
+  // Cabezas genéricas SR Legacy: se mantienen después de las claves específicas.
+  H({ keys: keys('biscuits'), es: 'Panecillos tipo biscuit', g: 'm', n: 'p', cat: 'cereales', sub: 'panes y panecillos', type: 'prepared_food', defaultState: 'as_sold', syn: ['panecillos de suero'] }),
+  H({ keys: keys('pie'), es: 'Tarta', g: 'f', n: 's', cat: 'dulces_snacks', sub: 'tartas y pasteles', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('doughnuts'), es: 'Donas', g: 'f', n: 'p', cat: 'dulces_snacks', sub: 'bollería', type: 'prepared_food', defaultState: 'as_sold', syn: ['rosquillas', 'donuts'] }),
+  H({ keys: keys('noodles'), es: 'Fideos', g: 'm', n: 'p', cat: 'cereales', sub: 'pastas', defaultState: 'as_sold' }),
+  H({ keys: keys('sausage'), es: 'Salchicha', g: 'f', n: 's', cat: 'carnes', sub: 'embutidos', type: 'prepared_food', defaultState: 'as_sold', syn: ['salchichas', 'embutido'] }),
+  H({ keys: keys('bologna'), es: 'Mortadela', g: 'f', n: 's', cat: 'carnes', sub: 'embutidos', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('squash'), es: 'Zapallo', g: 'm', n: 's', cat: 'verduras', sub: 'zapallos', defaultState: 'as_sold', syn: ['calabaza'] }),
+  H({ keys: keys('peppers'), es: 'Pimientos', g: 'm', n: 'p', cat: 'verduras', sub: 'pimientos y ajíes', defaultState: 'as_sold', syn: ['pimentones', 'ajíes'] }),
+  H({ keys: keys('chestnuts'), es: 'Castañas', g: 'f', n: 'p', cat: 'frutos_secos_semillas', sub: 'frutos secos', defaultState: 'as_sold' }),
+  H({ keys: keys('mixed nuts'), es: 'Frutos secos mixtos', g: 'm', n: 'p', cat: 'frutos_secos_semillas', sub: 'frutos secos', defaultState: 'as_sold' }),
+
 ];
 
 function fruit(k: string[], es: string, g: Gender, sub: string, syn: string[] = []): HeadDef[] {
@@ -1925,6 +1938,37 @@ export const MODS: Record<string, ModDef> = {
   'with sucralose': N('con sucralosa'),
   'with added calcium': N('con calcio agregado'),
   'with added vitamin d': N('con vitamina D agregada'),
+  // Descriptores frecuentes que aparecían bloqueando familias completas.
+  'contains caffeine': IGN,
+  'decaffeinated': N('descafeinado'),
+  'ready-to-drink': N('listo para beber'),
+  'ready to drink': N('listo para beber'),
+  'prepared with water': N('preparado con agua'),
+  'as purchased': IGN,
+  'diet': N('dietético'),
+  'lemon': V('de limón', true),
+  'brewed': N('preparado'),
+  'powder': N('en polvo'),
+  'plain or buttermilk': N('natural o de suero de mantequilla'),
+  'higher fat': N('con mayor contenido de grasa'),
+  'lower fat': N('con menor contenido de grasa'),
+  'commercially prepared': N('de preparación comercial'),
+  'apple': V('de manzana', true),
+  'blueberry': V('de arándanos', true),
+  'cherry': V('de cereza', true),
+  'peach': V('de durazno', true),
+  'pumpkin': V('de zapallo', true),
+  'pecan': V('de nuez pecana', true),
+  'banana cream': V('de crema de plátano', true),
+  'lemon meringue': V('de merengue de limón', true),
+  'egg custard': V('de crema de huevo', true),
+  'chinese': V('chino'),
+  'japanese': V('japonés'),
+  'soba': V('soba'),
+  'spinach': V('de espinaca', true),
+  'tomato products': N('productos de tomate'),
+  'brand': IGN,
+
   // Variantes frecuentes y nombres comerciales genéricos.
   'v8 splash juice drinks': N('bebida de jugo V8 Splash'),
   "america's beef roast": N('asado de vacuno estilo americano'),
