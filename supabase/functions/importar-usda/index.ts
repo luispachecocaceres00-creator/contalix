@@ -75,6 +75,7 @@ Deno.serve(async (req: Request) => {
       let examined = 0;
       let promoted = 0;
       let stillPending = 0;
+      let skippedNotPriority = 0;
       let lastId: string | null = afterId;
       let done = false;
 
@@ -88,6 +89,7 @@ Deno.serve(async (req: Request) => {
         examined += result.examined;
         promoted += result.promoted;
         stillPending += result.stillPending;
+        skippedNotPriority += result.skippedNotPriority;
         lastId = result.lastId ?? lastId;
         done = result.done;
         if (done || !result.lastId || result.examined === 0) break;
@@ -95,7 +97,7 @@ Deno.serve(async (req: Request) => {
       }
       return Response.json({
         success: true, status: done ? 'completed' : 'running',
-        examined, promoted, stillPending, lastId, done,
+        examined, promoted, stillPending, skippedNotPriority, lastId, done,
       }, { headers: corsHeaders });
     }
 
