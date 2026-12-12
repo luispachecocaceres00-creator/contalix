@@ -1595,6 +1595,19 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('applesauce'), es: 'Compota de manzana', g: 'f', n: 's', cat: 'frutas', sub: 'frutas preparadas', type: 'ingredient', defaultState: 'as_sold', syn: ['puré de manzana'] }),
 
 
+  // ---------------- Frutas deshidratadas, harinas y condimentos adicionales ----------------
+  H({ keys: keys('Raisins, seedless'), es: 'Pasas', g: 'f', n: 'p', cat: 'frutas', sub: 'frutas deshidratadas', type: 'ingredient', defaultState: 'as_sold', syn: ['uvas pasas'] }),
+  H({ keys: keys('Apricots, dried'), es: 'Damascos deshidratados', g: 'm', n: 'p', cat: 'frutas', sub: 'frutas deshidratadas', type: 'ingredient', defaultState: 'dried', syn: ['orejones de damasco'] }),
+  H({ keys: keys('Figs, dried'), es: 'Higos deshidratados', g: 'm', n: 'p', cat: 'frutas', sub: 'frutas deshidratadas', type: 'ingredient', defaultState: 'dried' }),
+  H({ keys: keys('Prunes, dried'), es: 'Ciruelas pasas', g: 'f', n: 'p', cat: 'frutas', sub: 'frutas deshidratadas', type: 'ingredient', defaultState: 'dried' }),
+  H({ keys: keys('Oat bran, raw'), es: 'Salvado de avena', g: 'm', n: 's', cat: 'cereales', sub: 'salvados', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('Rice flour, white'), es: 'Harina de arroz', g: 'f', n: 's', cat: 'cereales', sub: 'harinas', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('Cornmeal, whole-grain, yellow'), es: 'Harina integral de maíz', g: 'f', n: 's', cat: 'cereales', sub: 'harinas', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('Buckwheat flour, whole-groat'), es: 'Harina de trigo sarraceno', g: 'f', n: 's', cat: 'cereales', sub: 'harinas', type: 'ingredient', defaultState: 'as_sold', syn: ['harina de alforfón'] }),
+  H({ keys: keys('Vinegar, rice'), es: 'Vinagre de arroz', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'vinagres', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('Coconut cream'), es: 'Crema de coco', g: 'f', n: 's', cat: 'bebidas', sub: 'derivados de coco', type: 'ingredient', defaultState: 'as_sold', syn: ['nata de coco'] }),
+
+
 
 ];
 
