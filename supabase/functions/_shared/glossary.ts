@@ -1602,7 +1602,7 @@ export const HEADS: HeadDef[] = [
 
   // ---------------- Derivados de coco, cítricos y condimentos ----------------
   H({ keys: keys('Coconut milk'), es: 'Leche de coco', g: 'f', n: 's', cat: 'bebidas', sub: 'derivados de coco', type: 'ingredient', defaultState: 'as_sold' }),
-  H({ keys: keys('Coconut milk, canned'), es: 'Leche de coco en conserva', g: 'f', n: 's', cat: 'bebidas', sub: 'derivados de coco', type: 'ingredient', defaultState: 'canned_liquid' }),
+  H({ keys: keys('Coconut milk, canned'), es: 'Leche de coco en conserva', g: 'f', n: 's', cat: 'bebidas', sub: 'derivados de coco', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('Coconut meat'), es: 'Pulpa de coco', g: 'f', n: 's', cat: 'frutas', sub: 'coco', type: 'ingredient', defaultState: 'raw' }),
   H({ keys: keys('Coconut, shredded'), es: 'Coco rallado', g: 'm', n: 's', cat: 'frutas', sub: 'coco', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('Orange peel'), es: 'Cáscara de naranja', g: 'f', n: 's', cat: 'frutas', sub: 'cáscaras de cítricos', type: 'ingredient', defaultState: 'raw' }),
