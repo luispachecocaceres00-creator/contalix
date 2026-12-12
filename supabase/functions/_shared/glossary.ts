@@ -163,6 +163,7 @@ export const HEADS: HeadDef[] = [
 
   
   // ---------------- Lácteos, bebidas y preparaciones de consumo frecuente ----------------
+  H({ keys: keys('yogurt, frozen'), es: 'Yogur helado', g: 'm', n: 's', cat: 'lacteos', sub: 'postres lácteos', type: 'ingredient', defaultState: 'frozen' }),
   H({ keys: keys('yogurt, plain'), es: 'Yogur natural', g: 'm', n: 's', cat: 'lacteos', sub: 'yogur', defaultState: 'as_sold', syn: ['yogurt natural'] }),
   H({ keys: keys('yogurt, blueberry'), es: 'Yogur de arándanos', g: 'm', n: 's', cat: 'lacteos', sub: 'yogur', defaultState: 'as_sold' }),
   H({ keys: keys('yogurt, peach'), es: 'Yogur de durazno', g: 'm', n: 's', cat: 'lacteos', sub: 'yogur', defaultState: 'as_sold', syn: ['yogur de melocotón'] }),
@@ -396,6 +397,9 @@ export const HEADS: HeadDef[] = [
       'asiago, aged': { es: 'Queso asiago añejo' }, 'chèvre': { es: 'Queso chèvre (cabra)' },
     },
   }),
+  H({ keys: keys('milk, dry, nonfat'), es: 'Leche en polvo descremada', g: 'f', n: 's', cat: 'lacteos', sub: 'leche en polvo', type: 'ingredient', defaultState: 'dried', syn: ['leche descremada en polvo'] }),
+  H({ keys: keys('milk, dry, whole'), es: 'Leche entera en polvo', g: 'f', n: 's', cat: 'lacteos', sub: 'leche en polvo', type: 'ingredient', defaultState: 'dried' }),
+  H({ keys: keys('whey, sweet, dried'), es: 'Suero de leche dulce en polvo', g: 'm', n: 's', cat: 'lacteos', sub: 'suero lácteo', type: 'ingredient', defaultState: 'dried' }),
   H({ keys: keys('milk, goat'), es: 'Leche de cabra', g: 'f', n: 's', cat: 'lacteos', sub: 'leche', defaultState: 'as_sold' }),
   H({ keys: keys('milk, sheep'), es: 'Leche de oveja', g: 'f', n: 's', cat: 'lacteos', sub: 'leche', defaultState: 'as_sold' }),
   H({ keys: keys('milk, buffalo'), es: 'Leche de búfala', g: 'f', n: 's', cat: 'lacteos', sub: 'leche', defaultState: 'as_sold' }),
