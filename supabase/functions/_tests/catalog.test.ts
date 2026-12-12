@@ -2466,7 +2466,7 @@ test('glosario: derivados de coco, cítricos y condimentos', () => {
   const cases: Array<[string, string, string]> = [
     ['Coconut milk', 'Leche de coco', 'bebidas'],
     ['Coconut milk, canned', 'Leche de coco en conserva', 'bebidas'],
-    ['Coconut meat', 'Pulpa de coco', 'frutas'],
+    ['Coconut meat', 'Pulpa de coco cruda', 'frutas'],
     ['Coconut, shredded', 'Coco rallado', 'frutas'],
     ['Orange peel', 'Cáscara de naranja', 'frutas'],
     ['Lemon peel', 'Cáscara de limón', 'frutas'],
