@@ -243,12 +243,12 @@ const EVERYDAY_CATEGORIES = new Set([
   'salsas_condimentos', 'comidas_preparadas',
 ]);
 const NON_EVERYDAY_PATTERNS = [
-  /alcoholic beverage/i, /\bwine, table\b/i, /\bbeer,\b/i,
-  /\b(distilled|liqueur|proof)\b/i, /australian, imported/i,
-  /\bwagyu\b/i, /aust\. marble score/i, /\bgrass-fed\b/i, /\bimported\b/i, /\bnew zealand\b/i, /\baustralian\b/i,
+  /alcoholic beverage/i, /bwine, tableb/i, /bbeer,b/i,
+  /b(distilled|liqueur|proof)b/i, /australian, imported/i,
+  /bwagyub/i, /aust. marble score/i, /bgrass-fedb/i, /bimportedb/i, /bnew zealandb/i, /baustralianb/i,
   /food distribution program/i, /infant formula|baby food/i,
-  /\bindustrial\b/i, /separable lean|trimmed to|all grades|\b(choice|select)\b/i,
-  /\bcarcass\b|external fat|seam fat|country-style|tri-tip|america's beef roast/i,
+  /bindustrialb/i, /separable lean|trimmed to|all grades|b(choice|select)b/i,
+  /bcarcassb|external fat|seam fat|country-style|tri-tip|/i,
 ];
 function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   const category = String(row.category ?? '').toLowerCase();
@@ -257,7 +257,7 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   const sourceCategory = String(row.source_category ?? '').toLowerCase();
   // Evita falsos positivos: algunos productos vegetales tipo "chicken meatless"
   // llegan clasificados por USDA dentro de aves, pero pertenecen a legumbres.
-  if (sourceCategory.includes('legume') || /\bmeatless\b/i.test(original)) return false;
+  if (sourceCategory.includes('legume') || /bmeatlessb/i.test(original)) return false;
   return !NON_EVERYDAY_PATTERNS.some((pattern) => pattern.test(original));
 }
 
