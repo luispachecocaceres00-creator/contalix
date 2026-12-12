@@ -243,12 +243,12 @@ const EVERYDAY_CATEGORIES = new Set([
   'salsas_condimentos', 'comidas_preparadas',
 ]);
 const NON_EVERYDAY_PATTERNS = [
-  /alcoholic beverage/i, /bwine, tableb/i, /bbeer,b/i,
-  /b(distilled|liqueur|proof)b/i, /australian, imported/i,
-  /bwagyub/i, /aust. marble score/i, /bgrass-fedb/i, /bimportedb/i, /bnew zealandb/i, /baustralianb/i,
+  /\balcoholic beverage\b/i, /\bwine, table\b/i, /\bbeer,\b/i,
+  /\b(distilled|liqueur|proof)\b/i, /australian, imported/i,
+  /\bwagyu\b/i, /aust\. marble score/i, /\bgrass-fed\b/i, /\bimported\b/i,
+  /\bnew zealand\b/i, /\baustralian\b/i,
   /food distribution program/i, /infant formula|baby food/i,
-  /bindustrialb/i, /separable lean|trimmed to|all grades|b(choice|select)b/i,
-  /bcarcassb|external fat|seam fat|country-style|tri-tip|/i,
+  /\bindustrial\b/i, /\bcarcass\b|external fat|seam fat/i,
 ];
 function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   const category = String(row.category ?? '').toLowerCase();
