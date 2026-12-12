@@ -245,7 +245,7 @@ const EVERYDAY_CATEGORIES = new Set([
 const NON_EVERYDAY_PATTERNS = [
   /alcoholic beverage/i, /\bwine, table\b/i, /\bbeer,\b/i,
   /\b(distilled|liqueur|proof)\b/i, /australian, imported/i,
-  /\bwagyu\b/i, /aust\. marble score/i, /\bgrass-fed\b/i,
+  /\bwagyu\b/i, /aust\. marble score/i, /\bgrass-fed\b/i, /\bimported\b/i, /\bnew zealand\b/i, /\baustralian\b/i,
   /food distribution program/i, /infant formula|baby food/i,
   /\bindustrial\b/i, /separable lean|trimmed to|all grades|\b(choice|select)\b/i,
   /\bcarcass\b|external fat|seam fat|country-style|tri-tip|america's beef roast/i,
@@ -254,6 +254,10 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   const category = String(row.category ?? '').toLowerCase();
   if (category === 'legumbres' || !EVERYDAY_CATEGORIES.has(category)) return false;
   const original = String(row.original_name ?? '');
+  const sourceCategory = String(row.source_category ?? '').toLowerCase();
+  // Evita falsos positivos: algunos productos vegetales tipo "chicken meatless"
+  // llegan clasificados por USDA dentro de aves, pero pertenecen a legumbres.
+  if (sourceCategory.includes('legume') || /\\bmeatless\\b/i.test(original)) return false;
   return !NON_EVERYDAY_PATTERNS.some((pattern) => pattern.test(original));
 }
 
