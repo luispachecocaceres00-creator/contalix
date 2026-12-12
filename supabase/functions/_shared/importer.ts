@@ -252,12 +252,31 @@ const NON_EVERYDAY_PATTERNS = [
 ];
 function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   const category = String(row.category ?? '').toLowerCase();
-  if (category === 'legumbres' || !EVERYDAY_CATEGORIES.has(category)) return false;
   const original = String(row.original_name ?? '');
   const sourceCategory = String(row.source_category ?? '').toLowerCase();
-  // Evita falsos positivos: algunos productos vegetales tipo "chicken meatless"
-  // llegan clasificados por USDA dentro de aves, pero pertenecen a legumbres.
-  if (sourceCategory.includes('legume') || /bmeatlessb/i.test(original)) return false;
+
+  // La categoría guardada puede ser "otros" precisamente porque el clasificador
+  // aún no reconoce el nombre inglés. Recuperamos la familia desde USDA para
+  // no descartar miles de alimentos cotidianos antes de intentar traducirlos.
+  const sourcePriority =
+    /beef products|pork products|lamb, veal, and game products/.test(sourceCategory) ? 'carnes' :
+    /poultry products/.test(sourceCategory) ? 'aves' :
+    /finfish and shellfish products/.test(sourceCategory) ? 'pescados_mariscos' :
+    /vegetables and vegetable products/.test(sourceCategory) ? 'verduras' :
+    /fruits and fruit juices/.test(sourceCategory) ? 'frutas' :
+    /dairy and egg products/.test(sourceCategory) ? 'lacteos' :
+    /sausages and luncheon meats/.test(sourceCategory) ? 'embutidos' :
+    /baked products/.test(sourceCategory) ? 'dulces_snacks' :
+    /cereal grains and pasta/.test(sourceCategory) ? 'cereales_granos' :
+    /nut and seed products/.test(sourceCategory) ? 'frutos_secos_semillas' :
+    /fats and oils/.test(sourceCategory) ? 'aceites_grasas' :
+    /beverages/.test(sourceCategory) ? 'cafe_te_vegetales' :
+    /spices and herbs/.test(sourceCategory) ? 'salsas_condimentos' : '';
+
+  // Nunca reclasificar legumbres ni productos vegetales que imitan carne.
+  if (category === 'legumbres' || sourceCategory.includes('legume') || /\bmeatless\b/i.test(original)) return false;
+  if (!EVERYDAY_CATEGORIES.has(category) && !EVERYDAY_CATEGORIES.has(sourcePriority)) return false;
+  if (/\bgame meat\b/i.test(original)) return false;
   return !NON_EVERYDAY_PATTERNS.some((pattern) => pattern.test(original));
 }
 
