@@ -207,14 +207,26 @@ test('importación: error por fila no avanza el cursor y permite reintentar', as
   assert.equal(db.foods.size, 4);
 });
 
-test('reclasificación: promueve pendientes cuando el glosario ya los entiende, sin llamar a USDA', async () => {
+test('reclasificación: promueve alimentos cotidianos comprendidos por el glosario, sin llamar a USDA', async () => {
   const db = new FakeDb();
   db.foods.set('9', {
     id: 'usda-9', canonical_key: 'usda-fdc-9', source_id: '9', source_dataset: 'usda_sr_legacy', source: 'USDA', fdc_id: 9,
-    original_name: 'Lentils, raw', review_status: 'pending_review', calories: 352, protein: 24.6, carbohydrates: 63, fat: 1.1, micronutrients: {},
+    original_name: 'Chicken, breast, meat only, cooked, roasted', category: 'aves',
+    review_status: 'pending_review', calories: 165, protein: 31, carbohydrates: 0, fat: 3.6, micronutrients: {},
   });
   const r = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
-  assert.equal(r.examined, 1); assert.equal(r.promoted, 1);
+  assert.equal(r.examined, 1); assert.equal(r.promoted, 1); assert.equal(r.skippedNotPriority, 0);
+});
+
+test('reclasificación: deja intactas las legumbres del catálogo curado', async () => {
+  const db = new FakeDb();
+  db.foods.set('10', {
+    id: 'usda-10', canonical_key: 'usda-fdc-10', source_id: '10', source_dataset: 'usda_sr_legacy', source: 'USDA', fdc_id: 10,
+    original_name: 'Lentils, raw', category: 'legumbres',
+    review_status: 'pending_review', calories: 352, protein: 24.6, carbohydrates: 63, fat: 1.1, micronutrients: {},
+  });
+  const r = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
+  assert.equal(r.examined, 1); assert.equal(r.promoted, 0); assert.equal(r.skippedNotPriority, 1);
 });
 
 // ---------- cliente USDA ----------
