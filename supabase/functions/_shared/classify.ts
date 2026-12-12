@@ -64,6 +64,15 @@ export function splitTop(description: string): string[] {
 }
 
 function findHead(segs: string[]): HeadHit | undefined {
+  // USDA antepone a veces una familia genérica («Beverages, tea, ...»).
+  // Si el segmento siguiente ya identifica un alimento del glosario, esa
+  // cabeza específica debe prevalecer sobre la etiqueta de familia.
+  const genericPrefixes = new Set(['beverages']);
+  if (segs.length > 1 && genericPrefixes.has(stripParens(segs[0]).toLowerCase())) {
+    const specific = findHead(segs.slice(1));
+    if (specific) return { ...specific, consumed: specific.consumed + 1 };
+  }
+
   const max = Math.min(5, segs.length);
   for (let n = max; n >= 1; n--) {
     const joined = segs.slice(0, n).join(', ');
