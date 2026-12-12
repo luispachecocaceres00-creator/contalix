@@ -1670,9 +1670,8 @@ function veg(k: string[], es: string, g: Gender, sub: string, syn: string[] = []
   return [H({ keys: k, es, g, n, cat: 'verduras', sub, syn })];
 }
 function tuber(k: string[], es: string, g: Gender, sub: string, syn: string[] = []): HeadDef[] {
-  return [H({ keys: k, es, g, n: 's', cat: 'tuberculos_raices', sub, syn })
   return [H({ keys: k, es, g, n: 's', cat: 'tuberculos_raices', sub, syn })];
-}}
+}
 
 // ------------------------------------------------------------------
 // Modificadores (segmentos posteriores al primero)
