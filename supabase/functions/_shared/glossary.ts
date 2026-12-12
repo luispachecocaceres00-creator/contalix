@@ -1617,6 +1617,13 @@ export const HEADS: HeadDef[] = [
 
 
 
+
+  // ---------------- Ampliaciones SR Legacy: frutas y bebidas ----------------
+  H({ keys: keys('abiyuch'), es: 'Abiyuch', g: 'm', n: 's', cat: 'frutas', sub: 'frutas tropicales', type: 'ingredient', defaultState: 'raw' }),
+  H({ keys: keys('acerola juice'), es: 'Jugo de acerola', g: 'm', n: 's', cat: 'bebidas', sub: 'jugos', type: 'ingredient', defaultState: 'as_sold', syn: ['jugo de cereza de Barbados'] }),
+  H({ keys: keys('tea'), es: 'Té', g: 'm', n: 's', cat: 'bebidas', sub: 'té', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('muffin', 'muffins'), es: 'Muffin', g: 'm', n: 's', cat: 'cereales', sub: 'productos de panadería', type: 'prepared_food', defaultState: 'as_sold', syn: ['queque individual'] }),
+
 ];
 
 function fruit(k: string[], es: string, g: Gender, sub: string, syn: string[] = []): HeadDef[] {
@@ -1652,6 +1659,38 @@ const P = (es: string): ModDef => ({ kind: 'part', es });
 const IGN: ModDef = { kind: 'ignore' };
 
 export const MODS: Record<string, ModDef> = {
+  // Descriptores frecuentes SR Legacy que deben conservarse en español.
+  'imported': N('importado'), 'new zealand': N('de Nueva Zelanda'),
+  'australian': V('australiano'), 'cured': N('curado'),
+  'steak': P('bistec'), 'loin': P('lomo'), 'rib': P('costillar'),
+  'dry heat': N('cocción por calor seco'), 'moist heat': N('cocción por calor húmedo'),
+  'with added solution': N('con solución agregada'), 'game meat': N('de caza'),
+  'roast': S('roasted'), 'lip-on': N('con grasa lateral'), 'lip off': N('sin grasa lateral'),
+  'unprepared': N('sin preparar'), 'dark meat': N('carne oscura'), 'light meat': N('carne clara'),
+  'dry mix': N('mezcla seca'), 'industrial': N('uso industrial'),
+  'rotisserie': N('tipo rostizado'), 'pan-broiled': S('grilled'),
+  'french fried': S('fried'), 'mashed': N('molido o triturado'),
+  'ground': N('molido'), 'slice': P('en láminas'), 'sliced': P('en rebanadas'),
+  'tenderloin': P('solomillo'), 'top round': P('posta rosada'), 'bottom round': P('posta negra'),
+  'rump': P('asiento'), 'shank': P('jarrete'), 'arm': P('brazuelo'),
+  'blade': P('paleta'), 'shoulder clod': P('posta de paleta'),
+  'porterhouse steak': P('bistec porterhouse'), 't-bone steak': P('bistec t-bone'),
+  'top loin steak': P('bistec de lomo'), 'plate steak': P('bistec de plateada'),
+  'mock tender steak': P('bistec de falso filete'),
+  'small end (ribs 10-12)': P('costillar (costillas 10 a 12)'),
+  'large end (ribs 6-9)': P('costillar (costillas 6 a 9)'),
+  'ham': P('jamón'), 'ham with natural juices': N('con jugos naturales'),
+  'ham -- water added': N('con agua agregada'), 'ham and water product': N('producto de jamón y agua'),
+  'ham with juices': N('con jugos'), 'sausage': N('tipo salchicha'),
+  'from whole bird': N('de ave entera'), 'retail parts': IGN,
+  'prepared from recipe': IGN, 'pie crust': N('masa de tarta'),
+  'frozen concentrate': N('concentrado congelado'), 'heavy syrup pack': N('en almíbar espeso'),
+  'sulfured': N('tratado con sulfitos'), 'immature seeds': N('semillas inmaduras'),
+  'regular pack': IGN, 'flat half': IGN, 'margarine-like': N('tipo margarina'),
+  'gluten-free': N('sin gluten'), 'wagyu': V('wagyu', true),
+  'chobani': N('marca Chobani'), 'ocean spray': N('marca Ocean Spray'),
+  'archway home style cookies': N('galletas caseras marca Archway'),
+  'chocolate': V('de chocolate'), 'squash': N('de zapallo'),
   // Estado
   'raw': S('raw'), 'uncooked': S('raw'), 'fresh': IGN, 'dry': { kind: 'flag', flags: ['dry'] }, 'dried': S('dried'),
   'dehydrated': S('dried'), 'cooked': { kind: 'flag', flags: ['cooked'] }, 'boiled': { kind: 'flag', flags: ['boiled'] },
