@@ -247,8 +247,8 @@ const NON_EVERYDAY_PATTERNS = [
   /\b(distilled|liqueur|proof)\b/i, /australian, imported/i,
   /\bwagyu\b/i, /aust\. marble score/i, /\bgrass-fed\b/i,
   /food distribution program/i, /infant formula|baby food/i,
-  /\bindustrial\b/i, /separable lean|trimmed to|all grades|\\b(choice|select)\\b/i,
-  /\\bcarcass\\b|external fat|seam fat|country-style|tri-tip|america's beef roast/i,
+  /\bindustrial\b/i, /separable lean|trimmed to|all grades|\b(choice|select)\b/i,
+  /\bcarcass\b|external fat|seam fat|country-style|tri-tip|america's beef roast/i,
 ];
 function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   const category = String(row.category ?? '').toLowerCase();
