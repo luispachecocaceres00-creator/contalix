@@ -2460,3 +2460,28 @@ test('glosario: condimentos y derivados vegetales adicionales', () => {
     assert.equal(out.category, category, description);
   }
 });
+
+
+test('glosario: derivados de coco, cítricos y condimentos', () => {
+  const cases: Array<[string, string, string]> = [
+    ['Coconut milk', 'Leche de coco', 'bebidas'],
+    ['Coconut milk, canned', 'Leche de coco en conserva', 'bebidas'],
+    ['Coconut meat', 'Pulpa de coco', 'frutas'],
+    ['Coconut, shredded', 'Coco rallado', 'frutas'],
+    ['Orange peel', 'Cáscara de naranja', 'frutas'],
+    ['Lemon peel', 'Cáscara de limón', 'frutas'],
+    ['Ginger root', 'Jengibre fresco', 'verduras'],
+    ['Balsamic vinegar', 'Vinagre balsámico', 'salsas_condimentos'],
+    ['Apple cider vinegar', 'Vinagre de manzana', 'salsas_condimentos'],
+    ['White wine vinegar', 'Vinagre de vino blanco', 'salsas_condimentos'],
+    ['Red wine vinegar', 'Vinagre de vino tinto', 'salsas_condimentos'],
+    ['Kimchi', 'Kimchi', 'verduras'],
+    ['Olive tapenade', 'Tapenade de aceitunas', 'salsas_condimentos'],
+  ];
+  for (const [description, expected, category] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.equal(out.nameEs, expected, description);
+    assert.equal(out.category, category, description);
+  }
+});
