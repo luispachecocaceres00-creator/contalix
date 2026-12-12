@@ -344,12 +344,6 @@ export function classifyUsda(input: ClassifyInput): Classification {
   }
   return base;
 }
-, 'i').test(first)) {
-      return { head, consumed: 1 };
-    }
-  }
-  return undefined;
-}
 
 // ---------------- Morfología ----------------
 const PREPOSITIONS = new Set(['a', 'al', 'de', 'del', 'en', 'con', 'sin', 'para', 'por', 'solo', 'light']);
