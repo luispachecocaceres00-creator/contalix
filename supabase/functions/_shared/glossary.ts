@@ -1695,6 +1695,7 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('fish oil'), es: 'Aceite de pescado', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'aceites de pescado', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('margarine-like spread', 'margarine-like'), es: 'Margarina untable', g: 'f', n: 's', cat: 'aceites_grasas', sub: 'margarinas y untables', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('salami'), es: 'Salami', g: 'm', n: 's', cat: 'carnes', sub: 'embutidos', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('kielbasa'), es: 'Salchicha kielbasa', g: 'f', n: 's', cat: 'carnes', sub: 'embutidos', type: 'prepared_food', defaultState: 'as_sold', syn: ['salchicha polaca'] }),
   H({ keys: keys('bratwurst'), es: 'Salchicha bratwurst', g: 'f', n: 's', cat: 'carnes', sub: 'embutidos', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('oyster'), es: 'Ostra', g: 'f', n: 's', cat: 'pescados_mariscos', sub: 'moluscos', defaultState: 'as_sold' }),
   H({ keys: keys('chestnuts'), es: 'Castañas', g: 'f', n: 'p', cat: 'frutos_secos_semillas', sub: 'frutos secos', defaultState: 'as_sold' }),
@@ -2252,21 +2253,12 @@ export const MODS: Record<string, ModDef> = {
   'not canned': N('no en conserva'),
 
 
-  'australian': N('de origen australiano'),
   'extra lean and regular': N('extra magro y regular'),
   'globe or french': N('tipo globo o francés'),
   '(globe or french)': N('tipo globo o francés'),
   '(peach and pineapple and pear and grape and cherry)': N('mezcla de durazno, piña, pera, uva y cereza'),
   'low-fat': N('bajo en grasa'),
-  'freeze-dried': S('dried'),
-  'spaghetti': N('tipo espagueti'),
-  'raisin': N('con pasas'),
   'vegetables': N('con verduras'),
-  'hot chili': N('ají picante'),
-  'original and vanilla': N('original y vainilla'),
-  'oriental': V('estilo oriental'),
-  'pork and beef': N('de cerdo y vacuno'),
-  'beef and pork': N('de vacuno y cerdo'),
   'chicken breast': N('de pechuga de pollo'),
   'kielbasa': N('tipo kielbasa'),
 
@@ -2280,7 +2272,6 @@ export const MODS: Record<string, ModDef> = {
 
   'incomplete': IGN,
   'summer': IGN,
-  'vegetables': N('con verduras'),
   'with added salt': N('con sal agregada'),
 };
 
