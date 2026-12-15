@@ -120,14 +120,11 @@ export function makeDb(supabase: any): ImportDb {
       must(error, 'clearLog');
     },
     async updatePendingDiagnostics(rows) {
-      for (const row of rows) {
-        const { error } = await supabase.from('foods').update({
-          unknown_terms: row.unknown_terms,
-          translation_method: row.translation_method,
-          translation_confidence: row.translation_confidence,
-        }).eq('id', row.id).eq('review_status', 'pending_review').eq('locked', false);
-        must(error, 'updatePendingDiagnostics');
-      }
+      if (rows.length === 0) return;
+      const { error } = await supabase.rpc('update_pending_food_diagnostics', {
+        p_rows: rows,
+      });
+      must(error, 'updatePendingDiagnostics');
     },
     async listPending(dataset, afterId, limit) {
       let q = supabase.from('foods').select('*').eq('source_dataset', dataset).eq('review_status', 'pending_review')
