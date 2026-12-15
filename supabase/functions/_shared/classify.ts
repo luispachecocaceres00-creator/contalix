@@ -37,13 +37,38 @@ interface HeadHit {
   promotedSub?: SubDef;       // la cabeza provino de un sub promovido
 }
 
+const normalizeLookup = (value: string): string => value
+  .toLowerCase()
+  .replace(/[’‘]/g, "'")
+  .replace(/[‐‑‒–—-]/g, ' ')
+  .replace(/\s+/g, ' ')
+  .trim();
+
+function lookupRecord<T>(record: Record<string, T> | undefined, key: string): T | undefined {
+  if (!record) return undefined;
+  if (record[key] !== undefined) return record[key];
+  const normalized = normalizeLookup(key);
+  for (const [candidate, value] of Object.entries(record)) {
+    if (normalizeLookup(candidate) === normalized) return value;
+  }
+  return undefined;
+}
+
 const headIndex = new Map<string, HeadDef>();
 const promotedIndex = new Map<string, { head: HeadDef; sub: SubDef }>();
 
 for (const h of HEADS) {
-  for (const k of h.keys) headIndex.set(k.toLowerCase(), h);
+  for (const k of h.keys) {
+    headIndex.set(k.toLowerCase(), h);
+    const normalized = normalizeLookup(k);
+    if (!headIndex.has(normalized)) headIndex.set(normalized, h);
+  }
   if (h.promoteSubs && h.subs) {
-    for (const [k, sub] of Object.entries(h.subs)) promotedIndex.set(k.toLowerCase(), { head: h, sub });
+    for (const [k, sub] of Object.entries(h.subs)) {
+      promotedIndex.set(k.toLowerCase(), { head: h, sub });
+      const normalized = normalizeLookup(k);
+      if (!promotedIndex.has(normalized)) promotedIndex.set(normalized, { head: h, sub });
+    }
   }
 }
 
@@ -76,9 +101,9 @@ function findHead(segs: string[]): HeadHit | undefined {
   const max = Math.min(5, segs.length);
   for (let n = max; n >= 1; n--) {
     const joined = segs.slice(0, n).join(', ');
-    const direct = headIndex.get(joined) ?? headIndex.get(stripParens(joined));
+    const direct = headIndex.get(joined) ?? headIndex.get(stripParens(joined)) ?? headIndex.get(normalizeLookup(joined)) ?? headIndex.get(normalizeLookup(stripParens(joined)));
     if (direct) return { head: direct, consumed: n };
-    const promoted = promotedIndex.get(joined) ?? promotedIndex.get(stripParens(joined));
+    const promoted = promotedIndex.get(joined) ?? promotedIndex.get(stripParens(joined)) ?? promotedIndex.get(normalizeLookup(joined)) ?? promotedIndex.get(normalizeLookup(stripParens(joined)));
     if (promoted) return { head: promoted.head, consumed: n, promotedSub: promoted.sub };
   }
 
@@ -209,9 +234,9 @@ export function classifyUsda(input: ClassifyInput): Classification {
     const seg = segs[i];
     // 1) cortes (con combinación «lomo|chuleta»)
     if (head.cuts) {
-      const combo = cutKey ? head.cuts[`${cutKey}|${seg}`] ?? head.cuts[`${cutKey}|${stripParens(seg)}`] : undefined;
+      const combo = cutKey ? lookupRecord(head.cuts, `${cutKey}|${seg}`) ?? lookupRecord(head.cuts, `${cutKey}|${stripParens(seg)}`) : undefined;
       if (combo) { cut = combo; cutKey = `${cutKey}|${seg}`; i++; continue; }
-      const single = !cut ? head.cuts[seg] ?? head.cuts[stripParens(seg)] : undefined;
+      const single = !cut ? lookupRecord(head.cuts, seg) ?? lookupRecord(head.cuts, stripParens(seg)) : undefined;
       if (single) { cut = single; cutKey = seg; i++; continue; }
     }
     // 2) modificadores de 2 segmentos y de 1 segmento
@@ -219,9 +244,9 @@ export function classifyUsda(input: ClassifyInput): Classification {
     let used = 1;
     if (i + 1 < segs.length) {
       const two = `${seg}, ${segs[i + 1]}`;
-      if (MODS[two]) { mod = MODS[two]; used = 2; }
+      if (MODS[two] ?? lookupRecord(MODS, two)) { mod = MODS[two] ?? lookupRecord(MODS, two); used = 2; }
     }
-    if (!mod) mod = MODS[seg] ?? MODS[stripParens(seg)] ?? patternMod(seg);
+    if (!mod) mod = MODS[seg] ?? lookupRecord(MODS, seg) ?? MODS[stripParens(seg)] ?? lookupRecord(MODS, stripParens(seg)) ?? patternMod(seg);
     if (!mod) { unknown.push(seg); i++; continue; }
     i += used;
     (mod.flags ?? []).forEach((f) => flags.add(f));
