@@ -1873,7 +1873,7 @@ export const MODS: Record<string, ModDef> = {
   'without salt': { kind: 'note', es: 'sin sal', inv: true, flags: ['unsalted'] }, 'no salt added': N('sin sal agregada'),
   'without salt added': N('sin sal agregada'), 'with salt': N('con sal'), 'salted': N('con sal'), 'unsalted': N('sin sal'),
   'with salt added': N('con sal agregada'), 'salt added': N('con sal agregada'), 'low sodium': N('bajo en sodio'), 'unsweetened': N('sin azúcar'),
-  'with peanuts': N('con maní'), 'without peanuts': N('sin maní'), 'breaded': N('apanado'),
+  'with peanuts': N('con maní'), 'without peanuts': N('sin maní'), 'breaded': P('apanado'),
   'sweetened': N('endulzado'), 'enriched': N('enriquecido'), 'unenriched': N('sin enriquecer'), 'unbleached': N('sin blanquear'),
   'bleached': N('blanqueado'), 'fortified': N('fortificado'), 'not fortified': N('sin fortificar'),
   'with added vitamin a and vitamin d': N('con vitaminas A y D agregadas'),
