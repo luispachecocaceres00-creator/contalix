@@ -3220,6 +3220,8 @@ export const MODS: Record<string, ModDef> = {
   'rich chocolate hot cocoa mix': N('sabor chocolate intenso'),
   'milk and soy based': N('a base de leche y soya'),
   'with artificial sweetener': N('con edulcorante artificial'),
+  '(citronella)': IGN,
+  'soybean': V('de soya'),
 };
 
 // Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
