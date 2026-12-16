@@ -3049,6 +3049,23 @@ export const MODS: Record<string, ModDef> = {
   '1.5 ounce prepared with 1/2 cup milk': N('preparado con media taza de leche por cada 1,5 onzas de polvo'),
   'monster': IGN, 'gamesa sabrosas': IGN, 'la moderna rikis cream crackers': IGN,
   'natreon canola': IGN, 'benecol light spread': IGN, 'pam cooking spray': IGN, 'canola harvest soft spread': IGN,
+  'rinsed with tap water': N('enjuagado con agua corriente'),
+  'crosscut': N('cortado en forma transversal'),
+  '(bulb and lower leaf-portion)': N('con bulbo y parte inferior de las hojas'),
+  'hawaii': V('de Hawái'),
+  'steak fries': N('corte grueso tipo bastón'),
+  'eclair': IGN,
+  'without added nutrients': N('sin nutrientes añadidos'),
+  'without added sodium': N('sin sodio añadido'),
+  'berry blend': N('mezcla de bayas'),
+  'fruit medley': N('mezcla de frutas'),
+  'guava passion fruit': N('de guayaba y maracuyá'),
+  'strawberry kiwi': N('de frutilla y kiwi'),
+  'tropical blend': N('mezcla tropical'),
+  'diet tropical blend': N('mezcla tropical sin azúcar'),
+  'cereal grain beverage': N('bebida de cereales'),
+  'minute maid': IGN,
+  'bollilo': V('bolillo'),
 };
 
 // Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
