@@ -886,7 +886,7 @@ export const HEADS: HeadDef[] = [
   ...tuber(['ube', 'purple yam'], 'Ñame morado (ube)', 'm', 'ñame morado', ['ube']),
 
   H({
-    keys: keys('mushrooms'), es: 'Champiñones', g: 'm', n: 'p', cat: 'hongos', sub: 'hongos',
+    keys: keys('mushrooms', 'mushroom'), es: 'Champiñones', g: 'm', n: 'p', cat: 'hongos', sub: 'hongos',
     syn: ['hongos', 'setas', 'champiñón'], subMode: 'adj', subRequired: true,
     subs: {
       'white': { es: 'blanco' }, 'brown, italian, or crimini': { es: 'marrón (cremini)' },
@@ -1369,7 +1369,7 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('chervil, fresh', 'chervil'), es: 'Perifollo fresco', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw' }),
   H({ keys: keys('sorrel, raw', 'sorrel'), es: 'Acedera', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw', syn: ['vinagrera'] }),
   H({ keys: keys('fenugreek leaves'), es: 'Hojas de fenogreco', g: 'f', n: 'p', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw', syn: ['hojas de alholva'] }),
-  H({ keys: keys('lemongrass'), es: 'Hierba limón', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw', syn: ['limoncillo', 'zacate limón', 'citronela culinaria'] }),
+  H({ keys: keys('lemongrass', 'lemon grass'), es: 'Hierba limón', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas frescas', type: 'ingredient', defaultState: 'raw', syn: ['limoncillo', 'zacate limón', 'citronela culinaria'] }),
 
   // ---------------- Bebidas ----------------
   H({
@@ -1434,6 +1434,14 @@ export const HEADS: HeadDef[] = [
 
   // ---------------- Bebidas comerciales y gaseosas ----------------
   H({ keys: keys('cola soft drink', 'cola soda'), es: 'Refresco de cola', g: 'm', n: 's', cat: 'bebidas', sub: 'gaseosas', defaultState: 'as_sold', syn: ['gaseosa cola', 'refresco cola', 'bebida cola', 'cola'] }),
+  H({ keys: keys('grape soda', 'carbonated beverage, grape soda'), es: 'Gaseosa de uva', g: 'f', n: 's', cat: 'bebidas', sub: 'gaseosas', defaultState: 'as_sold' }),
+  H({ keys: keys('lemon-lime soda'), es: 'Gaseosa de limón y lima', g: 'f', n: 's', cat: 'bebidas', sub: 'gaseosas', defaultState: 'as_sold' }),
+  H({ keys: keys('cream soda', 'carbonated beverage, cream soda'), es: 'Gaseosa de crema', g: 'f', n: 's', cat: 'bebidas', sub: 'gaseosas', defaultState: 'as_sold' }),
+  H({ keys: keys('fruit juice drink'), es: 'Bebida de jugo de fruta', g: 'f', n: 's', cat: 'jugos', sub: 'bebidas de fruta', defaultState: 'as_sold' }),
+  H({ keys: keys('vegetable and fruit juice blend'), es: 'Mezcla de jugo de verduras y frutas', g: 'f', n: 's', cat: 'jugos', sub: 'mezclas de jugos', defaultState: 'as_sold' }),
+  H({ keys: keys('non-alcoholic wine'), es: 'Vino sin alcohol', g: 'm', n: 's', cat: 'bebidas', sub: 'bebidas sin alcohol', defaultState: 'as_sold' }),
+  H({ keys: keys('oil'), es: 'Aceite', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'aceites', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('oil, corn, peanut, and olive'), es: 'Mezcla de aceites de maíz, maní y oliva', g: 'f', n: 's', cat: 'aceites_grasas', sub: 'mezclas de aceites', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('carbonated beverage, cola, contains caffeine, diet'), es: 'Refresco de cola sin azúcar', g: 'm', n: 's', cat: 'bebidas', sub: 'gaseosas sin azúcar', defaultState: 'as_sold', syn: ['cola zero', 'cola light', 'gaseosa light'] }),
   H({ keys: keys('carbonated beverage, lemon-lime'), es: 'Refresco de limón', g: 'm', n: 's', cat: 'bebidas', sub: 'gaseosas', defaultState: 'as_sold', syn: ['gaseosa lima-limón', 'refresco lima limón'] }),
   H({ keys: keys('carbonated beverage, orange'), es: 'Refresco de naranja', g: 'm', n: 's', cat: 'bebidas', sub: 'gaseosas', defaultState: 'as_sold', syn: ['gaseosa naranja'] }),
@@ -1868,6 +1876,7 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('chocolate drink'), es: 'Bebida de chocolate', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas de chocolate', defaultState: 'as_sold' }),
   H({ keys: keys('tropical punch'), es: 'Ponche tropical', g: 'm', n: 's', cat: 'bebidas', sub: 'bebidas de fruta', defaultState: 'as_sold' }),
   H({ keys: keys('water'), es: 'Agua', g: 'f', n: 's', cat: 'bebidas', sub: 'agua', defaultState: 'as_sold' }),
+  H({ keys: keys('lemon-lime'), es: 'Refresco de limón y lima', g: 'm', n: 's', cat: 'bebidas', sub: 'gaseosas', defaultState: 'as_sold' }),
   H({ keys: keys('orange-grapefruit juice'), es: 'Jugo de naranja y pomelo', g: 'm', n: 's', cat: 'jugos', sub: 'jugos de fruta', defaultState: 'as_sold' }),
   H({ keys: keys('melon balls'), es: 'Bolitas de melón', g: 'f', n: 'p', cat: 'frutas', sub: 'melón', defaultState: 'as_sold' }),
   H({ keys: keys('crabapples'), es: 'Manzanitas silvestres', g: 'f', n: 'p', cat: 'frutas', sub: 'manzanas', defaultState: 'as_sold' }),
