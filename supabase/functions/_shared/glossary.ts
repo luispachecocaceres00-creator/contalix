@@ -3375,6 +3375,7 @@ export const MODS: Record<string, ModDef> = {
   'concord grape': N('de uva Concord'),
   'ruby red': V('rojo intenso'),
   'white cranberry peach': N('de arándano blanco y durazno'),
+  'includes foods for usda\'s food distribution program': IGN,
 };
 
 // Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
