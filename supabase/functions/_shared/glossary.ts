@@ -2063,6 +2063,16 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('artificial blueberry muffin mix'), es: 'Mezcla para muffins sabor arándano', g: 'f', n: 's', cat: 'harinas_panaderia', sub: 'mezclas para hornear', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('onion rings'), es: 'Aros de cebolla', g: 'm', n: 'p', cat: 'comidas_preparadas', sub: 'verduras rebozadas', type: 'prepared_food', defaultState: 'as_sold' }),
   H({ keys: keys('classic malt powder', 'malt powder'), es: 'Polvo malteado para bebida', g: 'm', n: 's', cat: 'bebidas', sub: 'mezclas para bebidas', defaultState: 'as_sold' }),
+  H({ keys: keys('ruby red grapefruit juice blend'), es: 'Mezcla de jugo de pomelo rojo', g: 'f', n: 's', cat: 'jugos', sub: 'mezclas de jugos', defaultState: 'as_sold' }),
+  H({ keys: keys('tree fern'), es: 'Helecho arbóreo', g: 'm', n: 's', cat: 'verduras', sub: 'brotes y verduras de hoja', defaultState: 'raw' }),
+  H({ keys: keys('poi'), es: 'Puré de taro', g: 'm', n: 's', cat: 'comidas_preparadas', sub: 'preparaciones de tubérculos', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('pumpkin pie mix'), es: 'Mezcla de zapallo para pastel', g: 'f', n: 's', cat: 'comidas_preparadas', sub: 'rellenos y mezclas para pasteles', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('pasteurized process cheese sauce'), es: 'Salsa de queso procesado pasteurizado', g: 'f', n: 's', cat: 'quesos', sub: 'salsas de queso', defaultState: 'as_sold' }),
+  H({ keys: keys('boneless pork loin'), es: 'Lomo de cerdo sin hueso', g: 'm', n: 's', cat: 'carnes', sub: 'cerdo y cortes', defaultState: 'raw' }),
+  H({ keys: keys('center cut chops'), es: 'Chuletas de corte central', g: 'f', n: 'p', cat: 'carnes', sub: 'cerdo y cortes', defaultState: 'raw' }),
+  H({ keys: keys('smokies sausage little cheese'), es: 'Salchichas Smokies con queso', g: 'f', n: 'p', cat: 'embutidos', sub: 'salchichas', defaultState: 'as_sold' }),
+  H({ keys: keys('wieners', 'beef franks'), es: 'Vienesas de vacuno', g: 'f', n: 'p', cat: 'embutidos', sub: 'salchichas', defaultState: 'as_sold' }),
+  H({ keys: keys('canadian style bacon'), es: 'Tocino canadiense', g: 'm', n: 's', cat: 'embutidos', sub: 'tocino y panceta', defaultState: 'as_sold' }),
 ];
 
 function fruit(k: string[], es: string, g: Gender, sub: string, syn: string[] = []): HeadDef[] {
