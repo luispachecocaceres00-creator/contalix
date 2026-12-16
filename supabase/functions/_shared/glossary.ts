@@ -1992,6 +1992,7 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('dill weed'), es: 'Eneldo', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas', defaultState: 'as_sold' }),
   H({ keys: keys('spearmint'), es: 'Hierbabuena', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'hierbas', defaultState: 'as_sold' }),
   H({ keys: keys('seasoning mix'), es: 'Mezcla de condimentos', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'mezclas de condimentos', defaultState: 'as_sold' }),
+
 ];
 
 function fruit(k: string[], es: string, g: Gender, sub: string, syn: string[] = []): HeadDef[] {
@@ -2927,6 +2928,12 @@ export const MODS: Record<string, ModDef> = {
   'spearmint': N('hierbabuena'), 'seasoning mix': N('mezcla de condimentos'), 'sazon': V('sazón'),
   'annatto': N('achiote'), 'coriander': N('cilantro'), 'white pepper': N('pimienta blanca'),
   'pre-cooked': S('cooked'), 'cooked as purchased': S('cooked'),
+  'vegetable oil spread': N('untable de aceite vegetal'), 'spread with yogurt': N('untable con yogur'),
+  'margarine-butter blend': N('mezcla de margarina y mantequilla'), 'bacon grease': N('de grasa de tocino'),
+  'lemon-lime': V('limón y lima'), 'cola': V('cola'), 'pepper-type': V('tipo pimienta'),
+  'fruit-flavored': N('sabor a fruta'), 'caffeine free': N('sin cafeína'),
+  'non-nutritive sweetener': N('con edulcorante no nutritivo'), 'sodium saccharin and corn sweetener': N('con sacarina sódica y endulzante de maíz'),
+  'coffee whitener': N('blanqueador para café'), 'with whitener': N('con blanqueador'),
 };
 
 // Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
