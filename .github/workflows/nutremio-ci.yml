@@ -52,6 +52,8 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      - name: Stage shared modules for USDA function type-check
+        run: cp -R supabase/functions/_shared supabase/functions/importar-usda/_shared
       - name: Type-check production Edge Functions
         run: deno check supabase/functions/importar-usda/index.ts supabase/functions/importar-openfoodfacts/index.ts
       - name: Run Edge Function tests
