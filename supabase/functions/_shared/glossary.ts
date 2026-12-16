@@ -2972,6 +2972,15 @@ export const MODS: Record<string, ModDef> = {
   'remaining enriched semolina': N('sémola enriquecida restante'), 'remaining unenriched semolina': N('sémola sin enriquecer restante'),
   'and spareribs': N('y costillas de cerdo'),
   'blueberry muffin mix': N('mezcla para muffins de arándanos'), 'mocha flavor': N('sabor moca'),
+  'rib chop/rack roast': P('chuleta de costilla o asado de costillar'),
+  'shoulder breast': P('pechuga de paleta'), 'tail': P('cola'),
+  'tip trimmed': N('con la punta recortada'), 'total can contents': IGN,
+  'vanilla or lemon flavor': N('sabor vainilla o limón'),
+  'vitamin and mineral fortified': N('fortificado con vitaminas y minerales'),
+  'pacific and jack': V('mezcla Pacific y Jack'), 'smooth': N('suave'), 'smooth style': N('estilo suave'),
+  'meat': N('carne'), 'product': IGN, 'fuyu': V('fuyu'),
+  'salted and fermented (fuyu)': S('fermented', 'salado y fermentado'),
+  'with cheddar cheese': N('con queso cheddar'), 'vanilla or lemon': V('vainilla o limón'),
 };
 
 // Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
