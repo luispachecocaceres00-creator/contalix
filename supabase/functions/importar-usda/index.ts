@@ -82,7 +82,7 @@ Deno.serve(async (req: Request) => {
       let batches = 0;
       let lastId: string | null = afterId;
       let done = false;
-      const endpoint = `${supabaseUrl.replace(/\\/+$/, '')}/functions/v1/importar-usda`;
+      const endpoint = `${supabaseUrl.replace(/\/+$/, '')}/functions/v1/importar-usda`;
 
       for (let batch = 0; batch < maxBatches; batch++) {
         const previousId = afterId;
