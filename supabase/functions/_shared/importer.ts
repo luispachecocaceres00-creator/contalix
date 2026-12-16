@@ -253,6 +253,8 @@ const NON_EVERYDAY_PATTERNS = [
   /\b(ruffed grouse|grouse|dove|canada goose|turtle|jellyfish)\b/i,
   /\b(shortening|butter replacement|cheese food|cheese product|imitation cheese)\b/i,
   /\b(fish sticks|salmon nuggets|gefiltefish|caviar|shark|protein supplement)\b/i,
+  /\b(nutritional supplement|meal replacement|ensure( plus)?|boost nutritional drink)\b/i,
+  /\b(emu|ostrich)\b/i,
 ];
 function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   const category = String(row.category ?? '').toLowerCase();
