@@ -24,7 +24,7 @@ export interface Classification {
   synonyms: string[];
   regionalNames: string[];
   confidence: number;
-  method: 'glossary_v5';
+  method: typeof CLASSIFIER_VERSION;
   unknownTerms: string[];
 }
 
