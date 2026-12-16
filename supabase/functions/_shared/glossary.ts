@@ -2928,12 +2928,12 @@ export const MODS: Record<string, ModDef> = {
   'spearmint': N('hierbabuena'), 'seasoning mix': N('mezcla de condimentos'), 'sazon': V('sazón'),
   'annatto': N('achiote'), 'coriander': N('cilantro'), 'white pepper': N('pimienta blanca'),
   'pre-cooked': S('cooked'), 'cooked as purchased': S('cooked'),
-  'vegetable oil spread': N('untable de aceite vegetal'), 'spread with yogurt': N('untable con yogur'),
+  'spread with yogurt': N('untable con yogur'),
   'margarine-butter blend': N('mezcla de margarina y mantequilla'), 'bacon grease': N('de grasa de tocino'),
-  'lemon-lime': V('limón y lima'), 'cola': V('cola'), 'pepper-type': V('tipo pimienta'),
+  'lemon-lime': V('limón y lima'), 'pepper-type': V('tipo pimienta'),
   'fruit-flavored': N('sabor a fruta'), 'caffeine free': N('sin cafeína'),
   'non-nutritive sweetener': N('con edulcorante no nutritivo'), 'sodium saccharin and corn sweetener': N('con sacarina sódica y endulzante de maíz'),
-  'coffee whitener': N('blanqueador para café'), 'with whitener': N('con blanqueador'),
+  'coffee whitener': N('blanqueador para café'),
 };
 
 // Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
