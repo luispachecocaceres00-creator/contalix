@@ -2972,7 +2972,6 @@ export const MODS: Record<string, ModDef> = {
   'remaining enriched semolina': N('sémola enriquecida restante'), 'remaining unenriched semolina': N('sémola sin enriquecer restante'),
   'and spareribs': N('y costillas de cerdo'),
   'blueberry muffin mix': N('mezcla para muffins de arándanos'), 'mocha flavor': N('sabor moca'),
-  'and/or tapioca': N('y/o tapioca'),
 };
 
 // Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
