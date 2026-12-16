@@ -2023,6 +2023,15 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('onion flakes'), es: 'Cebolla en hojuelas', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'cebolla deshidratada', defaultState: 'as_sold' }),
   H({ keys: keys('egg substitute'), es: 'Sustituto de huevo', g: 'm', n: 's', cat: 'huevos', sub: 'sustitutos de huevo', defaultState: 'as_sold' }),
   H({ keys: keys('oolong tea'), es: 'Té oolong', g: 'm', n: 's', cat: 'bebidas', sub: 'té', defaultState: 'as_sold' }),
+  H({ keys: keys('banana pepper'), es: 'Ají banana', g: 'm', n: 's', cat: 'verduras', sub: 'pimientos y ajíes', defaultState: 'raw' }),
+  H({ keys: keys('jerusalem-artichokes', 'jerusalem artichokes'), es: 'Topinambur', g: 'm', n: 's', cat: 'tuberculos_raices', sub: 'raíces y tubérculos', defaultState: 'raw', syn: ['alcachofa de Jerusalén', 'tupinambo'] }),
+  H({ keys: keys('squash, zucchini'), es: 'Zapallito italiano', g: 'm', n: 's', cat: 'verduras', sub: 'zapallos y calabazas', defaultState: 'raw', syn: ['calabacín'] }),
+  H({ keys: keys('potato pancakes'), es: 'Tortitas de papa', g: 'f', n: 'p', cat: 'comidas_preparadas', sub: 'preparaciones de papa', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('sesame butter'), es: 'Tahini', g: 'm', n: 's', cat: 'frutos_secos_semillas', sub: 'mantequillas de semillas', defaultState: 'as_sold', syn: ['pasta de sésamo', 'tahina'] }),
+  H({ keys: keys('surimi'), es: 'Surimi', g: 'm', n: 's', cat: 'pescados_mariscos', sub: 'preparados de pescado', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('parmesan cheese topping'), es: 'Cobertura de queso parmesano', g: 'f', n: 's', cat: 'quesos', sub: 'quesos rallados y coberturas', defaultState: 'as_sold' }),
+  H({ keys: keys('milk, indian buffalo'), es: 'Leche de búfala india', g: 'f', n: 's', cat: 'lacteos', sub: 'leches', defaultState: 'as_sold' }),
+  H({ keys: keys('salt pork'), es: 'Panceta salada', g: 'f', n: 's', cat: 'carnes', sub: 'cerdo y panceta', defaultState: 'as_sold' }),
 ];
 
 function fruit(k: string[], es: string, g: Gender, sub: string, syn: string[] = []): HeadDef[] {
