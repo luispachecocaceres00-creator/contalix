@@ -2980,7 +2980,7 @@ export const MODS: Record<string, ModDef> = {
   'pacific and jack': V('mezcla Pacific y Jack'), 'smooth': N('suave'), 'smooth style': N('estilo suave'),
   'meat': N('carne'), 'product': IGN, 'fuyu': V('fuyu'),
   'salted and fermented (fuyu)': S('fermented', 'salado y fermentado'),
-  'with cheddar cheese': N('con queso cheddar'), 'vanilla or lemon': V('vainilla o limón'),
+  'vanilla or lemon': V('vainilla o limón'),
 };
 
 // Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
