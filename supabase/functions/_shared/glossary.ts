@@ -2013,6 +2013,8 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('watermelon seed kernels'), es: 'Semillas de sandía', g: 'f', n: 'p', cat: 'frutos_secos_semillas', sub: 'semillas', defaultState: 'raw' }),
   H({ keys: keys('celery seed'), es: 'Semillas de apio', g: 'f', n: 'p', cat: 'hierbas_especias', sub: 'semillas de especias', defaultState: 'as_sold' }),
   H({ keys: keys('celery salt'), es: 'Sal de apio', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'sales condimentadas', defaultState: 'as_sold' }),
+  H({ keys: keys('garlic flakes'), es: 'Ajo en hojuelas', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'ajo deshidratado', defaultState: 'as_sold' }),
+  H({ keys: keys('onion flakes'), es: 'Cebolla en hojuelas', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'cebolla deshidratada', defaultState: 'as_sold' }),
   H({ keys: keys('egg substitute'), es: 'Sustituto de huevo', g: 'm', n: 's', cat: 'huevos', sub: 'sustitutos de huevo', defaultState: 'as_sold' }),
   H({ keys: keys('oolong tea'), es: 'Té oolong', g: 'm', n: 's', cat: 'bebidas', sub: 'té', defaultState: 'as_sold' }),
 ];
