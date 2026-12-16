@@ -3401,6 +3401,7 @@ export const MODS: Record<string, ModDef> = {
   'martha white\'s': IGN,
   'krusteaz': IGN,
   'brownberry': IGN,
+  'paste': N('en pasta concentrada'),
 };
 
 // Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
