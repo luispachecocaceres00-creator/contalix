@@ -28,7 +28,7 @@ export interface Classification {
   unknownTerms: string[];
 }
 
-export const CLASSIFIER_VERSION = 'glossary_v6';
+export const CLASSIFIER_VERSION = 'glossary_v7';
 
 // ---------------- Índice de cabezas ----------------
 interface HeadHit {
@@ -112,7 +112,7 @@ function findHead(segs: string[]): HeadHit | undefined {
   const genericPrefixes = new Set([
     'beverages', 'nuts', 'seeds', 'mollusks', 'fungi', 'seaweed',
     'vegetables', 'fruits', 'fruit', 'cereals', 'grains', 'spices', 'herbs',
-    'shellfish', 'fish products', 'dairy products',
+    'shellfish', 'fish products', 'dairy products', 'fish', 'meats',
   ]);
   if (segs.length > 1 && genericPrefixes.has(stripParens(segs[0]).toLowerCase())) {
     const specific = findHead(segs.slice(1));
@@ -175,8 +175,12 @@ const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 function patternMod(seg: string): ModDef | undefined {
   let m = seg.match(/^(\d+(?:\.\d+)?)% milkfat$/);
   if (m) return { kind: 'note', es: `${m[1]}% de grasa láctea`, inv: true };
-  m = seg.match(/^(\d+)% lean meat \/ (\d+)% fat$/);
+  m = seg.match(/^(\d+)% lean(?: meat)? \/ (\d+)% fat$/);
   if (m) return { kind: 'part', es: `${m[1]}% magra / ${m[2]}% grasa`, inv: true };
+  m = seg.match(/^extra lean \(approximately (\d+(?:\.\d+)?)% fat\)$/);
+  if (m) return { kind: 'variety', es: `extra magro, aproximadamente ${m[1]}% de grasa`, inv: true };
+  m = seg.match(/^(\d+(?:\.\d+)?) grams protein per (\d+(?:\.\d+)?) ounce$/);
+  if (m) return { kind: 'note', es: `${m[1]} gramos de proteína por ${m[2]} onzas`, inv: true };
   m = seg.match(/^trimmed to (\d+\/\d+|\d+|0)" fat$/);
   if (m) return { kind: 'part', es: `grasa recortada a ${m[1]}"`, inv: true };
   m = seg.match(/^(\d+)% fat$/);
