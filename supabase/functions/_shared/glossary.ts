@@ -3376,6 +3376,7 @@ export const MODS: Record<string, ModDef> = {
   'ruby red': V('rojo intenso'),
   'white cranberry peach': N('de arándano blanco y durazno'),
   'includes foods for usda\'s food distribution program': IGN,
+  'without calcium propionate(includes sourdough)': N('sin propionato de calcio, incluye masa madre'),
 };
 
 // Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
