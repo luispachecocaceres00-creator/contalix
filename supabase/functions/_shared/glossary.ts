@@ -1750,7 +1750,7 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('cocoa mix'), es: 'Mezcla de cacao para bebida', g: 'f', n: 's', cat: 'bebidas', sub: 'cacao y chocolate', defaultState: 'as_sold' }),
   H({ keys: keys('cream substitute'), es: 'Sustituto de crema', g: 'm', n: 's', cat: 'lacteos', sub: 'sustitutos de crema', defaultState: 'as_sold' }),
   H({ keys: keys('fruit cocktail'), es: 'Cóctel de frutas', g: 'm', n: 's', cat: 'frutas', sub: 'frutas en conserva', defaultState: 'as_sold' }),
-  H({ keys: keys('carbonated'), es: 'Bebida gaseosa', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas gaseosas', defaultState: 'as_sold' }),
+  H({ keys: keys('carbonated', 'carbonated beverage'), es: 'Bebida gaseosa', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas gaseosas', defaultState: 'as_sold' }),
   H({ keys: keys('fish oil'), es: 'Aceite de pescado', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'aceites de pescado', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('margarine-like spread', 'margarine-like'), es: 'Margarina untable', g: 'f', n: 's', cat: 'aceites_grasas', sub: 'margarinas y untables', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('salami'), es: 'Salami', g: 'm', n: 's', cat: 'carnes', sub: 'embutidos', type: 'ingredient', defaultState: 'as_sold' }),
@@ -3217,6 +3217,7 @@ export const MODS: Record<string, ModDef> = {
   'milk and soy based': N('a base de leche y soya'),
   'with artificial sweetener': N('con edulcorante artificial'),
   '(citronella)': IGN,
+  'cream soda': N('sabor crema'),
   'soybean': V('de soya'),
 };
 
