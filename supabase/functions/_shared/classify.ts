@@ -109,7 +109,11 @@ function findHead(segs: string[]): HeadHit | undefined {
   // USDA antepone a veces una familia genérica («Beverages, tea, ...»).
   // Si el segmento siguiente ya identifica un alimento del glosario, esa
   // cabeza específica debe prevalecer sobre la etiqueta de familia.
-  const genericPrefixes = new Set(['beverages']);
+  const genericPrefixes = new Set([
+    'beverages', 'nuts', 'seeds', 'mollusks', 'fungi', 'seaweed',
+    'vegetables', 'fruits', 'fruit', 'cereals', 'grains', 'spices', 'herbs',
+    'shellfish', 'fish products', 'dairy products',
+  ]);
   if (segs.length > 1 && genericPrefixes.has(stripParens(segs[0]).toLowerCase())) {
     const specific = findHead(segs.slice(1));
     if (specific) return { ...specific, consumed: specific.consumed + 1 };
