@@ -79,9 +79,10 @@ Deno.serve(async (req: Request) => {
       let lastId: string | null = afterId;
       let done = false;
 
-      // Reprocesa hasta 10 lotes de 500 por llamada (máximo 5.000 registros),
-      // evitando que el usuario tenga que lanzar una petición por cada página.
-      for (let batch = 0; batch < 10; batch++) {
+      // Un lote máximo de 500 por invocación: el límite de CPU de Edge
+      // es estricto y procesar 5.000 registros en el mismo worker puede agotarlo.
+      // El cursor lastId permite continuar en la siguiente invocación sin saltos.
+      for (let batch = 0; batch < 1; batch++) {
         const result = await runReclassify(
           { db },
           { dataset: sourceDataset, limit: batchLimit, afterId, dryRun: body.dryRun === true },
