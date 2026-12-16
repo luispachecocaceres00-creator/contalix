@@ -127,7 +127,9 @@ export function makeDb(supabase: any): ImportDb {
       must(error, 'updatePendingDiagnostics');
     },
     async listPending(dataset, afterId, limit) {
-      let q = supabase.from('foods').select('*').eq('source_dataset', dataset).eq('review_status', 'pending_review')
+      let q = supabase.from('foods')
+        .select('id,canonical_key,original_name,category,source_category,calories,protein,carbohydrates,fat,saturated_fat,monounsaturated_fat,polyunsaturated_fat,fiber,sugars,micronutrients,source,source_id,source_dataset,fdc_id,unknown_terms,translation_method,translation_confidence')
+        .eq('source_dataset', dataset).eq('review_status', 'pending_review')
         .eq('locked', false).order('id', { ascending: true }).limit(limit);
       if (afterId) q = q.gt('id', afterId);
       const { data, error } = await q;
