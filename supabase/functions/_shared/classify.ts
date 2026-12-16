@@ -28,7 +28,7 @@ export interface Classification {
   unknownTerms: string[];
 }
 
-export const CLASSIFIER_VERSION = 'glossary_v15';
+export const CLASSIFIER_VERSION = 'glossary_v16';
 
 // ---------------- Índice de cabezas ----------------
 interface HeadHit {
@@ -73,6 +73,20 @@ for (const h of HEADS) {
 }
 
 const headPrefixKeys = [...headIndex.keys()].sort((a, b) => b.length - a.length);
+
+const BRAND_PREFIXES = new Set([
+  'pillsbury', 'nabisco', 'glutino', 'schar', 'ocean spray',
+  'the coca-cola company', 'coca-cola', 'kraft', 'kraft foods',
+  "uncle ben's", 'uncle bens', 'chobani', 'nestle', 'abbott',
+  'cytosport', 'zevia', 'gerolsteiner brunnen gmbh & co. kg',
+  "mott's", 'motts', 'pepsico quaker', 'red bull', 'rockstar',
+  'snapple', 'v8 splash smoothies', 'v8 v-fusion juices',
+  'odwalla', 'unilever', 'fuze', 'powerade', 'amp', 'vault',
+  'bimbo bakeries usa', 'keebler', 'goya crackers', 'heinz',
+  'martha white foods', 'mckee baking', 'tinkyada', 'ancient harvest',
+  'de boles', 'oscar mayer', 'hormel always tender',
+]);
+
 
 // USDA a veces concatena cabeza y descriptor en el primer segmento
 // («lemon juice from concentrate»). Separar solo cuando hay una cabeza
@@ -125,6 +139,16 @@ function findHead(segs: string[]): HeadHit | undefined {
     if (specific) return { ...specific, consumed: specific.consumed + 1 };
   }
 
+
+  // Marcas conocidas pueden aparecer entre la familia genérica y el alimento.
+  // Solo se omiten si después se encuentra una cabeza explícita del glosario.
+  for (let offset = 0; offset < Math.min(3, segs.length - 1); offset++) {
+    const prefix = normalizeLookup(stripParens(segs[offset] ?? ''));
+    if (!BRAND_PREFIXES.has(prefix)) continue;
+    const brandedHit = findHead(segs.slice(offset + 1));
+    if (brandedHit) return { ...brandedHit, consumed: brandedHit.consumed + offset + 1 };
+  }
+
   const max = Math.min(5, segs.length);
   for (let n = max; n >= 1; n--) {
     const joined = segs.slice(0, n).join(', ');
@@ -143,7 +167,7 @@ function findHead(segs: string[]): HeadHit | undefined {
     'bread', 'rolls', 'pancakes', 'pastry', 'tortillas', 'sour cream',
     'cream cheese', 'cheese spread', 'ice cream', 'english muffins',
     'danish pastry', 'toaster pastries', 'wonton wrappers', 'chow mein', 'cinnamon rolls', 'cream puff', 'eclair',
-    'macaroni', 'fruit juice smoothie', 'pie crust',
+    'macaroni', 'fruit juice smoothie', 'pie crust', 'cranberry juice', 'orange juice', 'apple juice', 'grape juice', 'energy drink', 'water', 'coffee', 'tea', 'lemonade',
   ];
   // Marcas y nombres comerciales pueden ocupar segmentos iniciales antes de la cabeza real.
   for (let offset = 0; offset < Math.min(3, segs.length); offset++) {
