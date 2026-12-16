@@ -3387,6 +3387,19 @@ export const MODS: Record<string, ModDef> = {
   'white cranberry peach': N('de arándano blanco y durazno'),
   'includes foods for usda\'s food distribution program': IGN,
   'without calcium propionate(includes sourdough)': N('sin propionato de calcio, incluye masa madre'),
+  'evian': IGN,
+  'amp': IGN,
+  'vault': IGN,
+  'loaded cherry': N('sabor cereza'),
+  'charged citrus': N('sabor cítrico'),
+  'with corn syrup and/or sugar and low calorie sweetener': N('con jarabe de maíz y/o azúcar y edulcorante bajo en calorías'),
+  'frozen concentrate.': N('concentrado congelado'),
+  'fortified with vitamin d2 and e': N('fortificado con vitaminas D2 y E'),
+  'fresh pork': IGN,
+  'liver': P('hígado'),
+  'martha white\'s': IGN,
+  'krusteaz': IGN,
+  'brownberry': IGN,
 };
 
 // Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
