@@ -1780,8 +1780,6 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('whipped topping'), es: 'Cobertura batida', g: 'f', n: 's', cat: 'lacteos', sub: 'cremas y coberturas', defaultState: 'as_sold' }),
   H({ keys: keys('yeast extract spread'), es: 'Pasta de extracto de levadura', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'untables salados', defaultState: 'as_sold' }),
   H({ keys: keys('pumpkin and squash seeds', 'pumpkin and squash seed kernels'), es: 'Semillas de zapallo', g: 'f', n: 'p', cat: 'frutos_secos_semillas', sub: 'semillas', defaultState: 'raw', syn: ['pepitas'] }),
-  H({ keys: keys('coconut milk'), es: 'Leche de coco', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas vegetales', defaultState: 'as_sold' }),
-  H({ keys: keys('coconut cream'), es: 'Crema de coco', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas vegetales', defaultState: 'as_sold' }),
   H({ keys: keys('wasabi'), es: 'Wasabi', g: 'm', n: 's', cat: 'verduras', sub: 'raíces y condimentos', defaultState: 'raw' }),
   H({ keys: keys('fiddlehead ferns'), es: 'Brotes de helecho', g: 'm', n: 'p', cat: 'verduras', sub: 'brotes y hojas', defaultState: 'as_sold' }),
   H({ keys: keys('sesbania flower'), es: 'Flor de sesbania', g: 'f', n: 's', cat: 'verduras', sub: 'flores comestibles', defaultState: 'raw' }),
