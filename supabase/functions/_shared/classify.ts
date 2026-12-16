@@ -28,7 +28,7 @@ export interface Classification {
   unknownTerms: string[];
 }
 
-export const CLASSIFIER_VERSION = 'glossary_v14';
+export const CLASSIFIER_VERSION = 'glossary_v15';
 
 // ---------------- Índice de cabezas ----------------
 interface HeadHit {
@@ -80,6 +80,10 @@ const headPrefixKeys = [...headIndex.keys()].sort((a, b) => b.length - a.length)
 function splitLeadingHead(segs: string[]): string[] {
   if (!segs.length) return segs;
   const first = normalizeLookup(segs[0]);
+  // Si el segmento completo ya es una cabeza válida, no lo partimos por
+  // una cabeza más corta (p. ej. «water convolvulus» o «tomato and vegetable juice»).
+  const exact = headIndex.get(first) ?? headIndex.get(normalizeLookup(stripParens(first)));
+  if (exact) return segs;
   for (const key of headPrefixKeys) {
     if (first.startsWith(key + ' ')) {
       const remainder = first.slice(key.length).trim();
@@ -113,9 +117,11 @@ function findHead(segs: string[]): HeadHit | undefined {
     'beverages', 'nuts', 'seeds', 'mollusks', 'fungi', 'seaweed',
     'vegetables', 'fruits', 'fruit', 'cereals', 'grains', 'spices', 'herbs',
     'shellfish', 'fish products', 'dairy products', 'fish', 'meats',
+    // En SR Legacy estos términos describen la familia del producto, no la cabeza.
+    'bread', 'cake', 'cookies', 'crackers',
   ]);
   if (segs.length > 1 && genericPrefixes.has(stripParens(segs[0]).toLowerCase())) {
-    const specific = findHead(segs.slice(1));
+    const specific = findHead(splitLeadingHead(segs.slice(1)));
     if (specific) return { ...specific, consumed: specific.consumed + 1 };
   }
 
