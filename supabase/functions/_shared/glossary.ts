@@ -373,7 +373,7 @@ export const HEADS: HeadDef[] = [
       'saddle': { es: 'Lomo de conejo', g: 'm', n: 's' },
       'liver': { es: 'Hígado de conejo', g: 'm', n: 's' },
     } }),
-  H({ keys: keys('quail', 'quail, cooked, total edible'), es: 'Codorniz', g: 'f', n: 's', cat: 'carnes', sub: 'codorniz' }),
+  H({ keys: keys('quail'), es: 'Codorniz', g: 'f', n: 's', cat: 'aves', sub: 'aves' }),
   H({ keys: keys('goat'), es: 'Cabra', g: 'f', n: 's', cat: 'carnes', sub: 'cabra', syn: ['cabrito'],
     cuts: {
       'leg': { es: 'Pierna de cabra', g: 'f', n: 's' },
@@ -651,7 +651,7 @@ export const HEADS: HeadDef[] = [
   ...fruit(['watermelon'], 'Sandía', 'f', 'sandía'),
   ...fruit(['melons, cantaloupe', 'cantaloupe'], 'Melón cantalupo', 'm', 'melón'),
   ...fruit(['melons, honeydew', 'honeydew'], 'Melón verde (honeydew)', 'm', 'melón'),
-  ...fruit(['raisins'], 'Pasas de uva', 'f', 'pasas', ['uvas pasas', 'pasas']),
+  ...fruit(['raisins'], 'Pasas de uva', 'f', 'pasas', ['uvas pasas', 'pasas'], 'dried'),
   ...fruit(['prunes', 'prunes, dried'], 'Ciruelas pasas', 'f', 'ciruela', ['ciruelas secas']),
   ...fruit(['jackfruit'], 'Yaca', 'f', 'yaca', ['jaca']),
   ...fruit(['starfruit', 'carambola'], 'Carambola', 'f', 'carambola', ['fruta estrella']),
@@ -2074,10 +2074,23 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('wieners', 'beef franks'), es: 'Vienesas de vacuno', g: 'f', n: 'p', cat: 'embutidos', sub: 'salchichas', defaultState: 'as_sold' }),
   H({ keys: keys('canadian style bacon'), es: 'Tocino canadiense', g: 'm', n: 's', cat: 'embutidos', sub: 'tocino y panceta', defaultState: 'as_sold' }),
   H({ keys: keys('kraft cheez whiz pasteurized process cheese sauce'), es: 'Salsa de queso procesado pasteurizado', g: 'f', n: 's', cat: 'quesos', sub: 'salsas de queso', defaultState: 'as_sold' }),
+  H({ keys: keys('crab, alaska king, imitation, made from surimi'), es: 'Imitación de cangrejo real de Alaska', g: 'f', n: 's', cat: 'pescados_mariscos', sub: 'preparados de surimi', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('shrimp, mixed species, imitation, made from surimi'), es: 'Imitación de camarones', g: 'f', n: 's', cat: 'pescados_mariscos', sub: 'preparados de surimi', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('scallop, mixed species, imitation, made from surimi'), es: 'Imitación de ostiones', g: 'f', n: 's', cat: 'pescados_mariscos', sub: 'preparados de surimi', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('mackerel, salted'), es: 'Caballa salada', g: 'f', n: 's', cat: 'pescados_mariscos', sub: 'pescados salados', defaultState: 'as_sold' }),
+  H({ keys: keys('sardine, pacific, canned in tomato sauce'), es: 'Sardinas del Pacífico en salsa de tomate', g: 'f', n: 'p', cat: 'pescados_mariscos', sub: 'pescados en conserva', defaultState: 'canned_drained' }),
+  H({ keys: keys('pork loin filets'), es: 'Filetes de lomo de cerdo', g: 'm', n: 'p', cat: 'carnes', sub: 'cerdo y cortes', defaultState: 'as_sold' }),
+  H({ keys: keys('pork tenderloin'), es: 'Solomillo de cerdo', g: 'm', n: 's', cat: 'carnes', sub: 'cerdo y cortes', defaultState: 'as_sold' }),
+  H({ keys: keys('pickled pork hocks'), es: 'Codillos de cerdo encurtidos', g: 'm', n: 'p', cat: 'carnes', sub: 'cerdo y cortes', defaultState: 'pickled' }),
+  H({ keys: keys('beef, bologna'), es: 'Mortadela de vacuno', g: 'f', n: 's', cat: 'embutidos', sub: 'fiambres', defaultState: 'as_sold' }),
+  H({ keys: keys('beef, cured, luncheon meat, jellied'), es: 'Fiambre gelatinoso de vacuno', g: 'm', n: 's', cat: 'embutidos', sub: 'fiambres', defaultState: 'as_sold' }),
+  H({ keys: keys('beef, cured, pastrami'), es: 'Pastrami de vacuno', g: 'm', n: 's', cat: 'embutidos', sub: 'fiambres', defaultState: 'as_sold' }),
+  H({ keys: keys('turkey breast, low salt, prepackaged or deli, luncheon meat'), es: 'Fiambre de pechuga de pavo bajo en sal', g: 'm', n: 's', cat: 'embutidos', sub: 'fiambres de pavo', defaultState: 'as_sold' }),
+  H({ keys: keys('turkey, diced, light and dark meat, seasoned'), es: 'Pavo en cubos, carne clara y oscura, sazonado', g: 'm', n: 's', cat: 'aves', sub: 'pavo', defaultState: 'as_sold' }),
 ];
 
-function fruit(k: string[], es: string, g: Gender, sub: string, syn: string[] = []): HeadDef[] {
-  return [H({ keys: k, es, g, n: 's', cat: 'frutas', sub, syn })];
+function fruit(k: string[], es: string, g: Gender, sub: string, syn: string[] = [], defaultState?: StateCode): HeadDef[] {
+  return [H({ keys: k, es, g, n: 's', cat: 'frutas', sub, syn, defaultState })];
 }
 function veg(k: string[], es: string, g: Gender, sub: string, syn: string[] = [], n: Num = 's'): HeadDef[] {
   return [H({ keys: k, es, g, n, cat: 'verduras', sub, syn })];
