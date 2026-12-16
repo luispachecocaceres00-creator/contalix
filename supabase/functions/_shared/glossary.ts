@@ -2073,6 +2073,7 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('smokies sausage little cheese'), es: 'Salchichas Smokies con queso', g: 'f', n: 'p', cat: 'embutidos', sub: 'salchichas', defaultState: 'as_sold' }),
   H({ keys: keys('wieners', 'beef franks'), es: 'Vienesas de vacuno', g: 'f', n: 'p', cat: 'embutidos', sub: 'salchichas', defaultState: 'as_sold' }),
   H({ keys: keys('canadian style bacon'), es: 'Tocino canadiense', g: 'm', n: 's', cat: 'embutidos', sub: 'tocino y panceta', defaultState: 'as_sold' }),
+  H({ keys: keys('kraft cheez whiz pasteurized process cheese sauce'), es: 'Salsa de queso procesado pasteurizado', g: 'f', n: 's', cat: 'quesos', sub: 'salsas de queso', defaultState: 'as_sold' }),
 ];
 
 function fruit(k: string[], es: string, g: Gender, sub: string, syn: string[] = []): HeadDef[] {
