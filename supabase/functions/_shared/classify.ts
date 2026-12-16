@@ -214,6 +214,14 @@ function patternMod(seg: string): ModDef | undefined {
   if (m) return { kind: 'part', es: `${m[1]}% magra / ${m[2]}% grasa`, inv: true };
   m = seg.match(/^extra lean \(approximately (\d+(?:\.\d+)?)% fat\)$/);
   if (m) return { kind: 'variety', es: `extra magro, aproximadamente ${m[1]}% de grasa`, inv: true };
+  m = seg.match(/^\(?approximately\s*(\d+(?:\.\d+)?)%\s*fat\)?$/);
+  if (m) return { kind: 'note', es: `con aproximadamente ${m[1]}% de grasa`, inv: true };
+  m = seg.match(/^(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)%\s*fat$/);
+  if (m) return { kind: 'note', es: `con ${m[1]} a ${m[2]}% de grasa`, inv: true };
+  m = seg.match(/^\(?over\s*(\d+(?:\.\d+)?)%\)?$/);
+  if (m) return { kind: 'note', es: `con más de ${m[1]}%`, inv: true };
+  m = seg.match(/^\(?approx\.?\s*(\d+(?:\.\d+)?)%\)?$/);
+  if (m) return { kind: 'note', es: `con aproximadamente ${m[1]}%`, inv: true };
   m = seg.match(/^(\d+(?:\.\d+)?) grams protein per (\d+(?:\.\d+)?) ounce$/);
   if (m) return { kind: 'note', es: `${m[1]} gramos de proteína por ${m[2]} onzas`, inv: true };
   m = seg.match(/^trimmed to (\d+\/\d+|\d+|0)" fat$/);
