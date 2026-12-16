@@ -38,11 +38,11 @@ Deno.serve(async (req: Request) => {
     }
 
     const body = await req.json() as {
-      action?: 'import' | 'status' | 'reclassify';
+      action?: 'import' | 'status' | 'reclassify' | 'reclassify_all';
       limit?: number;
       afterId?: string | null;
       dataset?: string; dataType?: string; pageSize?: number; maxPages?: number;
-      maxPagesPerInvocation?: number; timeBudgetMs?: number; restart?: boolean;
+      maxPagesPerInvocation?: number; timeBudgetMs?: number; restart?: boolean; maxBatches?: number;
       resume?: boolean; dryRun?: boolean;
     };
     const action = body.action ?? 'import';
@@ -66,6 +66,67 @@ Deno.serve(async (req: Request) => {
         { error: 'Dataset no admitido. Usa foundation, sr_legacy o fndds.' },
         { status: 400, headers: corsHeaders },
       );
+    }
+
+    // Orquesta varias tandas aisladas desde una sola petición del usuario.
+    // Cada tanda se ejecuta en una invocación Edge independiente para conservar
+    // el límite de CPU por worker; el cursor evita repetir o saltar registros.
+    if (action === 'reclassify_all') {
+      const batchLimit = Math.min(Math.max(Number(body.limit) || 500, 1), 500);
+      const maxBatches = Math.min(Math.max(Number(body.maxBatches) || 12, 1), 12);
+      let afterId = body.afterId ?? null;
+      let examined = 0;
+      let promoted = 0;
+      let stillPending = 0;
+      let skippedNotPriority = 0;
+      let batches = 0;
+      let lastId: string | null = afterId;
+      let done = false;
+      const endpoint = `${supabaseUrl.replace(/\\/+$/, '')}/functions/v1/importar-usda`;
+
+      for (let batch = 0; batch < maxBatches; batch++) {
+        const previousId = afterId;
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': serviceRoleKey,
+            'Authorization': `Bearer ${serviceRoleKey}`,
+            'x-import-secret': importSecret,
+          },
+          body: JSON.stringify({
+            action: 'reclassify',
+            dataset: requestedDataset,
+            limit: batchLimit,
+            afterId,
+          }),
+        });
+        const result = await response.json();
+        if (!response.ok || result?.success !== true) {
+          throw new Error(`Falló la tanda interna ${batch + 1}: ${result?.error ?? response.statusText}`);
+        }
+
+        batches++;
+        examined += Number(result.examined ?? 0);
+        promoted += Number(result.promoted ?? 0);
+        stillPending += Number(result.stillPending ?? 0);
+        skippedNotPriority += Number(result.skippedNotPriority ?? 0);
+        lastId = result.lastId ?? previousId;
+        done = result.done === true;
+
+        if (done || !result.lastId || Number(result.examined ?? 0) === 0) break;
+        if (String(result.lastId) === String(previousId)) {
+          throw new Error('El cursor no avanzó; se detuvo el proceso para evitar un bucle.');
+        }
+        afterId = String(result.lastId);
+      }
+
+      return Response.json({
+        success: true,
+        status: done ? 'completed' : 'running',
+        examined, promoted, stillPending, skippedNotPriority,
+        lastId, done, batches,
+      }, { headers: corsHeaders });
     }
 
     if (action === 'reclassify') {
