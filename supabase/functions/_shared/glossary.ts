@@ -1774,7 +1774,7 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('cocktail mix'), es: 'Mezcla para cóctel sin alcohol', g: 'f', n: 's', cat: 'bebidas', sub: 'mezclas para bebidas', defaultState: 'as_sold' }),
   H({ keys: keys('whipped topping'), es: 'Cobertura batida', g: 'f', n: 's', cat: 'lacteos', sub: 'cremas y coberturas', defaultState: 'as_sold' }),
   H({ keys: keys('yeast extract spread'), es: 'Pasta de extracto de levadura', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'untables salados', defaultState: 'as_sold' }),
-  H({ keys: keys('pumpkin and squash seeds', 'pumpkin and squash seed kernels'), es: 'Semillas de zapallo', g: 'f', n: 'p', cat: 'frutos_secos_semillas', sub: 'semillas', defaultState: 'raw' }),
+  H({ keys: keys('pumpkin and squash seeds', 'pumpkin and squash seed kernels'), es: 'Semillas de zapallo', g: 'f', n: 'p', cat: 'frutos_secos_semillas', sub: 'semillas', defaultState: 'raw', syn: ['pepitas'] }),
   H({ keys: keys('coconut milk'), es: 'Leche de coco', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas vegetales', defaultState: 'as_sold' }),
   H({ keys: keys('coconut cream'), es: 'Crema de coco', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas vegetales', defaultState: 'as_sold' }),
   H({ keys: keys('wasabi'), es: 'Wasabi', g: 'm', n: 's', cat: 'verduras', sub: 'raíces y condimentos', defaultState: 'raw' }),
@@ -2012,6 +2012,7 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('horse mackerel'), es: 'Jurel', g: 'm', n: 's', cat: 'pescados_mariscos', sub: 'pescados', defaultState: 'raw' }),
   H({ keys: keys('watermelon seed kernels'), es: 'Semillas de sandía', g: 'f', n: 'p', cat: 'frutos_secos_semillas', sub: 'semillas', defaultState: 'raw' }),
   H({ keys: keys('celery seed'), es: 'Semillas de apio', g: 'f', n: 'p', cat: 'hierbas_especias', sub: 'semillas de especias', defaultState: 'as_sold' }),
+  H({ keys: keys('celery salt'), es: 'Sal de apio', g: 'f', n: 's', cat: 'hierbas_especias', sub: 'sales condimentadas', defaultState: 'as_sold' }),
   H({ keys: keys('egg substitute'), es: 'Sustituto de huevo', g: 'm', n: 's', cat: 'huevos', sub: 'sustitutos de huevo', defaultState: 'as_sold' }),
   H({ keys: keys('oolong tea'), es: 'Té oolong', g: 'm', n: 's', cat: 'bebidas', sub: 'té', defaultState: 'as_sold' }),
 ];
