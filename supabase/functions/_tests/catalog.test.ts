@@ -99,6 +99,29 @@ test('clasificador: pendientes cotidianos de frutas, verduras, bebidas y aceites
   }
 });
 
+test('clasificador: pendientes comunes adicionales del USDA', () => {
+  const descriptions = [
+    'Beef, ground, 93% lean meat /7% fat, patty, cooked, pan-broiled',
+    'Pork, fresh, blade, (chops), boneless, separable lean and fat, cooked, broiled',
+    'Sausage, pork, chorizo, link or ground, raw',
+    'Vinegar, cider',
+    'Vinegar, distilled',
+    'Vinegar, red wine',
+    'Butter oil, anhydrous',
+    'Milk, indian buffalo, fluid',
+    'Potato pancakes',
+    'Seeds, sesame butter, tahini, from raw and stone ground kernels',
+    'Fish, surimi',
+    'Mollusks, whelk, unspecified, cooked, moist heat',
+    'Yogurt, fruit, low fat, 11g protein/8 oz',
+  ];
+  for (const description of descriptions) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.length > 2, description);
+  }
+});
+
 test('clasificador: crudo ≠ cocido ≠ conserva (distinto estado y nombre)', () => {
   const raw = classifyUsda({ description: 'Lentils, raw' });
   const cooked = classifyUsda({ description: 'Lentils, mature seeds, cooked, boiled, without salt' });
