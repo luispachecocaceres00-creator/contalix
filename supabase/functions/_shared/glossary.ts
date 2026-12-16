@@ -2024,6 +2024,8 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('phyllo dough'), es: 'Masa filo', g: 'f', n: 's', cat: 'harinas_panaderia', sub: 'masas de repostería', defaultState: 'as_sold' }),
   H({ keys: keys('cran lemonade'), es: 'Bebida de arándano rojo y limonada', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas de fruta', defaultState: 'as_sold' }),
   H({ keys: keys('water with added vitamins and minerals'), es: 'Agua con vitaminas y minerales añadidos', g: 'f', n: 's', cat: 'bebidas', sub: 'aguas saborizadas', defaultState: 'as_sold' }),
+  H({ keys: keys('beverage mix', 'drink mix'), es: 'Mezcla para bebida', g: 'f', n: 's', cat: 'bebidas', sub: 'mezclas para bebidas', defaultState: 'as_sold' }),
+  H({ keys: keys('instant breakfast powder'), es: 'Mezcla instantánea para desayuno', g: 'f', n: 's', cat: 'bebidas', sub: 'mezclas para desayuno', defaultState: 'as_sold' }),
   H({ keys: keys('oolong tea'), es: 'Té oolong', g: 'm', n: 's', cat: 'bebidas', sub: 'té', defaultState: 'as_sold' }),
 ];
 
