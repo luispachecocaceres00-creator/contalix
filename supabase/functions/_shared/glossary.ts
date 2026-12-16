@@ -3038,16 +3038,16 @@ export const MODS: Record<string, ModDef> = {
   'with olive oil': N('con aceite de oliva'), 'without fat': N('sin grasa')
   'pancreas': P('páncreas'), 'chitterlings': P('tripas'), 'brains': P('sesos'),
   'potherb': N('verdura de hoja para cocinar'), 'dishcloth (towelgourd)': V('lufa comestible'),
-  'and turnips': N('y nabos'), 'leafy tips': N('brotes tiernos'),
+  'and turnips': N('y nabos'),
   'pan dulce': N('pan dulce'), 'sweet yeast bread': N('de masa dulce con levadura'),
   'fortified with vitamins c': N('fortificado con vitamina C'),
   'b2': N('vitamina B2'), 'b3': N('vitamina B3'), 'b6': N('vitamina B6'), 'b12': N('vitamina B12'), 'd2': N('vitamina D2'),
   'dessert bar': N('en barra de postre'), 'omelet': N('en tortilla'), 'hard type': N('de tipo duro'),
-  'flavors not chocolate': N('de sabores distintos del chocolate'), 'flavors other than chocolate': N('de sabores distintos del chocolate'),
-  'cone': N('en cono'), '2%fat': N('con 2 % de grasa'), 'coconut blend': N('mezcla con coco'), 'lemon blend': N('mezcla con limón'), 'key lime blend': N('mezcla con lima'),
+  'flavors not chocolate': N('de sabores distintos del chocolate'),
+  '2%fat': N('con 2 % de grasa'), 'coconut blend': N('mezcla con coco'), 'lemon blend': N('mezcla con limón'), 'key lime blend': N('mezcla con lima'),
   'calcium reduced': N('con calcio reducido'), 'producer': IGN,
   '1.5 ounce prepared with 1/2 cup milk': N('preparado con media taza de leche por cada 1,5 onzas de polvo'),
-  'the coca-cola company': IGN, 'monster': IGN, 'gamesa sabrosas': IGN, 'la moderna rikis cream crackers': IGN,
+  'monster': IGN, 'gamesa sabrosas': IGN, 'la moderna rikis cream crackers': IGN,
   'natreon canola': IGN, 'benecol light spread': IGN, 'pam cooking spray': IGN, 'canola harvest soft spread': IGN,
 };
 
