@@ -81,7 +81,7 @@ const BRAND_PREFIXES = new Set([
   'cytosport', 'zevia', 'gerolsteiner brunnen gmbh & co. kg',
   "mott's", 'motts', 'pepsico quaker', 'red bull', 'rockstar',
   'snapple', 'v8 splash smoothies', 'v8 v-fusion juices',
-  'odwalla', 'unilever', 'fuze', 'powerade', 'amp', 'vault', 'minute maid', 'sprite',
+  'odwalla', 'unilever', 'fuze', 'powerade', 'amp', 'vault', 'minute maid', 'sprite', 'ovaltine', 'continental mills', 'george weston bakeries',
   'bimbo bakeries usa', 'keebler', 'goya crackers', 'heinz',
   'martha white foods', 'mckee baking', 'tinkyada', 'ancient harvest',
   'de boles', 'oscar mayer', 'hormel always tender',
@@ -168,7 +168,7 @@ function findHead(segs: string[]): HeadHit | undefined {
     'bread', 'rolls', 'pancakes', 'pastry', 'tortillas', 'sour cream',
     'cream cheese', 'cheese spread', 'ice cream', 'english muffins',
     'danish pastry', 'toaster pastries', 'wonton wrappers', 'chow mein', 'cinnamon rolls', 'cream puff', 'eclair',
-    'macaroni', 'fruit juice smoothie', 'pie crust', 'cranberry juice', 'orange juice', 'apple juice', 'grape juice', 'energy drink', 'beverage mix', 'drink mix', 'instant breakfast powder', 'water', 'coffee', 'tea', 'lemonade', 'ginger ale', 'club soda', 'cola', 'root beer', 'limeade', 'chocolate-flavored soda',
+    'macaroni', 'fruit juice smoothie', 'pie crust', 'cranberry juice', 'orange juice', 'apple juice', 'grape juice', 'energy drink', 'beverage mix', 'drink mix', 'instant breakfast powder', 'water', 'coffee', 'tea', 'lemonade', 'ginger ale', 'club soda', 'cola', 'root beer', 'limeade', 'chocolate-flavored soda', 'wafers', 'biscuit mix', 'brownie mix', 'muffin mix', 'stuffing mix', 'french loaf', 'cookie crumb topping', 'cookie cakes', 'malt powder', 'gatorade',
   ];
   // Marcas y nombres comerciales pueden ocupar segmentos iniciales antes de la cabeza real.
   for (let offset = 0; offset < Math.min(3, segs.length); offset++) {
