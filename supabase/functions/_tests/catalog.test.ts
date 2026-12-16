@@ -186,6 +186,32 @@ test('clasificador: pendientes adicionales de bebidas, carnes, frutas y verduras
   }
 });
 
+test('clasificador: estados y variantes explícitas de pescados, frutas y carnes', () => {
+  const descriptions = [
+    'Crustaceans, crab, alaska king, imitation, made from surimi',
+    'Crustaceans, shrimp, mixed species, imitation, made from surimi',
+    'Mollusks, scallop, mixed species, imitation, made from surimi',
+    'Fish, mackerel, salted',
+    'Fish, sardine, Pacific, canned in tomato sauce, drained solids with bone',
+    'Raisins, dark, seedless (Includes foods for USDA\'s Food Distribution Program)',
+    'HORMEL ALWAYS TENDER, Pork Loin Filets, Lemon Garlic-Flavored',
+    'HORMEL ALWAYS TENDER, Pork Tenderloin, Peppercorn-Flavored',
+    'HORMEL ALWAYS TENDER, Pork Tenderloin, Teriyaki-Flavored',
+    'Pork, pickled pork hocks',
+    'Beef, bologna, reduced sodium',
+    'Beef, cured, luncheon meat, jellied',
+    'Beef, cured, pastrami',
+    'Turkey breast, low salt, prepackaged or deli, luncheon meat',
+    'Quail, cooked, total edible',
+    'Turkey, diced, light and dark meat, seasoned',
+  ];
+  for (const description of descriptions) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.length > 2, description);
+  }
+});
+
 test('clasificador: crudo ≠ cocido ≠ conserva (distinto estado y nombre)', () => {
   const raw = classifyUsda({ description: 'Lentils, raw' });
   const cooked = classifyUsda({ description: 'Lentils, mature seeds, cooked, boiled, without salt' });
