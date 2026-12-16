@@ -283,7 +283,7 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   // Nunca reclasificar legumbres ni productos vegetales que imitan carne.
   // Algunas legumbres aparecen en USDA dentro de "Vegetables and Vegetable Products",
   // por lo que la categoría de origen por sí sola no basta para protegerlas.
-  const legumeName = /\b(beans?|peas?|lentils?|chickpeas?|garbanzos?|cowpeas?|pigeonpeas?|mothbeans?|lima beans?|peanuts?|alfalfa|soybeans?|soya beans?|edamame|tofu|tempeh|catjang|black turtle|royal red)\b/i;
+  const legumeName = /\b(beans?|peas?|lentils?|chickpeas?|garbanzos?|cowpeas?|pigeonpeas?|mothbeans?|lima beans?|limas?|succotash|peanuts?|alfalfa|soybeans?|soya beans?|edamame|tofu|tempeh|catjang|black turtle|royal red)\b/i;
   if (category === 'legumbres' || sourceCategory.includes('legume') ||
       legumeName.test(original) || /\bmeatless\b/i.test(original)) return false;
   if (!EVERYDAY_CATEGORIES.has(category) && !EVERYDAY_CATEGORIES.has(sourcePriority)) return false;
