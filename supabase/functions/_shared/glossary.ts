@@ -975,7 +975,7 @@ export const HEADS: HeadDef[] = [
     subs: {
       'olive': { es: 'oliva' }, 'olive, salad or cooking': { es: 'oliva' }, 'canola': { es: 'canola' },
       'corn': { es: 'maíz' }, 'corn, industrial and retail, all purpose salad or cooking': { es: 'maíz' },
-      'soybean': { es: 'soya' }, 'soybean, salad or cooking': { es: 'soya' }, 'coconut': { es: 'coco' },
+      'soybean': { es: 'soya' }, 'soybean, salad or cooking': { es: 'soya' }, 'vegetable, soybean': { es: 'soya' }, 'coconut': { es: 'coco' },
       'palm': { es: 'palma' }, 'peanut': { es: 'maní' }, 'peanut, salad or cooking': { es: 'maní' },
       'sesame, salad or cooking': { es: 'sésamo' }, 'safflower, salad or cooking, high oleic (primary safflower oil of commerce)': { es: 'cártamo alto oleico' },
       'cottonseed, salad or cooking': { es: 'semilla de algodón' }, 'walnut': { es: 'nuez' }, 'avocado': { es: 'palta' },
