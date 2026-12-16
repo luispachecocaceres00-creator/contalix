@@ -3307,9 +3307,12 @@ export const MODS: Record<string, ModDef> = {
   'distilled': V('destilado'),
   'red wine': V('de vino tinto'),
   'chorizo': N('tipo chorizo'),
-  'salt pork': IGN,
+  'salt pork': N('tipo panceta salada'),
   'leaf fat': P('grasa de hoja'),
   'petite tender': P('filete pequeño de paleta'),
+  '(chops)': P('chuletas'),
+  'sugar free oatmeal': N('de avena sin azúcar'),
+  'and red and green peppers': N('con pimientos rojos y verdes'),
 };
 
 // Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
