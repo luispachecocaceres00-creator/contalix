@@ -85,7 +85,7 @@ const BRAND_PREFIXES = new Set([
   'bimbo bakeries usa', 'keebler', 'goya crackers', 'heinz',
   'martha white foods', 'mckee baking', 'tinkyada', 'ancient harvest',
   'de boles', 'oscar mayer', 'hormel always tender',
-]);
+].map(normalizeLookup));
 
 
 // USDA a veces concatena cabeza y descriptor en el primer segmento
@@ -174,8 +174,9 @@ function findHead(segs: string[]): HeadHit | undefined {
   for (let offset = 0; offset < Math.min(3, segs.length); offset++) {
     const candidate = stripParens(segs[offset] ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
     for (const key of safeSuffixHeads) {
-      const head = headIndex.get(key);
-      if (head && (candidate === key || candidate.endsWith(' ' + key))) {
+      const normalizedKey = normalizeLookup(key);
+      const head = headIndex.get(key) ?? headIndex.get(normalizedKey);
+      if (head && (candidate === normalizedKey || candidate.endsWith(' ' + normalizedKey))) {
         return { head, consumed: offset + 1 };
       }
     }
