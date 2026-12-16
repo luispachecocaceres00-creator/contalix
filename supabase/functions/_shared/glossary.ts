@@ -2045,7 +2045,6 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('gatorade'), es: 'Bebida isotónica', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas deportivas', defaultState: 'as_sold' }),
   H({ keys: keys('peach mango'), es: 'Bebida de durazno y mango', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas de fruta', defaultState: 'as_sold' }),
   H({ keys: keys('strawberry banana'), es: 'Bebida de frutilla y plátano', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas de fruta', defaultState: 'as_sold' }),
-  H({ keys: keys('tropical'), es: 'Bebida tropical', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas de fruta', defaultState: 'as_sold' }),
   H({ keys: keys('biscuit mix'), es: 'Mezcla para biscuits', g: 'f', n: 's', cat: 'harinas_panaderia', sub: 'mezclas para hornear', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('brownie mix'), es: 'Mezcla para brownies', g: 'f', n: 's', cat: 'harinas_panaderia', sub: 'mezclas para hornear', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('muffin mix'), es: 'Mezcla para muffins', g: 'f', n: 's', cat: 'harinas_panaderia', sub: 'mezclas para hornear', type: 'ingredient', defaultState: 'as_sold' }),
