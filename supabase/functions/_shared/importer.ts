@@ -274,7 +274,11 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
     /spices and herbs/.test(sourceCategory) ? 'salsas_condimentos' : '';
 
   // Nunca reclasificar legumbres ni productos vegetales que imitan carne.
-  if (category === 'legumbres' || sourceCategory.includes('legume') || /\bmeatless\b/i.test(original)) return false;
+  // Algunas legumbres aparecen en USDA dentro de "Vegetables and Vegetable Products",
+  // por lo que la categoría de origen por sí sola no basta para protegerlas.
+  const legumeName = /\b(beans?|peas?|lentils?|chickpeas?|garbanzos?|cowpeas?|pigeonpeas?|mothbeans?|lima beans?|soybeans?|soya beans?|edamame|tofu|tempeh|catjang|black turtle|royal red)\b/i;
+  if (category === 'legumbres' || sourceCategory.includes('legume') ||
+      legumeName.test(original) || /\bmeatless\b/i.test(original)) return false;
   if (!EVERYDAY_CATEGORIES.has(category) && !EVERYDAY_CATEGORIES.has(sourcePriority)) return false;
   if (/\bgame meat\b/i.test(original)) return false;
   return !NON_EVERYDAY_PATTERNS.some((pattern) => pattern.test(original));
