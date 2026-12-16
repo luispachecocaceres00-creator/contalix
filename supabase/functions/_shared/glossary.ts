@@ -1407,7 +1407,7 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('cake'), es: 'Pastel', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'pasteles', defaultState: 'as_sold', syn: ['tarta', 'bizcocho'] }),
   H({ keys: keys('brownie'), es: 'Brownie', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'pasteles', defaultState: 'as_sold' }),
   H({ keys: keys('doughnut'), es: 'Dona', g: 'f', n: 's', cat: 'dulces_snacks', sub: 'bollería', defaultState: 'as_sold', syn: ['rosquilla', 'donut'] }),
-  H({ keys: keys('muffin'), es: 'Muffin', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'bollería', defaultState: 'as_sold', syn: ['magdalena'] }),
+  H({ keys: keys('muffin', 'muffins'), es: 'Muffin', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'bollería', defaultState: 'as_sold', syn: ['magdalena'] }),
   H({ keys: keys('ice cream'), es: 'Helado', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'helados', defaultState: 'as_sold' }),
   H({ keys: keys('popsicle'), es: 'Paleta helada', g: 'f', n: 's', cat: 'dulces_snacks', sub: 'helados', defaultState: 'as_sold', syn: ['polo', 'helado de palito'] }),
   H({ keys: keys('pudding'), es: 'Pudín', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'postres', defaultState: 'as_sold', syn: ['budín'] }),
@@ -1664,8 +1664,6 @@ export const HEADS: HeadDef[] = [
   // ---------------- Ampliaciones SR Legacy: frutas y bebidas ----------------
   H({ keys: keys('abiyuch'), es: 'Abiyuch', g: 'm', n: 's', cat: 'frutas', sub: 'frutas tropicales', type: 'ingredient', defaultState: 'raw' }),
   H({ keys: keys('acerola juice'), es: 'Jugo de acerola', g: 'm', n: 's', cat: 'bebidas', sub: 'jugos', type: 'ingredient', defaultState: 'as_sold', syn: ['jugo de cereza de Barbados'] }),
-  H({ keys: keys('tea'), es: 'Té', g: 'm', n: 's', cat: 'bebidas', sub: 'té', type: 'ingredient', defaultState: 'as_sold' }),
-  H({ keys: keys('muffin', 'muffins'), es: 'Muffin', g: 'm', n: 's', cat: 'cereales', sub: 'productos de panadería', type: 'prepared_food', defaultState: 'as_sold', syn: ['queque individual'] }),
 
 
   // Cabezas genéricas SR Legacy: se mantienen después de las claves específicas.
@@ -1698,12 +1696,16 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('kielbasa'), es: 'Salchicha kielbasa', g: 'f', n: 's', cat: 'carnes', sub: 'embutidos', type: 'prepared_food', defaultState: 'as_sold', syn: ['salchicha polaca'] }),
   H({ keys: keys('bratwurst'), es: 'Salchicha bratwurst', g: 'f', n: 's', cat: 'carnes', sub: 'embutidos', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('oyster'), es: 'Ostra', g: 'f', n: 's', cat: 'pescados_mariscos', sub: 'moluscos', defaultState: 'as_sold' }),
-  H({ keys: keys('chestnuts'), es: 'Castañas', g: 'f', n: 'p', cat: 'frutos_secos_semillas', sub: 'frutos secos', defaultState: 'as_sold' }),
-  H({ keys: keys('mixed nuts'), es: 'Frutos secos mixtos', g: 'm', n: 'p', cat: 'frutos_secos_semillas', sub: 'mezclas de frutos secos', defaultState: 'as_sold' }),
-  H({ keys: keys('coconut meat'), es: 'Pulpa de coco', g: 'f', n: 's', cat: 'frutas', sub: 'coco', defaultState: 'as_sold' }),
   H({ keys: keys('balsam-pear'), es: 'Melón amargo', g: 'm', n: 's', cat: 'verduras', sub: 'hortalizas', defaultState: 'as_sold', syn: ['cundeamor'] }),
   H({ keys: keys('gourd'), es: 'Calabaza', g: 'f', n: 's', cat: 'verduras', sub: 'zapallos y calabazas', defaultState: 'as_sold' }),
   H({ keys: keys('tomato products'), es: 'Productos de tomate', g: 'm', n: 'p', cat: 'verduras', sub: 'tomate y derivados', defaultState: 'as_sold' }),
+  H({ keys: keys('sweet rolls'), es: 'Panecillos dulces', g: 'm', n: 'p', cat: 'dulces_snacks', sub: 'bollería', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('toaster pastries'), es: 'Pastelitos para tostadora', g: 'm', n: 'p', cat: 'dulces_snacks', sub: 'bollería envasada', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('luncheon meat'), es: 'Fiambre', g: 'm', n: 's', cat: 'embutidos', sub: 'fiambres', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('pate'), es: 'Paté', g: 'm', n: 's', cat: 'embutidos', sub: 'patés', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('peas and carrots'), es: 'Arvejas con zanahorias', g: 'f', n: 'p', cat: 'verduras', sub: 'mezclas de verduras', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('cheese food'), es: 'Producto de queso procesado', g: 'm', n: 's', cat: 'quesos', sub: 'quesos procesados', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('sweetbread'), es: 'Molleja', g: 'f', n: 's', cat: 'carnes', sub: 'vísceras', defaultState: 'raw' }),
   H({ keys: keys('pancreas'), es: 'Páncreas', g: 'm', n: 's', cat: 'carnes', sub: 'vísceras', defaultState: 'raw' }),
 ];
 
