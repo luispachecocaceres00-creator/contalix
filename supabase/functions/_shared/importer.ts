@@ -247,7 +247,7 @@ const NON_EVERYDAY_PATTERNS = [
   /\balcoholic beverages?\b/i, /\bwine, table\b/i, /\bbeer\b/i,
   /\b(distilled|liqueur|proof|hard cider|malt liquor)\b/i,
   /\bwagyu\b/i, /aust\. marble score/i,
-  /food distribution program/i, /infant formula|baby food/i,
+  /infant formula|baby food/i,
   /\bindustrial\b/i, /\bcarcass\b|external fat|seam fat/i,
   /mechanically deboned|mechanically separated|foie gras/i,
   /\b(ruffed grouse|grouse|dove|canada goose|turtle|jellyfish)\b/i,
