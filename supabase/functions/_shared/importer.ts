@@ -255,6 +255,7 @@ const NON_EVERYDAY_PATTERNS = [
   /\b(fish sticks|salmon nuggets|gefiltefish|caviar|shark|protein supplement)\b/i,
   /\b(nutritional supplement|meal replacement|ensure( plus)?|boost nutritional drink|slimfast|muscle milk|whey protein powder|protein powder|protein supplement|nutritional shake)\b/i,
   /\b(emu|ostrich)\b/i,
+  /\bmanufacturing beef\b/i,
 ];
 function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   const category = String(row.category ?? '').toLowerCase();
