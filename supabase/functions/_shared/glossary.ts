@@ -3366,6 +3366,15 @@ export const MODS: Record<string, ModDef> = {
   'contains wheat flour and rice flour': N('con harina de trigo y harina de arroz'),
   'g2': N('versión G2'),
   'g performance o 2': N('fórmula G Performance O2'),
+  'without added calcium': N('sin calcio añadido'),
+  'wafer-type': V('tipo barquillo'),
+  'sour cream': N('con crema ácida'),
+  'with potassium and sodium': N('con potasio y sodio añadidos'),
+  'light cranberry': N('de arándano rojo ligero'),
+  'cranberry and raspberry': N('de arándano rojo y frambuesa'),
+  'concord grape': N('de uva Concord'),
+  'ruby red': V('rojo intenso'),
+  'white cranberry peach': N('de arándano blanco y durazno'),
 };
 
 // Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
