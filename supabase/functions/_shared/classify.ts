@@ -28,7 +28,7 @@ export interface Classification {
   unknownTerms: string[];
 }
 
-export const CLASSIFIER_VERSION = 'glossary_v23';
+export const CLASSIFIER_VERSION = 'glossary_v24';
 
 // ---------------- Índice de cabezas ----------------
 interface HeadHit {
