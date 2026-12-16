@@ -81,7 +81,7 @@ const BRAND_PREFIXES = new Set([
   'cytosport', 'zevia', 'gerolsteiner brunnen gmbh & co. kg',
   "mott's", 'motts', 'pepsico quaker', 'red bull', 'rockstar',
   'snapple', 'v8 splash smoothies', 'v8 v-fusion juices',
-  'odwalla', 'unilever', 'fuze', 'powerade', 'amp', 'vault',
+  'odwalla', 'unilever', 'fuze', 'powerade', 'amp', 'vault', 'minute maid',
   'bimbo bakeries usa', 'keebler', 'goya crackers', 'heinz',
   'martha white foods', 'mckee baking', 'tinkyada', 'ancient harvest',
   'de boles', 'oscar mayer', 'hormel always tender',
@@ -145,7 +145,8 @@ function findHead(segs: string[]): HeadHit | undefined {
   for (let offset = 0; offset < Math.min(3, segs.length - 1); offset++) {
     const prefix = normalizeLookup(stripParens(segs[offset] ?? ''));
     if (!BRAND_PREFIXES.has(prefix)) continue;
-    const brandedHit = findHead(segs.slice(offset + 1));
+    const brandedSegments = splitLeadingHead(segs.slice(offset + 1));
+    const brandedHit = findHead(brandedSegments);
     if (brandedHit) return { ...brandedHit, consumed: brandedHit.consumed + offset + 1 };
   }
 
