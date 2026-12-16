@@ -81,7 +81,7 @@ const BRAND_PREFIXES = new Set([
   'cytosport', 'zevia', 'gerolsteiner brunnen gmbh & co. kg',
   "mott's", 'motts', 'pepsico quaker', 'red bull', 'rockstar',
   'snapple', 'v8 splash smoothies', 'v8 v-fusion juices',
-  'odwalla', 'unilever', 'fuze', 'powerade', 'amp', 'vault', 'minute maid',
+  'odwalla', 'unilever', 'fuze', 'powerade', 'amp', 'vault', 'minute maid', 'sprite',
   'bimbo bakeries usa', 'keebler', 'goya crackers', 'heinz',
   'martha white foods', 'mckee baking', 'tinkyada', 'ancient harvest',
   'de boles', 'oscar mayer', 'hormel always tender',
@@ -132,7 +132,7 @@ function findHead(segs: string[]): HeadHit | undefined {
     'vegetables', 'fruits', 'fruit', 'cereals', 'grains', 'spices', 'herbs',
     'shellfish', 'fish products', 'dairy products', 'fish', 'meats',
     // En SR Legacy estos términos describen la familia del producto, no la cabeza.
-    'bread', 'cookies', 'crackers',
+    'bread', 'cookies', 'crackers', 'carbonated',
   ]);
   if (segs.length > 1 && genericPrefixes.has(stripParens(segs[0]).toLowerCase())) {
     const specific = findHead(splitLeadingHead(segs.slice(1)));
