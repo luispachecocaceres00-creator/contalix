@@ -3415,6 +3415,9 @@ export const MODS: Record<string, ModDef> = {
   'krusteaz': IGN,
   'brownberry': IGN,
   'paste': N('en pasta concentrada'),
+  'lemon garlic-flavored': N('sabor limón y ajo'),
+  'peppercorn-flavored': N('sabor pimienta en grano'),
+  'teriyaki-flavored': N('sabor teriyaki'),
 };
 
 // Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
