@@ -887,7 +887,7 @@ export const HEADS: HeadDef[] = [
 
   H({
     keys: keys('mushrooms', 'mushroom'), es: 'Champiñones', g: 'm', n: 'p', cat: 'hongos', sub: 'hongos',
-    syn: ['hongos', 'setas', 'champiñón'], subMode: 'adj', subRequired: true,
+    syn: ['hongos', 'setas', 'champiñón'], subMode: 'adj', subRequired: false, defaultState: 'raw',
     subs: {
       'white': { es: 'blanco' }, 'brown, italian, or crimini': { es: 'marrón (cremini)' },
       'portabella': { es: 'portobello' }, 'shiitake': { es: 'shiitake' }, 'oyster': { es: 'ostra (orellana)' },
