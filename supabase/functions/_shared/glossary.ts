@@ -2184,7 +2184,7 @@ export const MODS: Record<string, ModDef> = {
   'part skim': V('parcialmente descremado'), 'low moisture': V('de baja humedad', true),
   'all-purpose': V('todo uso', true), 'whole-wheat': V('integral', true), 'whole-grain': V('integral', true), 'rye': V('de centeno', true),
   'multigrain': V('multigrano', true),  'old fashioned': V('tradicional', true), 'pearled': V('perlado'),
-  'farmed': N('de criadero'), 'atlantic': N('del Atlántico'), 'pacific': N('del Pacífico'), 
+  'farmed': IGN, 'atlantic': N('del Atlántico'), 'pacific': N('del Pacífico'), 
   'rainbow': V('arcoíris'), 'english': V('inglés'), 'italian': V('italiano'),
   'fuji': V('Fuji', true), 'gala': V('Gala', true), 'granny smith': V('Granny Smith', true), 'golden delicious': V('Golden Delicious', true),
   'red delicious': V('Red Delicious', true), 'honeycrisp': V('Honeycrisp', true), 'basmati': V('basmati', true), 'jasmine': V('jazmín', true),
