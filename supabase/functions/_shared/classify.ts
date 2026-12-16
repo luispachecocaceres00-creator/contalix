@@ -210,7 +210,7 @@ const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 function patternMod(seg: string): ModDef | undefined {
   let m = seg.match(/^(\d+(?:\.\d+)?)% milkfat$/);
   if (m) return { kind: 'note', es: `${m[1]}% de grasa láctea`, inv: true };
-  m = seg.match(/^(\d+)% lean(?: meat)? \/ (\d+)% fat$/);
+  m = seg.match(/^(\d+)% lean(?: meat)?\s*\/\s*(\d+)% fat$/);
   if (m) return { kind: 'part', es: `${m[1]}% magra / ${m[2]}% grasa`, inv: true };
   m = seg.match(/^extra lean \(approximately (\d+(?:\.\d+)?)% fat\)$/);
   if (m) return { kind: 'variety', es: `extra magro, aproximadamente ${m[1]}% de grasa`, inv: true };
@@ -224,7 +224,9 @@ function patternMod(seg: string): ModDef | undefined {
   if (m) return { kind: 'note', es: `con aproximadamente ${m[1]}%`, inv: true };
   m = seg.match(/^(\d+(?:\.\d+)?) grams protein per (\d+(?:\.\d+)?) ounce$/);
   if (m) return { kind: 'note', es: `${m[1]} gramos de proteína por ${m[2]} onzas`, inv: true };
-  m = seg.match(/^trimmed to (\d+\/\d+|\d+|0)" fat$/);
+  m = seg.match(/^(\d+(?:\.\d+)?)\s*g\s*protein\s*\/\s*(\d+(?:\.\d+)?)\s*oz$/);
+  if (m) return { kind: 'note', es: `${m[1]} gramos de proteína por ${m[2]} onzas`, inv: true };
+  m = seg.match(/^trimmed to (\d+\/\d+|\d+|0)"\s*fat$/);
   if (m) return { kind: 'part', es: `grasa recortada a ${m[1]}"`, inv: true };
   m = seg.match(/^(\d+)% fat$/);
   if (m) return { kind: 'note', es: `${m[1]}% de grasa`, inv: true };
