@@ -317,7 +317,18 @@ export async function runReclassify(
     } else {
       stillPending++;
       const currentUnknown = cls.unknownTerms.length ? cls.unknownTerms : [cls.reason ?? 'control_calidad_nutricional'];
-      diagnostics.push({ id: String(r.id), unknown_terms: q.ok ? currentUnknown : [...currentUnknown, 'control_calidad_nutricional'], translation_method: cls.method, translation_confidence: cls.confidence });
+      const nextUnknown = q.ok ? currentUnknown : [...currentUnknown, 'control_calidad_nutricional'];
+      const previousUnknown = Array.isArray(r.unknown_terms) ? r.unknown_terms : [];
+      const diagnosticsChanged =
+        JSON.stringify(previousUnknown) !== JSON.stringify(nextUnknown) ||
+        r.translation_method !== cls.method ||
+        Number(r.translation_confidence) !== cls.confidence;
+      if (diagnosticsChanged) {
+        diagnostics.push({
+          id: String(r.id), unknown_terms: nextUnknown,
+          translation_method: cls.method, translation_confidence: cls.confidence,
+        });
+      }
     }
   }
   let promoted = 0;
