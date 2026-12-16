@@ -28,7 +28,7 @@ export interface Classification {
   unknownTerms: string[];
 }
 
-export const CLASSIFIER_VERSION = 'glossary_v13';
+export const CLASSIFIER_VERSION = 'glossary_v14';
 
 // ---------------- Índice de cabezas ----------------
 interface HeadHit {
@@ -136,7 +136,7 @@ function findHead(segs: string[]): HeadHit | undefined {
     'noodles', 'tofu', 'soymilk', 'soy milk', 'juice drinks', 'juice drink',
     'bread', 'rolls', 'pancakes', 'pastry', 'tortillas', 'sour cream',
     'cream cheese', 'cheese spread', 'ice cream', 'english muffins',
-    'danish pastry', 'toaster pastries', 'wonton wrappers', 'chow mein',
+    'danish pastry', 'toaster pastries', 'wonton wrappers', 'chow mein', 'cinnamon rolls', 'cream puff', 'eclair',
     'macaroni', 'fruit juice smoothie', 'pie crust',
   ];
   // Marcas y nombres comerciales pueden ocupar segmentos iniciales antes de la cabeza real.
