@@ -28,7 +28,7 @@ export interface Classification {
   unknownTerms: string[];
 }
 
-export const CLASSIFIER_VERSION = 'glossary_v7';
+export const CLASSIFIER_VERSION = 'glossary_v8';
 
 // ---------------- Índice de cabezas ----------------
 interface HeadHit {
@@ -134,6 +134,10 @@ function findHead(segs: string[]): HeadHit | undefined {
     'biscuits', 'waffles', 'waffle', 'cookies', 'cookie', 'crackers',
     'doughnuts', 'muffins', 'muffin', 'sausage', 'bologna', 'salami',
     'noodles', 'tofu', 'soymilk', 'soy milk', 'juice drinks', 'juice drink',
+    'bread', 'rolls', 'pancakes', 'pastry', 'tortillas', 'sour cream',
+    'cream cheese', 'cheese spread', 'ice cream', 'english muffins',
+    'danish pastry', 'toaster pastries', 'wonton wrappers', 'chow mein',
+    'macaroni', 'fruit juice smoothie', 'pie crust',
   ];
   // Marcas y nombres comerciales pueden ocupar segmentos iniciales antes de la cabeza real.
   for (let offset = 0; offset < Math.min(3, segs.length); offset++) {
