@@ -3210,7 +3210,6 @@ export const MODS: Record<string, ModDef> = {
   'spiced': N('especiado'),
   'high vitamin c and added thiamin': N('con alto contenido de vitamina C y tiamina añadida'),
   'with high vitamin c with other added vitamins': N('con alto contenido de vitamina C y otras vitaminas añadidas'),
-  'greater than 3% fruit juice': N('con más de 3 % de jugo de fruta'),
   'berry boost': N('sabor frutos rojos'),
   'green goodness': N('mezcla verde'),
   'blue machine': N('mezcla de frutas'),
