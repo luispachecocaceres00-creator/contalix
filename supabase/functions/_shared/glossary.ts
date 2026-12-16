@@ -3035,7 +3035,7 @@ export const MODS: Record<string, ModDef> = {
   'butter spread': V('untable de mantequilla'),
   'high stability': V('de alta estabilidad'), 'multipurpose': V('multiuso'), 'non trans': N('sin grasas trans'),
   'low calorie or diet': V('bajo en calorías o dietético'), 'for flaky pastries': N('para masas hojaldradas'),
-  'with olive oil': N('con aceite de oliva'), 'without fat': N('sin grasa')
+  'with olive oil': N('con aceite de oliva'), 'without fat': N('sin grasa'),
   'pancreas': P('páncreas'), 'chitterlings': P('tripas'), 'brains': P('sesos'),
   'potherb': N('verdura de hoja para cocinar'), 'dishcloth (towelgourd)': V('lufa comestible'),
   'and turnips': N('y nabos'),
