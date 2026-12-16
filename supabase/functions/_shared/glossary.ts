@@ -3009,7 +3009,7 @@ export const MODS: Record<string, ModDef> = {
   'rockstar': IGN, 'snapple': IGN, 'v8 splash smoothies': IGN, 'v8 v-fusion juices': IGN,
   'nestle': IGN, 'kraft': IGN, 'kraft foods': IGN, 'dannon': IGN, 'dannon oikos': IGN,
   'lifeway': IGN, 'ovaltine': IGN, 'bimbo bakeries usa': IGN,
-  'keebler': IGN, 'goya crackers': IGN, 'heinz': IGN, 'martha white foods': IGN, 'mckee baking': IGN, 'schar': IGN, 'tinkyada': IGN, 'uncle ben\ 'uncle bens': IGN,
+  'keebler': IGN, 'goya crackers': IGN, 'heinz': IGN, 'martha white foods': IGN, 'mckee baking': IGN, 'schar': IGN, 'tinkyada': IGN, 'uncle bens': IGN,
   'ready-to-bake or -fry': N('listo para hornear o freír'), 'french or vienna': N('tipo francés o vienés'),
   'french or vienna (includes sourdough)': N('tipo francés o vienés, incluye masa madre'),
   'crust': N('con base o corteza'), 'butter': N('con mantequilla'), 'marshmallow': N('con malvaviscos'),
