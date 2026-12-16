@@ -72,6 +72,23 @@ for (const h of HEADS) {
   }
 }
 
+const headPrefixKeys = [...headIndex.keys()].sort((a, b) => b.length - a.length);
+
+// USDA a veces concatena cabeza y descriptor en el primer segmento
+// («lemon juice from concentrate»). Separar solo cuando hay una cabeza
+// conocida al principio; el resto sigue pasando por el glosario de MODS.
+function splitLeadingHead(segs: string[]): string[] {
+  if (!segs.length) return segs;
+  const first = normalizeLookup(segs[0]);
+  for (const key of headPrefixKeys) {
+    if (first.startsWith(key + ' ')) {
+      const remainder = first.slice(key.length).trim();
+      return [key, ...(remainder ? [remainder] : []), ...segs.slice(1)];
+    }
+  }
+  return segs;
+}
+
 const stripParens = (s: string) => s.replace(/\s*\([^)]*\)/g, '').trim();
 
 export function splitTop(description: string): string[] {
@@ -201,7 +218,7 @@ export function classifyUsda(input: ClassifyInput): Classification {
     if (re.test(lowerForDish)) return reject('receta_o_plato_preparado', description);
   }
 
-  const segs = splitTop(lower);
+  const segs = splitLeadingHead(splitTop(lower));
   const hit = findHead(segs);
   if (!hit) return pending('cabeza_desconocida', description, [stripParens(segs[0] ?? lower)]);
 
