@@ -69,6 +69,9 @@ const keys = (...k: string[]) => k;
 export const HEADS: HeadDef[] = [
 
   // ---------------- Básicos cotidianos: panadería, cereales, bebidas y condimentos ----------------
+  H({ keys: keys('ginger ale'), es: 'Gaseosa de jengibre', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas gaseosas', defaultState: 'as_sold' }),
+  H({ keys: keys('club soda'), es: 'Agua carbonatada sin sabor', g: 'f', n: 's', cat: 'bebidas', sub: 'agua', defaultState: 'as_sold' }),
+  H({ keys: keys('cola'), es: 'Bebida cola', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas gaseosas', defaultState: 'as_sold' }),
   H({ keys: keys('vegetables'), es: 'Verduras', g: 'f', n: 'p', cat: 'verduras', sub: 'verduras', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('fruits'), es: 'Frutas', g: 'f', n: 'p', cat: 'frutas', sub: 'frutas', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('water, bottled'), es: 'Agua embotellada', g: 'f', n: 's', cat: 'bebidas', sub: 'agua', defaultState: 'as_sold' }),
@@ -3068,6 +3071,8 @@ export const MODS: Record<string, ModDef> = {
   'cereal grain beverage': N('bebida de cereales'),
   'minute maid': IGN,
   'bollilo': V('bolillo'),
+  'contains caffeine and sweeteners': N('con cafeína y edulcorantes'),
+  'yellow green colored': V('de color amarillo verdoso'),
   'mixed': N('mixtas'),
   'brine pack': N('en salmuera'),
   'with green chilies': N('con ajíes verdes'),
