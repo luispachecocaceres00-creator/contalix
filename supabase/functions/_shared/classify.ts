@@ -168,7 +168,7 @@ function findHead(segs: string[]): HeadHit | undefined {
     'bread', 'rolls', 'pancakes', 'pastry', 'tortillas', 'sour cream',
     'cream cheese', 'cheese spread', 'ice cream', 'english muffins',
     'danish pastry', 'toaster pastries', 'wonton wrappers', 'chow mein', 'cinnamon rolls', 'cream puff', 'eclair',
-    'macaroni', 'fruit juice smoothie', 'pie crust', 'cranberry juice', 'orange juice', 'apple juice', 'grape juice', 'energy drink', 'water', 'coffee', 'tea', 'lemonade', 'ginger ale', 'club soda', 'cola', 'root beer', 'limeade', 'chocolate-flavored soda',
+    'macaroni', 'fruit juice smoothie', 'pie crust', 'cranberry juice', 'orange juice', 'apple juice', 'grape juice', 'energy drink', 'beverage mix', 'drink mix', 'instant breakfast powder', 'water', 'coffee', 'tea', 'lemonade', 'ginger ale', 'club soda', 'cola', 'root beer', 'limeade', 'chocolate-flavored soda',
   ];
   // Marcas y nombres comerciales pueden ocupar segmentos iniciales antes de la cabeza real.
   for (let offset = 0; offset < Math.min(3, segs.length); offset++) {
