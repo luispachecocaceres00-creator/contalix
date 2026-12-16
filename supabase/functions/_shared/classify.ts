@@ -130,7 +130,7 @@ function findHead(segs: string[]): HeadHit | undefined {
   const genericPrefixes = new Set([
     'beverages', 'nuts', 'seeds', 'mollusks', 'fungi', 'seaweed',
     'vegetables', 'fruits', 'fruit', 'cereals', 'grains', 'spices', 'herbs',
-    'shellfish', 'fish products', 'dairy products', 'fish', 'meats',
+    'shellfish', 'crustaceans', 'fish products', 'dairy products', 'fish', 'meats',
     // En SR Legacy estos términos describen la familia del producto, no la cabeza.
     'bread', 'cookies', 'crackers', 'carbonated', 'pastry',
   ]);
