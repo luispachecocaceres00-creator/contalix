@@ -76,6 +76,29 @@ test('clasificador: nombres en español, estado y variedad', () => {
   assert.ok(c.synonyms.includes('frijoles'));
 });
 
+test('clasificador: pendientes cotidianos de frutas, verduras, bebidas y aceites', () => {
+  const cases: Array<[string, string]> = [
+    ['Mushroom, white, exposed to ultraviolet light, raw', 'Champiñones'],
+    ['Mushrooms, canned, drained solids', 'Champiñones'],
+    ['Fennel, bulb, raw', 'Hinojo'],
+    ['Broccoli, flower clusters, raw', 'Brócoli'],
+    ['Onions, spring or scallions (includes tops and bulb), raw', 'Cebollín'],
+    ['Lemon grass (citronella), raw', 'Hierba limón'],
+    ['Acerola, (west indian cherry), raw', 'Acerola'],
+    ['Currants, european black, raw', 'Grosella'],
+    ['Beverages, carbonated, grape soda', 'Gaseosa de uva'],
+    ['Carbonated beverage, cream soda', 'Gaseosa de crema'],
+    ['Beverages, carbonated, SPRITE, lemon-lime, without caffeine', 'Refresco de limón y lima'],
+    ['Beverages, fruit juice drink, greater than 3% fruit juice', 'Bebida de jugo de fruta'],
+    ['Oil, vegetable, soybean, refined', 'Aceite'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.toLowerCase().startsWith(expected.toLowerCase()), description + ': ' + out.nameEs);
+  }
+});
+
 test('clasificador: crudo ≠ cocido ≠ conserva (distinto estado y nombre)', () => {
   const raw = classifyUsda({ description: 'Lentils, raw' });
   const cooked = classifyUsda({ description: 'Lentils, mature seeds, cooked, boiled, without salt' });
