@@ -122,6 +122,39 @@ test('clasificador: pendientes comunes adicionales del USDA', () => {
   }
 });
 
+test('clasificador: bebidas comerciales y panadería cotidiana', () => {
+  const descriptions = [
+    'Beverages, OCEAN SPRAY, Cran Cherry',
+    'Beverages, OCEAN SPRAY, Light Cranberry and Raspberry Flavored Juice',
+    'Beverages, V8 V-FUSION Juices, Peach Mango',
+    'Beverages, V8 V-FUSION Juices, Strawberry Banana',
+    'Beverages, OVALTINE, chocolate malt powder',
+    'Beverages, OVALTINE, Classic Malt powder',
+    'Beverages, PEPSICO QUAKER, Gatorade G2, low calorie',
+    'Beverages, Whiskey sour mix, bottled',
+    'Onion rings, breaded, par fried, frozen, prepared, heated in oven',
+    'Glutino, Gluten Free Wafers, Lemon Flavored',
+    'Martha White Foods, Martha White\'s Buttermilk Biscuit Mix, dry',
+    'Martha White Foods, Martha White\'s Chewy Fudge Brownie Mix, dry',
+    'Continental Mills, Krusteaz Almond Poppyseed Muffin Mix, Artificially Flavored, dry',
+    'George Weston Bakeries, Brownberry Sage and Onion Stuffing Mix, dry',
+    'Cake, pudding-type, carrot, dry mix',
+    'Bread, roll, Mexican, bollilo',
+    'Tortillas, ready-to-bake or -fry, flour, without added calcium',
+    'Cookies, gluten-free, chocolate wafer',
+    'Crackers, flavored, fish-shaped',
+    'Pastry, Pastelitos de Guava (guava pastries)',
+    'Bagels, plain, unenriched, without calcium propionate(includes onion, poppy, sesame)',
+    'English muffins, plain, enriched, without calcium propionate(includes sourdough)',
+    'Bread, protein, (includes gluten), toasted',
+  ];
+  for (const description of descriptions) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.length > 2, description);
+  }
+});
+
 test('clasificador: crudo ≠ cocido ≠ conserva (distinto estado y nombre)', () => {
   const raw = classifyUsda({ description: 'Lentils, raw' });
   const cooked = classifyUsda({ description: 'Lentils, mature seeds, cooked, boiled, without salt' });
