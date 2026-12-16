@@ -169,7 +169,9 @@ test('clasificador: recetas y platos se rechazan', () => {
   for (const d of ['Lasagna with meat sauce', 'Soup, chicken noodle, canned', 'Pizza, cheese', 'Chicken salad']) {
     assert.equal(classifyUsda({ description: d }).status, 'rejected', d);
   }
-  assert.equal(classifyUsda({ description: 'Cake, chocolate' }).status, 'pending_review');
+  const chocolateCake = classifyUsda({ description: 'Cake, chocolate' });
+  assert.equal(chocolateCake.status, 'approved');
+  assert.equal(chocolateCake.nameEs, 'Pastel de chocolate');
   assert.equal(classifyUsda({ description: 'Anything', sourceCategory: 'Fast Foods' }).status, 'rejected');
   // "salad or cooking" describe un aceite, no una ensalada
   assert.equal(classifyUsda({ description: 'Oil, olive, salad or cooking' }).nameEs, 'Aceite de oliva');
