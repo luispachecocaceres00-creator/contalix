@@ -155,6 +155,37 @@ test('clasificador: bebidas comerciales y panadería cotidiana', () => {
   }
 });
 
+test('clasificador: pendientes adicionales de bebidas, carnes, frutas y verduras', () => {
+  const descriptions = [
+    'Beverages, Energy drink, AMP',
+    'Beverages, Energy drink, VAULT, citrus flavor',
+    'Beverages, THE COCA-COLA COMPANY, NOS energy drink, Original, grape, loaded cherry, charged citrus, fortified with vitamins B6 and B12',
+    'Beverages, water, bottled, non-carbonated, EVIAN',
+    'Beverages, chocolate almond milk, unsweetened, shelf-stable, fortified with vitamin D2 and E',
+    'Ruby Red grapefruit juice blend (grapefruit, grape, apple), OCEAN SPRAY, bottled, with added vitamin C',
+    'Pasta, whole grain, 51% whole wheat, remaining enriched semolina, cooked (Includes foods for USDA\'s Food Distribution Program)',
+    'Pasta, whole grain, 51% whole wheat, remaining enriched semolina, dry (Includes foods for USDA\'s Food Distribution Program)',
+    'Apricots, canned, extra light syrup pack, with skin, solids and liquids (Includes foods for USDA\'s Food Distribution Program)',
+    'Pears, canned, extra light syrup pack, solids and liquids (Includes foods for USDA\'s Food Distribution Program)',
+    'Crustaceans, spiny lobster',
+    'HORMEL ALWAYS TENDER, Boneless Pork Loin, Fresh Pork',
+    'HORMEL ALWAYS TENDER, Center Cut Chops, Fresh Pork',
+    'Oscar Mayer, Smokies Sausage Little Cheese (pork, turkey)',
+    'Oscar Mayer, Wieners (beef franks)',
+    'KRAFT CHEEZ WHIZ Pasteurized Process Cheese Sauce',
+    'Tree fern, cooked, with salt',
+    'Poi',
+    'Pumpkin pie mix, canned',
+    'Tomato products, canned, paste, without salt added (Includes foods for USDA\'s Food Distribution Program)',
+    'Beef, variety meats and by-products, liver, cooked',
+  ];
+  for (const description of descriptions) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.length > 2, description);
+  }
+});
+
 test('clasificador: crudo ≠ cocido ≠ conserva (distinto estado y nombre)', () => {
   const raw = classifyUsda({ description: 'Lentils, raw' });
   const cooked = classifyUsda({ description: 'Lentils, mature seeds, cooked, boiled, without salt' });
