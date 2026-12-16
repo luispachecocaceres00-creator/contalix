@@ -2062,6 +2062,7 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('stove top stuffing mix chicken flavor'), es: 'Mezcla para relleno sabor pollo', g: 'f', n: 's', cat: 'comidas_preparadas', sub: 'mezclas para relleno', type: 'prepared_food', defaultState: 'as_sold' }),
   H({ keys: keys('artificial blueberry muffin mix'), es: 'Mezcla para muffins sabor arándano', g: 'f', n: 's', cat: 'harinas_panaderia', sub: 'mezclas para hornear', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('onion rings'), es: 'Aros de cebolla', g: 'm', n: 'p', cat: 'comidas_preparadas', sub: 'verduras rebozadas', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('classic malt powder', 'malt powder'), es: 'Polvo malteado para bebida', g: 'm', n: 's', cat: 'bebidas', sub: 'mezclas para bebidas', defaultState: 'as_sold' }),
 ];
 
 function fruit(k: string[], es: string, g: Gender, sub: string, syn: string[] = []): HeadDef[] {
