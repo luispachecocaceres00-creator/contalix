@@ -743,7 +743,7 @@ export const HEADS: HeadDef[] = [
   ...veg(['radishes', 'radish'], 'Rábano', 'm', 'rábano'),
   ...veg(['chicory greens', 'chicory roots', 'chicory'], 'Achicoria', 'f', 'achicoria'),
   ...veg(['chrysanthemum leaves', 'chrysanthemum'], 'Hojas de crisantemo', 'f', 'hojas'),
-  ...veg(['green onions', 'spring onions', 'scallions'], 'Cebollín', 'm', 'cebollín', ['cebolla de verdeo', 'cebolleta']),
+  ...veg(['green onions', 'spring onions', 'scallions', 'onions, spring or scallions (includes tops and bulb)', 'onions, welsh', 'onions, young green'], 'Cebollín', 'm', 'cebollín', ['cebolla de verdeo', 'cebolleta']),
   ...veg(['carrots', 'carrot'], 'Zanahoria', 'f', 'zanahoria'),
   ...veg(['cauliflower'], 'Coliflor', 'f', 'coliflor'),
   ...veg(['celery'], 'Apio', 'm', 'apio'),
