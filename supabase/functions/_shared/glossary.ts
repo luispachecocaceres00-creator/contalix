@@ -2620,19 +2620,17 @@ export const MODS: Record<string, ModDef> = {
   'cheddar or colby': V('tipo cheddar o Colby'), 'cottage-cut': N('corte cottage'),
   'smoked link sausage': N('salchicha ahumada'), 'par fried': S('fried', 'prefrito'),
   'special dietary': N('para dieta especial'), 'sponge': N('tipo esponjoso'),
-  'cinnamon-raisin': V('con canela y pasas'), 'chocolate chip': N('con chips de chocolate'),
-  'iced': N('glaseado'), 'in skin': N('con piel'), 'full rump': P('anca completa'),
+  'cinnamon-raisin': V('con canela y pasas'),
+  'iced': N('glaseado'), 'in skin': N('con piel'),
   'extra lean (approximately 4% fat)': V('extra magro, aproximadamente 4% de grasa', true),
   '72% lean / 28% fat': V('72% magro / 28% grasa', true), '85% lean / 15% fat': V('85% magro / 15% grasa', true),
   '13% protein': N('13% de proteína'), '15% protein': N('15% de proteína'), '9% protein': N('9% de proteína'),
   '10 grams protein per 8 ounce': N('10 gramos de proteína por 8 onzas'),
-  '13% protein': N('13% de proteína'), '15% protein': N('15% de proteína'),
   'made with brown rice flour': N('elaborado con harina de arroz integral'), 'made with rice flour': N('elaborado con harina de arroz'),
-  'made with margarine': N('elaborado con margarina'), 'flavors other than chocolate': N('sabores distintos del chocolate'),
-  'juice': N('en jugo'), 'bar': N('en barra'), 'bran': N('con salvado'),
-  'other than cola or pepper': N('excepto cola o sabor pimienta'), 'cola or pepper-type': N('tipo cola o pimienta'),
-  'hot': N('picante'), 'chocolate': N('de chocolate'), 'citrus': N('cítrico'),
-  'fore': P('parte delantera'), 'hind': P('parte trasera'),
+  'made with margarine': N('elaborado con margarina'),
+  'bar': N('en barra'), 'bran': N('con salvado'),
+
+  'hot': N('picante'),
 };
 
 // Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
