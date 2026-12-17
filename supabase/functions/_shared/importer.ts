@@ -243,14 +243,12 @@ const EVERYDAY_CATEGORIES = new Set([
   'salsas_condimentos', 'comidas_preparadas',
 ]);
 const NON_EVERYDAY_PATTERNS = [
+  // El catálogo incluye alimentos procesados, carnes de caza, grasas culinarias
+  // y productos de legumbres. Solo se apartan bebidas alcohólicas, suplementos
+  // y registros que no representan una parte comestible (carcasa).
   /\balcoholic beverages?\b/i, /\bwine, table\b/i, /\bbeer\b/i,
   /\b(liqueur|proof|hard cider|malt liquor)\b/i,
-  /infant formula|baby food/i,
-  /\b(?:oil|margarine|shortening), industrial\b/i, /\bcarcass\b|external fat|seam fat/i,
-  /mechanically deboned|mechanically separated|foie gras/i,
-  /\b(ruffed grouse|grouse|dove|canada goose|turtle|jellyfish)\b/i,
-  /\b(shortening|butter replacement|imitation cheese)\b/i,
-  /\b(fish sticks|salmon nuggets|gefiltefish|caviar|shark|protein supplement)\b/i,
+  /\bcarcass\b/i,
   /\b(nutritional supplement|meal replacement|ensure( plus)?|boost nutritional drink|slimfast|muscle milk|whey protein powder|protein powder|protein supplement|nutritional shake)\b/i,
 ];
 function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
@@ -261,9 +259,9 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   // La categoría guardada puede ser "otros" precisamente porque el clasificador
   // aún no reconoce el nombre inglés. Recuperamos la familia desde USDA para
   // no descartar miles de alimentos cotidianos antes de intentar traducirlos.
-  // USDA agrupa varios productos vegetales bajo Legumes and Legume Products.
-  // Solo se excluyen las legumbres secas principales; bebidas, tofu, salsas,
-  // harinas y pastas de soya pertenecen a sus familias culinarias respectivas.
+  // La categoría se recupera desde USDA para cubrir también alimentos que el
+  // clasificador aún no reconoce; la aprobación sigue dependiendo del glosario
+  // y del control de calidad nutricional.
   const soyBeverage = /\b(soy ?milk|soymilk)\b/i.test(original);
   const soyYogurt = /\b(?:soy|tofu) yogurt\b/i.test(original);
   const tofuFamily = /\b(tofu|soybean, curd cheese)\b/i.test(original);
@@ -275,7 +273,6 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   const plantBasedProduct = /\b(chicken, meatless|luncheon slices, meatless|meatballs, meatless|vegetarian fillets|frankfurter, meatless|sausage, meatless|bacon bits, meatless)\b/i.test(original);
   const papadProduct = /\bpapad\b/i.test(original);
   const soyCreamer = /\bsilk (?:hazelnut|original|french vanilla) creamer\b/i.test(original);
-  const legumeProcessedFood = /\b(yokan|meat extender)\b/i.test(original);
   const sourcePriority =
     papadProduct || /\byokan\b/i.test(original) ? 'dulces_snacks' :
     soyCreamer ? 'lacteos' :
