@@ -2126,6 +2126,10 @@ const P = (es: string): ModDef => ({ kind: 'part', es });
 const IGN: ModDef = { kind: 'ignore' };
 
 export const MODS: Record<string, ModDef> = {
+  'all flavors': IGN, 'd': IGN, 'e': IGN, '(jambolan)': IGN,
+  'with added calcium and vitamins a': N('con calcio y vitamina A añadidos'),
+  'solids and liquids': { kind: 'flag', flags: ['canned'] },
+  'shoulder petite tender': P('filete pequeño de paleta'),
   // Marcas comerciales: se omiten del nombre canónico, pero no del registro nutricional.
 'hormel': IGN, 'hormel foods': IGN, 'concord': IGN,
   'real lemon': IGN, 'odwalla': IGN, 'zespri sungold': IGN,
