@@ -2166,6 +2166,23 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('reddi wip fat free whipped topping'), es: 'Cobertura batida sin grasa', g: 'f', n: 's', cat: 'lacteos', sub: 'cremas y coberturas', defaultState: 'as_sold' }),
   H({ keys: keys('game meat'), es: 'Carne de caza', g: 'f', n: 's', cat: 'carnes', sub: 'caza', defaultState: 'raw' }),
 
+
+  H({ keys: keys('lima beans'), es: 'Porotos lima', g: 'm', n: 'p', cat: 'legumbres', sub: 'porotos', defaultState: 'raw' }),
+  H({ keys: keys('pigeonpeas'), es: 'Gandules (guandú)', g: 'm', n: 'p', cat: 'legumbres', sub: 'legumbres', defaultState: 'raw' }),
+  H({ keys: keys('mothbeans'), es: 'Porotos moth', g: 'm', n: 'p', cat: 'legumbres', sub: 'porotos', defaultState: 'raw' }),
+  H({ keys: keys('mungo beans'), es: 'Porotos mungo', g: 'm', n: 'p', cat: 'legumbres', sub: 'porotos', defaultState: 'raw' }),
+  H({ keys: keys('catjang'), es: 'Caupí catjang', g: 'm', n: 's', cat: 'legumbres', sub: 'legumbres', defaultState: 'raw' }),
+  H({ keys: keys('hyacinth-beans'), es: 'Porotos jacinto', g: 'm', n: 'p', cat: 'legumbres', sub: 'porotos', defaultState: 'raw' }),
+  H({ keys: keys('black turtle beans'), es: 'Porotos negros', g: 'm', n: 'p', cat: 'legumbres', sub: 'porotos', defaultState: 'raw' }),
+  H({ keys: keys('royal red beans'), es: 'Porotos rojos', g: 'm', n: 'p', cat: 'legumbres', sub: 'porotos', defaultState: 'raw' }),
+  H({ keys: keys('california red beans'), es: 'Porotos rojos de California', g: 'm', n: 'p', cat: 'legumbres', sub: 'porotos', defaultState: 'raw' }),
+  H({ keys: keys('cowpeas'), es: 'Caupí', g: 'm', n: 's', cat: 'legumbres', sub: 'legumbres', defaultState: 'raw' }),
+  H({ keys: keys('beans, common'), es: 'Porotos comunes', g: 'm', n: 'p', cat: 'legumbres', sub: 'porotos', defaultState: 'raw' }),
+  H({ keys: keys('refried beans'), es: 'Porotos refritos', g: 'm', n: 'p', cat: 'legumbres', sub: 'porotos preparados', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('chili with beans'), es: 'Chili con porotos', g: 'm', n: 's', cat: 'comidas_preparadas', sub: 'guisos', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('veggie burgers or soyburgers'), es: 'Hamburguesas vegetales de soya', g: 'f', n: 'p', cat: 'comidas_preparadas', sub: 'alternativas vegetales', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('okara'), es: 'Okara (pulpa de soya)', g: 'f', n: 's', cat: 'legumbres', sub: 'soya y derivados', defaultState: 'as_sold' }),
+  H({ keys: keys('frijoles rojos volteados'), es: 'Frijoles rojos volteados', g: 'm', n: 'p', cat: 'legumbres', sub: 'porotos preparados', type: 'prepared_food', defaultState: 'as_sold' }),
 ]; 
 
 function fruit(k: string[], es: string, g: Gender, sub: string, syn: string[] = [], defaultState?: StateCode): HeadDef[] {
