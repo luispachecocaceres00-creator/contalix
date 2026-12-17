@@ -2158,7 +2158,6 @@ const IGN: ModDef = { kind: 'ignore' };
 export const MODS: Record<string, ModDef> = {
   'defatted': N('desgrasada'),
   'fortified with vitamins a,c': N('fortificado con vitaminas A y C'),
-  'prepackaged or deli': S('as_sold'),
   'brown rice flour': N('de harina de arroz integral'),
   'corn and rice flour': N('de harina de maíz y arroz'),
   'ancient harvest': IGN, 'de boles': IGN,
@@ -3105,7 +3104,7 @@ export const MODS: Record<string, ModDef> = {
   'added ascorbic acid': N('con ácido ascórbico agregado'), 'includes spam': N('incluye Spam'),
   'includes spam (hormel)': N('incluye Spam de Hormel'), 'includes spam lite': N('incluye Spam Lite'),
   'mesquite flavor': N('sabor mezquite'), 'rotisserie seasoned': S('roasted', 'sazonado estilo rostizado'),
-  'pre-basted': N('inyectado con solución sazonadora'),  'prepackaged or deli': N('preenvasado o de charcutería'),
+  'pre-basted': N('inyectado con solución sazonadora'),  'prepackaged or deli': S('as_sold', 'preenvasado o de charcutería'),
   'deli': N('de charcutería'), 'lower sodium': N('con menos sodio'),
   'link': N('en eslabón'),
   'spiny': V('espinosa'), 'ocean': V('oceánico'),
