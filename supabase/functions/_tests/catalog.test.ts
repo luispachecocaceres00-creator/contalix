@@ -2766,6 +2766,10 @@ test('glosario v37: amplía alimentos cotidianos pendientes de SR Legacy', () =>
   const cases: Array<[string, string, string]> = [
     ['Tofu yogurt', 'Yogur vegetal de soya', 'lacteos'],
     ['Papad', 'Papad', 'dulces_snacks'],
+    ['Lima beans, immature seeds, raw', 'Porotos lima', 'legumbres'],
+    ['Pigeonpeas, immature seeds, raw', 'Gandules', 'legumbres'],
+    ['Hyacinth-beans, immature seeds, raw', 'Porotos jacinto', 'legumbres'],
+    ['Game meat, bison, ground, raw', 'Carne de caza', 'carnes'],
     ['Succotash, (corn and limas), cooked, boiled, drained, without salt', 'Mezcla de choclo y habas de Lima', 'verduras'],
     ['Cowpeas, young pods with seeds, raw', 'Vainas tiernas de caupí', 'verduras'],
     ['Cowpeas, leafy tips, cooked, boiled, drained, without salt', 'Hojas tiernas de caupí', 'verduras'],
