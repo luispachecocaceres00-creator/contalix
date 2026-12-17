@@ -78,7 +78,7 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('soy yogurt'), es: 'Yogur vegetal de soya', g: 'm', n: 's', cat: 'lacteos', sub: 'yogures vegetales', type: 'prepared_food', defaultState: 'as_sold' }),
   H({ keys: keys('carob flour'), es: 'Harina de algarroba', g: 'f', n: 's', cat: 'harinas_panaderia', sub: 'harinas alternativas', defaultState: 'as_sold' }),
   H({ keys: keys('vermicelli, made from soy'), es: 'Fideos de soya', g: 'm', n: 'p', cat: 'pastas', sub: 'fideos', defaultState: 'dry_raw', rawIsDry: true }),
-  H({ keys: keys('noodles, chinese, cellophane or long rice'), es: 'Fideos de vidrio (de mungo)', g: 'm', n: 'p', cat: 'pastas', sub: 'fideos', defaultState: 'dry_raw', rawIsDry: true }),
+  H({ keys: keys('noodles, chinese, cellophane or long rice', 'noodles, chinese, cellophane or long rice (mung beans)'), es: 'Fideos de vidrio (de mungo)', g: 'm', n: 'p', cat: 'pastas', sub: 'fideos', defaultState: 'dry_raw', rawIsDry: true }),
   // Registros concretos del lote SR Legacy que son ingredientes o productos habituales.
   H({ keys: keys('candied fruit'), es: 'Fruta confitada', g: 'f', n: 's', cat: 'dulces_snacks', sub: 'frutas confitadas', defaultState: 'as_sold' }),
   H({ keys: keys('milk substitutes'), es: 'Bebida vegetal sustitutiva de leche', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas vegetales', defaultState: 'as_sold' }),
