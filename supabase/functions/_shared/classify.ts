@@ -28,7 +28,7 @@ export interface Classification {
   unknownTerms: string[];
 }
 
-export const CLASSIFIER_VERSION = 'glossary_v28';
+export const CLASSIFIER_VERSION = 'glossary_v29';
 
 // ---------------- Índice de cabezas ----------------
 interface HeadHit {
@@ -171,7 +171,7 @@ function findHead(segs: string[]): HeadHit | undefined {
     'macaroni', 'fruit juice smoothie', 'pie crust', 'cranberry juice', 'orange juice', 'apple juice', 'grape juice', 'energy drink', 'beverage mix', 'drink mix', 'instant breakfast powder', 'water', 'coffee', 'tea', 'lemonade', 'ginger ale', 'club soda', 'cola', 'root beer', 'limeade', 'chocolate-flavored soda', 'wafers', 'biscuit mix', 'brownie mix', 'muffin mix', 'stuffing mix', 'french loaf', 'cookie crumb topping', 'cookie cakes', 'malt powder', 'gatorade',
   ];
   // Marcas y nombres comerciales pueden ocupar segmentos iniciales antes de la cabeza real.
-  for (let offset = 0; offset < Math.min(3, segs.length); offset++) {
+  for (let offset = 0; offset < Math.min(4, segs.length); offset++) {
     const candidate = stripParens(segs[offset] ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
     for (const key of safeSuffixHeads) {
       const normalizedKey = normalizeLookup(key);
