@@ -267,7 +267,7 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   // no descartar miles de alimentos cotidianos antes de intentar traducirlos.
   // USDA guarda bebidas de soya dentro de "Legumes and Legume Products".
   // Son bebidas comerciales, no legumbres secas; se incluyen en la familia bebidas.
-  const soyBeverage = /\b(soy ?milk|soymilk|soy yogurt)\b/i.test(original);
+  const soyBeverage = /\b(soy ?milk|soymilk)\b/i.test(original);
   const sourcePriority =
     soyBeverage && sourceCategory.includes('legume') ? 'cafe_te_vegetales' :
     /beef products|pork products|lamb, veal, and game products/.test(sourceCategory) ? 'carnes' :
