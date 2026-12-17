@@ -2164,6 +2164,8 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('silk original creamer'), es: 'Crema vegetal', g: 'f', n: 's', cat: 'lacteos', sub: 'sustitutos de crema', defaultState: 'as_sold' }),
   H({ keys: keys('silk french vanilla creamer'), es: 'Crema vegetal sabor vainilla francesa', g: 'f', n: 's', cat: 'lacteos', sub: 'sustitutos de crema', defaultState: 'as_sold' }),
   H({ keys: keys('reddi wip fat free whipped topping'), es: 'Cobertura batida sin grasa', g: 'f', n: 's', cat: 'lacteos', sub: 'cremas y coberturas', defaultState: 'as_sold' }),
+  H({ keys: keys('game meat'), es: 'Carne de caza', g: 'f', n: 's', cat: 'carnes', sub: 'caza', defaultState: 'raw' }),
+
 ]; 
 
 function fruit(k: string[], es: string, g: Gender, sub: string, syn: string[] = [], defaultState?: StateCode): HeadDef[] {
@@ -3629,6 +3631,29 @@ export const MODS: Record<string, ModDef> = {
   'coconut macaroon': N('tipo macarrón de coco'),
   'not specified': IGN,
   'with tomato tidbits': N('con trozos de tomate'),
+  'muskrat': N('de rata almizclera'),
+  'opossum': N('de zarigüeya'),
+  'rabbit': N('de conejo'),
+  'squirrel': N('de ardilla'),
+  'bison': N('de bisonte'),
+  'deer': N('de ciervo'),
+  'antelope': N('de antílope'),
+  'bear': N('de oso'),
+  'beefalo': N('de beefalo'),
+  'caribou': N('de caribú'),
+  'moose': N('de alce'),
+  'raccoon': N('de mapache'),
+  'elk': N('de wapití'),
+  'horse': N('de caballo'),
+  'beaver': N('de castor'),
+  'boar': N('de jabalí'),
+  'buffalo': N('de búfalo'),
+  'goat': N('de cabra'),
+  'top sirloin': N('corte top sirloin'),
+  'ribeye': N('corte ribeye'),
+  'chuck': N('corte aguja'),
+  'trimmed to 0\" fat': IGN,
+  '1\" steak': N('bistec de 1 pulgada'),
 };
 
 // Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
