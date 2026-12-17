@@ -251,7 +251,7 @@ const NON_EVERYDAY_PATTERNS = [
   /\bindustrial\b/i, /\bcarcass\b|external fat|seam fat/i,
   /mechanically deboned|mechanically separated|foie gras/i,
   /\b(ruffed grouse|grouse|dove|canada goose|turtle|jellyfish)\b/i,
-  /\b(shortening|butter replacement|cheese food|cheese product|imitation cheese)\b/i,
+  /\b(shortening|butter replacement|imitation cheese)\b/i,
   /\b(fish sticks|salmon nuggets|gefiltefish|caviar|shark|protein supplement)\b/i,
   /\b(nutritional supplement|meal replacement|ensure( plus)?|boost nutritional drink|slimfast|muscle milk|whey protein powder|protein powder|protein supplement|nutritional shake)\b/i,
   /\b(emu|ostrich)\b/i,
