@@ -253,6 +253,29 @@ test('reclasificación: deja intactas las legumbres del catálogo curado', async
   assert.equal(r.examined, 1); assert.equal(r.promoted, 0); assert.equal(r.skippedNotPriority, 1);
 });
 
+test('reclasificación: incluye maní y derivados aunque USDA los agrupe como legumbres', async () => {
+  const db = new FakeDb();
+  db.foods.set('13', {
+    id: 'usda-13', canonical_key: 'usda-fdc-13', source_id: '13', source_dataset: 'usda_sr_legacy', source: 'USDA', fdc_id: 13,
+    original_name: 'Peanuts, spanish, oil-roasted, with salt', source_category: 'Legumes and Legume Products', category: 'frutos_secos_semillas',
+    review_status: 'pending_review', calories: 579, protein: 28.01, carbohydrates: 17.45, fat: 49.04, fiber: 8.5, micronutrients: {},
+  });
+  db.foods.set('14', {
+    id: 'usda-14', canonical_key: 'usda-fdc-14', source_id: '14', source_dataset: 'usda_sr_legacy', source: 'USDA', fdc_id: 14,
+    original_name: 'Peanut butter, smooth, reduced fat', source_category: 'Legumes and Legume Products', category: 'dulces_snacks',
+    review_status: 'pending_review', calories: 520, protein: 25.9, carbohydrates: 35.65, fat: 34, micronutrients: {},
+  });
+  db.foods.set('15', {
+    id: 'usda-15', canonical_key: 'usda-fdc-15', source_id: '15', source_dataset: 'usda_sr_legacy', source: 'USDA', fdc_id: 15,
+    original_name: 'Lentils, raw', source_category: 'Legumes and Legume Products', category: 'legumbres',
+    review_status: 'pending_review', calories: 352, protein: 24.6, carbohydrates: 63, fat: 1.1, micronutrients: {},
+  });
+  const r = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
+  assert.equal(r.examined, 3);
+  assert.equal(r.promoted, 2);
+  assert.equal(r.skippedNotPriority, 1);
+});
+
 // ---------- cliente USDA ----------
 function resp(status: number, body: unknown, headers: Record<string, string> = {}) {
   return new Response(typeof body === 'string' ? body : JSON.stringify(body), { status, headers });
