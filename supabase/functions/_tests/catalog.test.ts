@@ -2761,3 +2761,37 @@ test('glosario: recupera pastas sin gluten y extractos de uso culinario', () => 
     assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
   }
 });
+
+test('glosario v37: amplía alimentos cotidianos pendientes de SR Legacy', () => {
+  const cases: Array<[string, string, string]> = [
+    ['Tofu yogurt', 'Yogur vegetal de soya', 'lacteos'],
+    ['Papad', 'Papad', 'dulces_snacks'],
+    ['Succotash, (corn and limas), cooked, boiled, drained, without salt', 'Mezcla de choclo y habas de Lima', 'verduras'],
+    ['Cowpeas, young pods with seeds, raw', 'Vainas tiernas de caupí', 'verduras'],
+    ['Cowpeas, leafy tips, cooked, boiled, drained, without salt', 'Hojas tiernas de caupí', 'verduras'],
+    ['Yardlong bean, raw', 'Poroto largo asiático', 'verduras'],
+    ['Beans, fava, in pod, raw', 'Habas en vaina', 'verduras'],
+    ['Alfalfa seeds, sprouted, raw', 'Brotes de alfalfa', 'verduras'],
+    ['Wasabi, root, raw', 'Wasabi', 'verduras'],
+    ['Fungi, Cloud ears, dried', 'Hongo oreja de nube', 'hongos'],
+    ["Jew's ear, (pepeao), raw", 'Hongo oreja de nube', 'hongos'],
+    ['Pepper, banana, raw', 'Ají banana', 'verduras'],
+    ['Pickles, chowchow, with cauliflower onion mustard, sweet', 'Encurtido chowchow', 'salsas_condimentos'],
+    ['Tomato products, canned, sauce, with tomato tidbits', 'Salsa de tomate en conserva', 'salsas_condimentos'],
+    ['Soybean, curd cheese', 'Tofu', 'legumbres'],
+    ['Chicken, meatless, breaded, fried', 'Pollo vegetal', 'comidas_preparadas'],
+    ['Luncheon slices, meatless', 'Fiambre vegetal en láminas', 'embutidos'],
+    ['Meatballs, meatless', 'Albóndigas vegetales', 'comidas_preparadas'],
+    ['Vegetarian fillets', 'Filetes vegetales', 'comidas_preparadas'],
+    ['Frankfurter, meatless', 'Vienesas vegetales', 'embutidos'],
+    ['Sausage, meatless', 'Salchicha vegetal', 'embutidos'],
+    ['Bacon bits, meatless', 'Trocitos vegetales sabor tocino', 'dulces_snacks'],
+    ['Shake N Bake Original Recipe, Coating for Pork, dry', 'Mezcla para empanizar', 'salsas_condimentos'],
+  ];
+  for (const [description, expected, category] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.toLowerCase().startsWith(expected.toLowerCase()), description + ': ' + out.nameEs);
+    assert.equal(out.category, category, description);
+  }
+});
