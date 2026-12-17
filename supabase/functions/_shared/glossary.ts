@@ -2150,6 +2150,21 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('pickles, chowchow'), es: 'Encurtido chowchow', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'encurtidos', defaultState: 'as_sold' }),
   H({ keys: keys('tomato products, canned, sauce'), es: 'Salsa de tomate en conserva', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas de tomate', defaultState: 'as_sold' }),
   H({ keys: keys('sunflower seed kernels from shell'), es: 'Semillas de girasol', g: 'f', n: 'p', cat: 'frutos_secos_semillas', sub: 'semillas', defaultState: 'as_sold' }),
+
+  H({ keys: keys('winged bean tuber'), es: 'Tubérculo de poroto alado', g: 'm', n: 's', cat: 'verduras', sub: 'raíces y tubérculos', defaultState: 'raw' }),
+  H({ keys: keys('winged bean leaves'), es: 'Hojas de poroto alado', g: 'f', n: 'p', cat: 'verduras', sub: 'verduras de hoja', defaultState: 'raw' }),
+  H({ keys: keys('radish seeds'), es: 'Brotes de rábano', g: 'm', n: 'p', cat: 'verduras', sub: 'brotes', defaultState: 'sprouted_raw' }),
+  H({ keys: keys('parsley, freeze-dried'), es: 'Perejil liofilizado', g: 'm', n: 's', cat: 'hierbas_especias', sub: 'hierbas', defaultState: 'dried' }),
+  H({ keys: keys('corn pudding'), es: 'Budín de choclo', g: 'm', n: 's', cat: 'comidas_preparadas', sub: 'preparaciones de verduras', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('spinach souffle'), es: 'Soufflé de espinaca', g: 'm', n: 's', cat: 'comidas_preparadas', sub: 'preparaciones de verduras', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('crab cakes'), es: 'Pasteles de cangrejo', g: 'm', n: 'p', cat: 'comidas_preparadas', sub: 'preparaciones de mariscos', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('beerwurst'), es: 'Embutido tipo beerwurst', g: 'm', n: 's', cat: 'embutidos', sub: 'fiambres y embutidos', defaultState: 'as_sold' }),
+  H({ keys: keys('yokan'), es: 'Yokan (dulce japonés de porotos rojos)', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'dulces tradicionales', defaultState: 'as_sold' }),
+  H({ keys: keys('meat extender'), es: 'Extensor de carne', g: 'm', n: 's', cat: 'comidas_preparadas', sub: 'ingredientes para carnes', type: 'ingredient', defaultState: 'as_sold' }),
+  H({ keys: keys('silk hazelnut creamer'), es: 'Crema vegetal de avellana', g: 'f', n: 's', cat: 'lacteos', sub: 'sustitutos de crema', defaultState: 'as_sold' }),
+  H({ keys: keys('silk original creamer'), es: 'Crema vegetal', g: 'f', n: 's', cat: 'lacteos', sub: 'sustitutos de crema', defaultState: 'as_sold' }),
+  H({ keys: keys('silk french vanilla creamer'), es: 'Crema vegetal sabor vainilla francesa', g: 'f', n: 's', cat: 'lacteos', sub: 'sustitutos de crema', defaultState: 'as_sold' }),
+  H({ keys: keys('reddi wip fat free whipped topping'), es: 'Cobertura batida sin grasa', g: 'f', n: 's', cat: 'lacteos', sub: 'cremas y coberturas', defaultState: 'as_sold' }),
 ]; 
 
 function fruit(k: string[], es: string, g: Gender, sub: string, syn: string[] = [], defaultState?: StateCode): HeadDef[] {
@@ -3595,6 +3610,17 @@ export const MODS: Record<string, ModDef> = {
 
   '(corn and limas)': IGN,
   'with cauliflower onion mustard': N('con coliflor, cebolla y mostaza'),
+  '(basella)': IGN,
+  '(fuki)': IGN,
+  '(cape-gooseberries or poha)': IGN,
+  'home-prepared with margarine': N('preparadas en casa con margarina'),
+  'dairy based.': N('a base de lácteos'),
+  'sugar-free with guarana': N('sin azúcar con guaraná'),
+  'orange flavor': N('sabor naranja'),
+  'pomegranate with anti-oxidants': N('con granada y antioxidantes'),
+  'tropical': N('sabor tropical'),
+  'zero calories': N('sin calorías'),
+  'with anti-oxidants': N('con antioxidantes'),
 };
 
 // Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
