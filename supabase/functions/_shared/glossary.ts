@@ -68,6 +68,7 @@ const keys = (...k: string[]) => k;
 // ------------------------------------------------------------------
 export const HEADS: HeadDef[] = [
   // Registros concretos del lote SR Legacy que son ingredientes o productos habituales.
+  H({ keys: keys('luncheon meat'), es: 'Fiambre', g: 'm', n: 's', cat: 'embutidos', sub: 'fiambres', defaultState: 'as_sold' }),
   H({ keys: keys('candied fruit'), es: 'Fruta confitada', g: 'f', n: 's', cat: 'dulces_snacks', sub: 'frutas confitadas', defaultState: 'as_sold' }),
   H({ keys: keys('milk substitutes'), es: 'Bebida vegetal sustitutiva de leche', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas vegetales', defaultState: 'as_sold' }),
   H({ keys: keys('cheese substitute'), es: 'Sustituto de queso', g: 'm', n: 's', cat: 'quesos', sub: 'alternativas vegetales', defaultState: 'as_sold' }),
@@ -88,7 +89,6 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('chocolate malt'), es: 'Bebida de malta con chocolate', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas de cacao', defaultState: 'as_sold' }),
   H({ keys: keys('coffee and cocoa'), es: 'Mezcla de café y cacao', g: 'f', n: 's', cat: 'bebidas', sub: 'café', defaultState: 'as_sold' }),
   // Recuperaciones puntuales de alimentos cotidianos SR Legacy.
-  H({ keys: keys('java-plum'), es: 'Jambolán', g: 'm', n: 's', cat: 'frutas', sub: 'frutas tropicales', defaultState: 'raw', syn: ['ciruela de Java'] }),
   H({ keys: keys('cornsalad'), es: 'Canónigos', g: 'm', n: 'p', cat: 'verduras', sub: 'hojas verdes', defaultState: 'raw', syn: ['valerianela', 'mâche'] }),
   H({ keys: keys('beans, snap'), es: 'Porotos verdes', g: 'm', n: 'p', cat: 'verduras', sub: 'verduras', defaultState: 'as_sold', syn: ['judías verdes', 'ejotes'] }),
 
@@ -2144,6 +2144,7 @@ const P = (es: string): ModDef => ({ kind: 'part', es });
 const IGN: ModDef = { kind: 'ignore' };
 
 export const MODS: Record<string, ModDef> = {
+  'full throttle': IGN,
   'smart balance light buttery spread': IGN,
   'smart balance omega plus spread (with plant sterols & fish oil)': IGN,
   'smart balance regular buttery spread with flax oil': IGN,
