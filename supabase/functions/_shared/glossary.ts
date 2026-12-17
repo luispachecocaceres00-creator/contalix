@@ -3593,6 +3593,7 @@ export const MODS: Record<string, ModDef> = {
   'coating for pork': N('para empanizar cerdo'),
   '(pepeao)': IGN,
 
+  '(corn and limas)': IGN,
 };
 
 // Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
