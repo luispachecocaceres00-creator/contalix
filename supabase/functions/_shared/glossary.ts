@@ -2145,6 +2145,13 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('sausage, meatless'), es: 'Salchicha vegetal', g: 'f', n: 's', cat: 'embutidos', sub: 'salchichas vegetales', type: 'prepared_food', defaultState: 'as_sold' }),
   H({ keys: keys('bacon bits, meatless'), es: 'Trocitos vegetales sabor tocino', g: 'm', n: 'p', cat: 'dulces_snacks', sub: 'alternativas vegetales', type: 'prepared_food', defaultState: 'as_sold' }),
   H({ keys: keys('shake n bake'), es: 'Mezcla para empanizar', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'mezclas para empanizar', type: 'ingredient', defaultState: 'as_sold' }),
+
+  H({ keys: keys('fungi, cloud ears'), es: 'Hongo oreja de nube', g: 'm', n: 's', cat: 'hongos', sub: 'hongos', defaultState: 'as_sold' }),
+  H({ keys: keys('pepper, banana'), es: 'Ají banana', g: 'm', n: 's', cat: 'verduras', sub: 'ajíes y pimientos', defaultState: 'raw' }),
+  H({ keys: keys('pickles, chowchow'), es: 'Encurtido chowchow', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'encurtidos', defaultState: 'as_sold' }),
+  H({ keys: keys('tomato products, canned, sauce'), es: 'Salsa de tomate en conserva', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas de tomate', defaultState: 'as_sold' }),
+  H({ keys: keys('sunflower seed kernels from shell'), es: 'Semillas de girasol', g: 'f', n: 'p', cat: 'frutos_secos_semillas', sub: 'semillas', defaultState: 'as_sold' }),
+  H({ keys: keys('tofu'), es: 'Tofu', g: 'm', n: 's', cat: 'legumbres', sub: 'soya y derivados', type: 'prepared_food', defaultState: 'as_sold' }),
 ]; 
 
 function fruit(k: string[], es: string, g: Gender, sub: string, syn: string[] = [], defaultState?: StateCode): HeadDef[] {
@@ -3549,6 +3556,16 @@ export const MODS: Record<string, ModDef> = {
   'pound cake type': N('tipo queque'),
   'pan de torta salvadoran': N('tipo pan de torta salvadoreño'),
   'from shell': IGN,
+  'white': IGN,
+  'with tomato tidbits': N('con trozos de tomate'),
+  'mixed (corn, lima beans, peas, green beans, carrots) canned': N('mezcla de verduras en conserva con choclo, habas de Lima, arvejas, porotos verdes y zanahoria'),
+  'low cholesterol': N('bajo en colesterol'),
+  'with salt added': N('con sal añadida'),
+  'dry roasted': S('roasted'),
+  'organic nasoya': IGN,
+  'tofu plus': IGN,
+  'tofu, silken': N('sedoso'),
+  'fat free': N('sin grasa'),
   'sunflower seed kernels from shell': IGN,
   'root': IGN,
   '(matai)': IGN,
