@@ -2808,7 +2808,7 @@ test('glosario v38: amplía todas las familias alimentarias pendientes de SR Leg
     ['Potatoes, mashed, dehydrated, granules without milk, dry form', 'Papa', 'tuberculos_raices'],
     ['Tomato products, canned, sauce, with tomato tidbits', 'Salsa de tomate en conserva', 'salsas_condimentos'],
     ['Waterchestnuts, chinese, (matai), raw', 'Castaña de agua', 'verduras'],
-    ['Butterbur, (fuki), raw', 'Fuki', 'verduras'],
+    ['Butterbur, (fuki), raw', 'Petasita', 'verduras'],
     ['Vinespinach, (basella), raw', 'Espinaca de Malabar', 'verduras'],
   ];
   for (const [description, expected, category] of cases) {
