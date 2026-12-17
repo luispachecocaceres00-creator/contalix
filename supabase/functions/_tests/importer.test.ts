@@ -355,3 +355,31 @@ test('OFF: importa por páginas, aprueba productos válidos y se reanuda', async
   assert.equal(r.status, 'completed'); assert.equal(db.foods.size, 3);
   assert.equal(db.foods.get('78000003')!.review_status, 'pending_review');   // nombre no confirmado en español
 });
+
+
+test('reclasificación: incluye bebidas de soya y porotos verdes, pero conserva excluidas las legumbres secas', async () => {
+  const db = new FakeDb();
+  const base = {
+    source_dataset: 'usda_sr_legacy', source: 'USDA', review_status: 'pending_review',
+    calories: 40, protein: 3, carbohydrates: 4, fat: 1, micronutrients: {},
+  };
+  db.foods.set('16', {
+    ...base, id: 'usda-16', canonical_key: 'usda-fdc-16', source_id: '16', fdc_id: 16,
+    original_name: 'Soymilk, unsweetened, with added calcium, vitamins A and D',
+    source_category: 'Legumes and Legume Products', category: 'otros',
+  });
+  db.foods.set('17', {
+    ...base, id: 'usda-17', canonical_key: 'usda-fdc-17', source_id: '17', fdc_id: 17,
+    original_name: 'Beans, snap, raw',
+    source_category: 'Vegetables and Vegetable Products', category: 'otros',
+  });
+  db.foods.set('18', {
+    ...base, id: 'usda-18', canonical_key: 'usda-fdc-18', source_id: '18', fdc_id: 18,
+    original_name: 'Lima beans, immature seeds, raw',
+    source_category: 'Vegetables and Vegetable Products', category: 'otros',
+  });
+  const r = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
+  assert.equal(r.examined, 3);
+  assert.equal(r.promoted, 2);
+  assert.equal(r.skippedNotPriority, 1);
+});
