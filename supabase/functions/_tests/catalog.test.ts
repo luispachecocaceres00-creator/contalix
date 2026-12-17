@@ -2696,3 +2696,18 @@ test('glosario: productos vegetales clasificados por su uso culinario y no por t
     assert.equal(out.category, category, description);
   }
 });
+
+
+test('glosario: incluye quesos procesados que se usan como alimentos cotidianos', () => {
+  const cases: Array<[string, string, string]> = [
+    ['Cheese food, pasteurized process, swiss', 'Producto de queso procesado', 'quesos'],
+    ['Cheese product, pasteurized process, American, vitamin D fortified', 'Producto de queso procesado', 'quesos'],
+    ['KRAFT FREE Singles American Nonfat Pasteurized Process Cheese Product', 'Producto de queso procesado', 'quesos'],
+  ];
+  for (const [description, expected, category] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.toLowerCase().startsWith(expected.toLowerCase()), description + ': ' + out.nameEs);
+    assert.equal(out.category, category, description);
+  }
+});
