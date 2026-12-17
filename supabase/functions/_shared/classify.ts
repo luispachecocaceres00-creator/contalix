@@ -162,7 +162,7 @@ function findHead(segs: string[]): HeadHit | undefined {
   // Algunos registros de productos horneados comienzan con marca o descripción comercial.
   // Solo se recuperan cabezas inequívocas al final del primer segmento.
   const safeSuffixHeads = [
-    'biscuits', 'waffles', 'waffle', 'cookies', 'cookie', 'crackers', 'pepperoni',
+    'biscuits', 'waffles', 'waffle', 'cookies', 'cookie', 'crackers', 'pepperoni', 'luncheon meat',
     'doughnuts', 'muffins', 'muffin', 'sausage', 'bologna', 'salami', 'ham', 'canadian style bacon',
     'noodles', 'tofu', 'soymilk', 'soy milk', 'juice drinks', 'juice drink',
     'bread', 'rolls', 'pancakes', 'pastry', 'tortillas', 'sour cream',
