@@ -278,9 +278,13 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   const freshLegumeVegetable = /\b(cowpeas, young pods|cowpeas, leafy tips|yardlong beans?|beans, fava, in pod|alfalfa seeds, sprouted|succotash)\b/i.test(original);
   const plantBasedProduct = /\b(chicken, meatless|luncheon slices, meatless|meatballs, meatless|vegetarian fillets|frankfurter, meatless|sausage, meatless|bacon bits, meatless)\b/i.test(original);
   const papadProduct = /\bpapad\b/i.test(original);
-  const nonCuratedLegumeFamily = soyBeverage || soyYogurt || tofuFamily || soySauce || soyFlour || carobFlour || soyNoodles || freshLegumeVegetable || plantBasedProduct || papadProduct;
+  const soyCreamer = /\bsilk (?:hazelnut|original|french vanilla) creamer\b/i.test(original);
+  const legumeProcessedFood = /\b(yokan|meat extender)\b/i.test(original);
+  const nonCuratedLegumeFamily = soyBeverage || soyYogurt || tofuFamily || soySauce || soyFlour || carobFlour || soyNoodles || freshLegumeVegetable || plantBasedProduct || papadProduct || soyCreamer || legumeProcessedFood;
   const sourcePriority =
-    papadProduct ? 'dulces_snacks' :
+    papadProduct || /\byokan\b/i.test(original) ? 'dulces_snacks' :
+    soyCreamer ? 'lacteos' :
+    /\bmeat extender\b/i.test(original) ? 'comidas_preparadas' :
     freshLegumeVegetable ? 'verduras' :
     plantBasedProduct && /luncheon slices|frankfurter|sausage, meatless|bacon bits/.test(original) ? 'embutidos' :
     plantBasedProduct ? 'comidas_preparadas' :
