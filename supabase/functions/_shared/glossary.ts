@@ -3597,6 +3597,11 @@ export const MODS: Record<string, ModDef> = {
   'high oleic (70%)': N('alto oleico (70%)'),
   'non trans': N('sin grasas trans'),
   'cocoa mix rich chocolate with marshmallows': N('de chocolate con malvaviscos'),
+
+  'original recipe': IGN,
+  'coating for pork': N('para empanizar cerdo'),
+  '(pepeao)': IGN,
+
 };
 
 // Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
