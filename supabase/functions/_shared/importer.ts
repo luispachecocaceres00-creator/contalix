@@ -265,10 +265,23 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   // La categoría guardada puede ser "otros" precisamente porque el clasificador
   // aún no reconoce el nombre inglés. Recuperamos la familia desde USDA para
   // no descartar miles de alimentos cotidianos antes de intentar traducirlos.
-  // USDA guarda bebidas de soya dentro de "Legumes and Legume Products".
-  // Son bebidas comerciales, no legumbres secas; se incluyen en la familia bebidas.
+  // USDA agrupa varios productos vegetales bajo Legumes and Legume Products.
+  // Solo se excluyen las legumbres secas principales; bebidas, tofu, salsas,
+  // harinas y pastas de soya pertenecen a sus familias culinarias respectivas.
   const soyBeverage = /\b(soy ?milk|soymilk)\b/i.test(original);
+  const soyYogurt = /\bsoy yogurt\b/i.test(original);
+  const tofuFamily = /\b(tofu|soybean, curd cheese)\b/i.test(original);
+  const soySauce = /\bsoy sauce\b/i.test(original);
+  const soyFlour = /\bsoy flour\b/i.test(original);
+  const carobFlour = /\bcarob flour\b/i.test(original);
+  const soyNoodles = /\b(vermicelli, made from soy|noodles, chinese, cellophane or long rice)\b/i.test(original);
+  const nonCuratedLegumeFamily = soyBeverage || soyYogurt || tofuFamily || soySauce || soyFlour || carobFlour || soyNoodles;
   const sourcePriority =
+    tofuFamily && sourceCategory.includes('legume') ? 'legumbres' :
+    soyYogurt && sourceCategory.includes('legume') ? 'lacteos' :
+    soySauce && sourceCategory.includes('legume') ? 'salsas_condimentos' :
+    (soyFlour || carobFlour) && sourceCategory.includes('legume') ? 'harinas_panaderia' :
+    soyNoodles && sourceCategory.includes('legume') ? 'pastas' :
     soyBeverage && sourceCategory.includes('legume') ? 'cafe_te_vegetales' :
     /beef products|pork products|lamb, veal, and game products/.test(sourceCategory) ? 'carnes' :
     /poultry products/.test(sourceCategory) ? 'aves' :
@@ -292,12 +305,12 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   const greenBeanVegetable = /\bbeans?, snap\b/i.test(original);
   const legumeName = /\b(beans?|peas?|lentils?|chickpeas?|garbanzos?|cowpeas?|pigeonpeas?|mothbeans?|lima beans?|limas?|succotash|alfalfa|soybeans?|soya beans?|edamame|tofu|tempeh|catjang|black turtle|royal red)\b/i;
   if (
-    category === 'legumbres' ||
-    (!peanutFamily && !soyBeverage && sourceCategory.includes('legume')) ||
-    (legumeName.test(original) && !peanutFamily && !greenBeanVegetable) ||
+    (category === 'legumbres' && !tofuFamily) ||
+    (!peanutFamily && !nonCuratedLegumeFamily && sourceCategory.includes('legume')) ||
+    (legumeName.test(original) && !peanutFamily && !greenBeanVegetable && !tofuFamily) ||
     /\bmeatless\b/i.test(original)
   ) return false;
-  if (!EVERYDAY_CATEGORIES.has(category) && !EVERYDAY_CATEGORIES.has(sourcePriority)) return false;
+  if (!EVERYDAY_CATEGORIES.has(category) && !EVERYDAY_CATEGORIES.has(sourcePriority) && !tofuFamily) return false;
   if (/\bgame meat\b/i.test(original)) return false;
   return !NON_EVERYDAY_PATTERNS.some((pattern) => pattern.test(original));
 }
