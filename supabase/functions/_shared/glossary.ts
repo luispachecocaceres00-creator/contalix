@@ -67,6 +67,15 @@ const keys = (...k: string[]) => k;
 // Cabezas (primer segmento de la descripción)
 // ------------------------------------------------------------------
 export const HEADS: HeadDef[] = [
+  // Registros concretos del lote SR Legacy que son ingredientes o productos habituales.
+  H({ keys: keys('candied fruit'), es: 'Fruta confitada', g: 'f', n: 's', cat: 'dulces_snacks', sub: 'frutas confitadas', defaultState: 'as_sold' }),
+  H({ keys: keys('milk substitutes'), es: 'Bebida vegetal sustitutiva de leche', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas vegetales', defaultState: 'as_sold' }),
+  H({ keys: keys('cheese substitute'), es: 'Sustituto de queso', g: 'm', n: 's', cat: 'quesos', sub: 'alternativas vegetales', defaultState: 'as_sold' }),
+  H({ keys: keys('oil, pam cooking spray'), es: 'Aceite en aerosol', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'aceites en aerosol', defaultState: 'as_sold' }),
+  H({ keys: keys('oil, vegetable, soybean, refined'), es: 'Aceite vegetal de soya refinado', g: 'm', n: 's', cat: 'aceites_grasas', sub: 'aceites vegetales', defaultState: 'as_sold' }),
+  H({ keys: keys('dutch brand loaf'), es: 'Fiambre holandés', g: 'm', n: 's', cat: 'embutidos', sub: 'fiambres', defaultState: 'as_sold' }),
+  H({ keys: keys('yachtwurst'), es: 'Salchicha Yachtwurst', g: 'f', n: 's', cat: 'embutidos', sub: 'salchichas', defaultState: 'as_sold' }),
+  H({ keys: keys('pork, pickled pork hocks'), es: 'Codillos de cerdo encurtidos', g: 'm', n: 'p', cat: 'carnes', sub: 'cerdo y cortes', defaultState: 'pickled' }),
   // Bebidas comerciales frecuentes de SR Legacy (se conserva el tipo, no la marca).
   H({ keys: keys('glaceau vitamin water'), es: 'Agua vitaminada', g: 'f', n: 's', cat: 'bebidas', sub: 'aguas saborizadas', defaultState: 'as_sold' }),
   H({ keys: keys('hi-c'), es: 'Bebida de frutas', g: 'f', n: 's', cat: 'jugos', sub: 'bebidas de fruta', defaultState: 'as_sold' }),
@@ -2136,6 +2145,12 @@ const P = (es: string): ModDef => ({ kind: 'part', es });
 const IGN: ModDef = { kind: 'ignore' };
 
 export const MODS: Record<string, ModDef> = {
+  'smart balance': IGN, 'smart beat': IGN,
+  'chosen roaster': IGN, 'planters pistachio blend': IGN,
+  'surinam-cherry': IGN, '(surinam-cherry)': IGN,
+  'dehydrated, or banana powder': N('deshidratado o en polvo'),
+  'new england brand': N('estilo Nueva Inglaterra'),
+  'not canned': IGN, 'goose liver': N('de hígado de ganso'),
   'naya': IGN, 'fuze': IGN, 'hi-c': IGN, 'glaceau': IGN,
   'flashin\' fruit punch': N('sabor ponche de frutas'),
   'revive fruit punch': N('sabor ponche de frutas'),
