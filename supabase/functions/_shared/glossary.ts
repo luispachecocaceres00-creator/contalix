@@ -2145,6 +2145,15 @@ const P = (es: string): ModDef => ({ kind: 'part', es });
 const IGN: ModDef = { kind: 'ignore' };
 
 export const MODS: Record<string, ModDef> = {
+  'smart balance light buttery spread': IGN,
+  'smart balance omega plus spread (with plant sterols & fish oil)': IGN,
+  'smart balance regular buttery spread with flax oil': IGN,
+  'smart beat smart squeeze': IGN,
+  'smart beat super light without saturated fat': IGN,
+  'fluid': IGN,
+  'mozzarella': V('tipo mozzarella'),
+  'chicken, pork and beef': N('de pollo, cerdo y vacuno'),
+  'with pistachio nuts': N('con pistachos'),
   'smart balance': IGN, 'smart beat': IGN,
   'chosen roaster': IGN, 'planters pistachio blend': IGN,
   'surinam-cherry': IGN, '(surinam-cherry)': IGN,
