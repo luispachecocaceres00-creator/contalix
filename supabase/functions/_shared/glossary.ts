@@ -67,6 +67,9 @@ const keys = (...k: string[]) => k;
 // Cabezas (primer segmento de la descripción)
 // ------------------------------------------------------------------
 export const HEADS: HeadDef[] = [
+  H({ keys: keys('peas and onions'), es: 'Arvejas con cebolla', g: 'f', n: 'p', cat: 'verduras', sub: 'mezclas de verduras', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('corn with red and green peppers'), es: 'Choclo con pimientos rojos y verdes', g: 'm', n: 's', cat: 'verduras', sub: 'mezclas de verduras', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('vegetables, mixed'), es: 'Verduras mixtas', g: 'f', n: 'p', cat: 'verduras', sub: 'mezclas de verduras', type: 'prepared_food', defaultState: 'as_sold' }),
   // Productos de soya que USDA agrupa como legumbres, pero se consumen como otras familias.
   H({ keys: keys('soy yogurt'), es: 'Yogur vegetal de soya', g: 'm', n: 's', cat: 'lacteos', sub: 'yogures vegetales', type: 'prepared_food', defaultState: 'as_sold' }),
   H({ keys: keys('carob flour'), es: 'Harina de algarroba', g: 'f', n: 's', cat: 'harinas_panaderia', sub: 'harinas alternativas', defaultState: 'as_sold' }),
@@ -2149,6 +2152,8 @@ const P = (es: string): ModDef => ({ kind: 'part', es });
 const IGN: ModDef = { kind: 'ignore' };
 
 export const MODS: Record<string, ModDef> = {
+  'granules': N('en gránulos'),
+  'harvard': N('estilo Harvard'),
   'made from soy (tamari)': N('tipo tamari'),
   'made from soy and wheat (shoyu)': N('tipo shoyu'),
   'banana-strawberry': N('de plátano y frutilla'),
