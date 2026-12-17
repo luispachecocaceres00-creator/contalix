@@ -67,6 +67,7 @@ const keys = (...k: string[]) => k;
 // Cabezas (primer segmento de la descripción)
 // ------------------------------------------------------------------
 export const HEADS: HeadDef[] = [
+  H({ keys: keys('soft drink with caffeine'), es: 'Refresco con cafeína', g: 'm', n: 's', cat: 'bebidas', sub: 'bebidas gaseosas', defaultState: 'as_sold' }),
   H({ keys: keys('powerade zero ion4'), es: 'Bebida isotónica', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas isotónicas', defaultState: 'as_sold' }),
   H({ keys: keys('orange mango'), es: 'Bebida sabor naranja y mango', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas saborizadas', defaultState: 'as_sold' }),
   H({ keys: keys('soft drink'), es: 'Refresco', g: 'm', n: 's', cat: 'bebidas', sub: 'bebidas gaseosas', defaultState: 'as_sold' }),
@@ -2156,6 +2157,10 @@ const P = (es: string): ModDef => ({ kind: 'part', es });
 const IGN: ModDef = { kind: 'ignore' };
 
 export const MODS: Record<string, ModDef> = {
+  'with added vitamins a': N('con vitamina A añadida'),
+  'e': N('con vitamina E'),
+  'bottled': S('as_sold', 'embotellado'),
+  'with added potassium and sodium': N('con potasio y sodio añadidos'),
   'fortified with vitamins a': N('fortificado con vitamina A'),
   'c': N('con vitamina C'),
   'defatted': N('desgrasada'),
