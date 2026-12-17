@@ -1793,6 +1793,7 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('luncheon meat'), es: 'Fiambre', g: 'm', n: 's', cat: 'embutidos', sub: 'fiambres', type: 'prepared_food', defaultState: 'as_sold' }),
   H({ keys: keys('pate'), es: 'Paté', g: 'm', n: 's', cat: 'embutidos', sub: 'patés', type: 'prepared_food', defaultState: 'as_sold' }),
   H({ keys: keys('peas and carrots'), es: 'Arvejas con zanahorias', g: 'f', n: 'p', cat: 'verduras', sub: 'mezclas de verduras', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('cheese product'), es: 'Producto de queso procesado', g: 'm', n: 's', cat: 'quesos', sub: 'quesos procesados', type: 'prepared_food', defaultState: 'as_sold' }),
   H({ keys: keys('cheese food'), es: 'Producto de queso procesado', g: 'm', n: 's', cat: 'quesos', sub: 'quesos procesados', type: 'prepared_food', defaultState: 'as_sold' }),
   H({ keys: keys('sweetbread'), es: 'Molleja', g: 'f', n: 's', cat: 'carnes', sub: 'vísceras', defaultState: 'raw' }),
   H({ keys: keys('pancreas'), es: 'Páncreas', g: 'm', n: 's', cat: 'carnes', sub: 'vísceras', defaultState: 'raw' }),
