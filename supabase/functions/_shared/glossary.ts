@@ -3628,6 +3628,7 @@ export const MODS: Record<string, ModDef> = {
   'archway': IGN,
   'coconut macaroon': N('tipo macarrón de coco'),
   'not specified': IGN,
+  'with tomato tidbits': N('con trozos de tomate'),
 };
 
 // Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
