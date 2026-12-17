@@ -230,7 +230,7 @@ test('reclasificación: traduce variantes comunes de pavo con hueso retirado', a
   assert.equal(r.stillPending, 0);
 });
 
-test('reclasificación: excluye productos vegetales mal clasificados como aves', async () => {
+test('reclasificación: incluye alternativas vegetales mal clasificadas como aves', async () => {
   const db = new FakeDb();
   db.foods.set('12', {
     id: 'usda-12', canonical_key: 'usda-fdc-12', source_id: '12', source_dataset: 'usda_sr_legacy', source: 'USDA', fdc_id: 12,
@@ -238,8 +238,8 @@ test('reclasificación: excluye productos vegetales mal clasificados como aves',
     review_status: 'pending_review', calories: 234, protein: 21.28, carbohydrates: 8.51, fat: 12.77, micronutrients: {},
   });
   const r = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
-  assert.equal(r.promoted, 0);
-  assert.equal(r.skippedNotPriority, 1);
+  assert.equal(r.stillPending, 0);
+  assert.equal(r.skippedNotPriority, 0);
 });
 
 test('reclasificación: deja intactas las legumbres del catálogo curado', async () => {
