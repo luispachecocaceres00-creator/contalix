@@ -307,7 +307,7 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   if (
     (category === 'legumbres' && !tofuFamily) ||
     (!peanutFamily && !nonCuratedLegumeFamily && sourceCategory.includes('legume')) ||
-    (legumeName.test(original) && !peanutFamily && !greenBeanVegetable && !tofuFamily) ||
+    (legumeName.test(original) && !peanutFamily && !greenBeanVegetable && !nonCuratedLegumeFamily) ||
     /\bmeatless\b/i.test(original)
   ) return false;
   if (!EVERYDAY_CATEGORIES.has(category) && !EVERYDAY_CATEGORIES.has(sourcePriority) && !tofuFamily) return false;
