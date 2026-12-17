@@ -510,6 +510,6 @@ test('reclasificación: incluye bebidas de soya y porotos verdes, pero conserva 
   });
   const r = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
   assert.equal(r.examined, 29);
-  assert.equal(r.promoted, 28);
+  assert.equal(r.promoted, 28, JSON.stringify(r));
   assert.equal(r.skippedNotPriority, 1);
 });
