@@ -2126,6 +2126,7 @@ const P = (es: string): ModDef => ({ kind: 'part', es });
 const IGN: ModDef = { kind: 'ignore' };
 
 export const MODS: Record<string, ModDef> = {
+  'd': IGN, 'e': IGN, '(jambolan)': IGN,
   'solids and liquids': { kind: 'flag', flags: ['canned'] },
   'shoulder petite tender': P('filete pequeño de paleta'),
   // Marcas comerciales: se omiten del nombre canónico, pero no del registro nutricional.
