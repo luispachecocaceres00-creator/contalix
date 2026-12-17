@@ -2127,7 +2127,7 @@ const IGN: ModDef = { kind: 'ignore' };
 
 export const MODS: Record<string, ModDef> = {
   // Marcas comerciales: se omiten del nombre canónico, pero no del registro nutricional.
-  'abbott': IGN, 'hormel': IGN, 'hormel foods': IGN, 'concord': IGN,
+'hormel': IGN, 'hormel foods': IGN, 'concord': IGN,
   'real lemon': IGN, 'odwalla': IGN, 'zespri sungold': IGN,
   "uncle ben's": IGN, 'uncle bens': IGN, 'vitasoy usa': IGN,
   'silk': IGN, 'silk plain': IGN, 'silk vanilla': IGN,
@@ -2138,12 +2138,10 @@ export const MODS: Record<string, ModDef> = {
   'pepsi': IGN, 'aquafina': IGN, 'perrier': IGN, 'poland spring': IGN,
   // Descriptores habituales de bebidas y productos comerciales.
   'non-alcoholic': N('sin alcohol'), 'non-carbonated': N('sin gas'),
-  'fruit-flavored': N('sabor a fruta'), 'flavor beverage mix': N('mezcla en polvo para bebida'),
-  'concentrated': N('concentrado'), 'hot dog': N('para hot dog'),
+'flavor beverage mix': N('mezcla en polvo para bebida'),
+'hot dog': N('para hot dog'),
   'milk chocolate': N('con chocolate de leche'),
   'vitamins a, d, e': N('con vitaminas A, D y E'),
-  'vitamins a and d': N('con vitaminas A y D'),
-  'with added calcium': N('con calcio añadido'),
   'with red and green peppers': N('con pimientos rojos y verdes'),
   'root': IGN, 'rinsed in tap water': N('enjuagado con agua corriente'),
   // Descriptores avícolas y de grasas frecuentes que no deben bloquear alimentos base.
