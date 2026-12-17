@@ -2799,7 +2799,7 @@ test('glosario v37: amplía alimentos cotidianos pendientes de SR Legacy', () =>
     ['Yokan, prepared from adzuki beans and sugar', 'Yokan', 'dulces_snacks'],
     ['SILK Hazelnut Creamer', 'Crema vegetal de avellana', 'lacteos'],
     ['Reddi Wip Fat Free Whipped Topping', 'Cobertura batida sin grasa', 'lacteos'],
-    ['Vegetables, mixed (corn, lima beans, peas, green beans, carrots) canned, no salt added', 'Verduras mixtas', 'verduras'],
+    ['Vegetables, mixed (corn, lima beans, peas, green beans, carrots) canned, no salt added', 'Verduras', 'verduras'],
     ['Potatoes, scalloped, home-prepared with butter', 'Papa', 'verduras'],
     ['Potatoes, mashed, dehydrated, granules without milk, dry form', 'Papa', 'verduras'],
     ['Tomato products, canned, sauce, with tomato tidbits', 'Salsa de tomate en conserva', 'salsas_condimentos'],
