@@ -2677,3 +2677,22 @@ test('glosario: productos cotidianos adicionales del lote SR Legacy', () => {
     assert.equal(out.category, category, description);
   }
 });
+
+
+test('glosario: productos vegetales clasificados por su uso culinario y no por taxonomía USDA', () => {
+  const cases: Array<[string, string, string]> = [
+    ['SILK Plain soy yogurt', 'Yogur vegetal de soya', 'lacteos'],
+    ['Soy sauce made from soy (tamari)', 'Salsa de soya', 'salsas_condimentos'],
+    ['Soy flour, defatted', 'Harina de soya', 'harinas_panaderia'],
+    ['Carob flour', 'Harina de algarroba', 'harinas_panaderia'],
+    ['Vermicelli, made from soy', 'Fideos de soya', 'pastas'],
+    ['HOUSE FOODS Premium Firm Tofu', 'Tofu', 'legumbres'],
+    ['Noodles, chinese, cellophane or long rice (mung beans), dehydrated', 'Fideos de vidrio', 'pastas'],
+  ];
+  for (const [description, expected, category] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.toLowerCase().startsWith(expected.toLowerCase()), description + ': ' + out.nameEs);
+    assert.equal(out.category, category, description);
+  }
+});
