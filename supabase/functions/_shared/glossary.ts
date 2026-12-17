@@ -68,28 +68,18 @@ const keys = (...k: string[]) => k;
 // ------------------------------------------------------------------
 export const HEADS: HeadDef[] = [
   // Bebidas comerciales frecuentes de SR Legacy (se conserva el tipo, no la marca).
-  H({ keys: keys('energy drink'), es: 'Bebida energética', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas energéticas', defaultState: 'as_sold' }),
   H({ keys: keys('powerade', 'powerade zero'), es: 'Bebida isotónica', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas isotónicas', defaultState: 'as_sold' }),
   H({ keys: keys('propel zero'), es: 'Bebida isotónica sin calorías', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas isotónicas', defaultState: 'as_sold' }),
   H({ keys: keys('nos zero'), es: 'Bebida energética sin azúcar', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas energéticas', defaultState: 'as_sold' }),
   H({ keys: keys('vitamin water'), es: 'Agua vitaminada', g: 'f', n: 's', cat: 'bebidas', sub: 'aguas saborizadas', defaultState: 'as_sold' }),
   H({ keys: keys('v8 splash smoothies'), es: 'Bebida de frutas y verduras', g: 'f', n: 's', cat: 'bebidas', sub: 'jugos y batidos', defaultState: 'as_sold' }),
   H({ keys: keys('v8 v-fusion juices'), es: 'Jugo de frutas y verduras', g: 'm', n: 's', cat: 'jugos', sub: 'jugos mixtos', defaultState: 'as_sold' }),
-  H({ keys: keys('fruit juice drink'), es: 'Bebida de jugo de frutas', g: 'f', n: 's', cat: 'jugos', sub: 'bebidas de fruta', defaultState: 'as_sold' }),
-  H({ keys: keys('fruit punch'), es: 'Bebida de frutas', g: 'f', n: 's', cat: 'jugos', sub: 'bebidas de fruta', defaultState: 'as_sold' }),
-  H({ keys: keys('cocktail mix'), es: 'Mezcla para cóctel sin alcohol', g: 'f', n: 's', cat: 'bebidas', sub: 'mezclas para bebidas', defaultState: 'as_sold' }),
-  H({ keys: keys('cocoa mix'), es: 'Mezcla de cacao', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas de cacao', defaultState: 'as_sold' }),
   H({ keys: keys('chocolate malt'), es: 'Bebida de malta con chocolate', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas de cacao', defaultState: 'as_sold' }),
   H({ keys: keys('coffee and cocoa'), es: 'Mezcla de café y cacao', g: 'f', n: 's', cat: 'bebidas', sub: 'café', defaultState: 'as_sold' }),
-  H({ keys: keys('tea'), es: 'Té', g: 'm', n: 's', cat: 'bebidas', sub: 'té', defaultState: 'as_sold' }),
-  H({ keys: keys('beverage mix'), es: 'Mezcla para bebida', g: 'f', n: 's', cat: 'bebidas', sub: 'mezclas para bebidas', defaultState: 'as_sold' }),
-  H({ keys: keys('vanilla extract'), es: 'Extracto de vainilla', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'extractos y esencias', defaultState: 'as_sold' }),
   // Recuperaciones puntuales de alimentos cotidianos SR Legacy.
   H({ keys: keys('java-plum'), es: 'Jambolán', g: 'm', n: 's', cat: 'frutas', sub: 'frutas tropicales', defaultState: 'raw', syn: ['ciruela de Java'] }),
   H({ keys: keys('cornsalad'), es: 'Canónigos', g: 'm', n: 'p', cat: 'verduras', sub: 'hojas verdes', defaultState: 'raw', syn: ['valerianela', 'mâche'] }),
   H({ keys: keys('beans, snap'), es: 'Porotos verdes', g: 'm', n: 'p', cat: 'verduras', sub: 'verduras', defaultState: 'as_sold', syn: ['judías verdes', 'ejotes'] }),
-  H({ keys: keys('fruit juice smoothie'), es: 'Batido de jugo de frutas', g: 'm', n: 's', cat: 'bebidas', sub: 'batidos', type: 'prepared_food', defaultState: 'as_sold' }),
-  H({ keys: keys('canadian style bacon'), es: 'Tocino canadiense', g: 'm', n: 's', cat: 'embutidos', sub: 'fiambres', defaultState: 'as_sold', syn: ['jamón canadiense'] }),
 
   // ---------------- Básicos cotidianos: panadería, cereales, bebidas y condimentos ----------------
   H({ keys: keys('ginger ale'), es: 'Gaseosa de jengibre', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas gaseosas', defaultState: 'as_sold' }),
