@@ -438,8 +438,38 @@ test('reclasificación: incluye bebidas de soya y porotos verdes, pero conserva 
     original_name: 'Corn with red and green peppers, canned, solids and liquids',
     source_category: 'Vegetables and Vegetable Products', category: 'otros',
   });
+  db.foods.set('31', {
+    ...base, id: 'usda-31', canonical_key: 'usda-fdc-31', source_id: '31', fdc_id: 31,
+    original_name: 'Beverages, Powerade Zero Ion4, calorie-free, assorted flavors',
+    source_category: 'Beverages', category: 'otros',
+  });
+  db.foods.set('32', {
+    ...base, id: 'usda-32', canonical_key: 'usda-fdc-32', source_id: '32', fdc_id: 32,
+    original_name: 'Beverages, FUZE, orange mango, fortified with vitamins A, C, E, B6',
+    source_category: 'Beverages', category: 'otros',
+  });
+  db.foods.set('33', {
+    ...base, id: 'usda-33', canonical_key: 'usda-fdc-33', source_id: '33', fdc_id: 33,
+    original_name: 'Beverages, vegetable and fruit juice blend, 100% juice, with added vitamins A, C, E',
+    source_category: 'Beverages', category: 'otros',
+  });
+  db.foods.set('34', {
+    ...base, id: 'usda-34', canonical_key: 'usda-fdc-34', source_id: '34', fdc_id: 34,
+    original_name: 'Beverages, yellow green colored citrus soft drink with caffeine',
+    source_category: 'Beverages', category: 'otros',
+  });
+  db.foods.set('35', {
+    ...base, id: 'usda-35', canonical_key: 'usda-fdc-35', source_id: '35', fdc_id: 35,
+    original_name: 'Beverages, Wine, non-alcoholic',
+    source_category: 'Beverages', category: 'otros',
+  });
+  db.foods.set('36', {
+    ...base, id: 'usda-36', canonical_key: 'usda-fdc-36', source_id: '36', fdc_id: 36,
+    original_name: 'Whiskey sour mix, bottled, with added potassium and sodium',
+    source_category: 'Beverages', category: 'otros',
+  });
   const r = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
-  assert.equal(r.examined, 15);
-  assert.equal(r.promoted, 14);
+  assert.equal(r.examined, 21);
+  assert.equal(r.promoted, 20);
   assert.equal(r.skippedNotPriority, 1);
 });
