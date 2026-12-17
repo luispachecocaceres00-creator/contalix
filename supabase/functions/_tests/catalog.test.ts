@@ -2743,3 +2743,21 @@ test('glosario: cubre bebidas comerciales e isotónicas adicionales', () => {
     assert.equal(out.category, category, description);
   }
 });
+
+
+test('glosario: recupera pastas sin gluten y extractos de uso culinario', () => {
+  const cases = [
+    'Pasta, gluten-free, brown rice flour, cooked, TINKYADA',
+    'Pasta, gluten-free, corn and rice flour, cooked',
+    'Pasta, gluten-free, corn flour and quinoa flour, cooked, ANCIENT HARVEST',
+    'Pasta, gluten-free, rice flour and rice bran extract, cooked, DE BOLES',
+    'Vanilla extract',
+    'Vanilla extract, imitation, alcohol',
+    'Vanilla extract, imitation, no alcohol',
+    'Vinegar, distilled',
+  ];
+  for (const description of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+  }
+});
