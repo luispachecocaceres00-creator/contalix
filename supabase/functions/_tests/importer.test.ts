@@ -509,7 +509,16 @@ test('reclasificación: incluye bebidas de soya y porotos verdes, pero conserva 
     source_category: 'Spices and Herbs', category: 'otros',
   });
   const r = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
+  const skippedNames: string[] = [];
+  const pendingNames: string[] = [];
+  for (const [id, row] of db.foods.entries()) {
+    const single = new FakeDb();
+    single.foods.set(id, row);
+    const one = await runReclassify({ db: single }, { dataset: 'usda_sr_legacy', dryRun: true });
+    if (one.skippedNotPriority) skippedNames.push(String(row.original_name));
+    if (one.stillPending) pendingNames.push(String(row.original_name));
+  }
   assert.equal(r.examined, 29);
-  assert.equal(r.promoted, 28, JSON.stringify(r));
-  assert.equal(r.skippedNotPriority, 1);
+  assert.equal(r.promoted, 28, JSON.stringify({ ...r, skippedNames, pendingNames }));
+  assert.equal(r.skippedNotPriority, 1, JSON.stringify(skippedNames));
 });
