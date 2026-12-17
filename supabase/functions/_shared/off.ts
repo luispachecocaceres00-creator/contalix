@@ -8,7 +8,8 @@ const G_TO: Record<string, number> = { g: 1, mg: 1e3, ug: 1e6 };
 
 // clave OFF (por 100 g, en gramos) → [clave interna, unidad destino]
 const OFF_MICROS: Array<[string, string, 'mg' | 'ug' | 'g']> = [
-  ['sodium_100g', 'sodium', 'mg'], ['potassium_100g', 'potassium', 'mg'], ['calcium_100g', 'calcium', 'mg'],
+  ['sodium_100g', 'sodium', 'mg'], ['salt_100g', 'salt', 'g'],
+  ['potassium_100g', 'potassium', 'mg'], ['calcium_100g', 'calcium', 'mg'],
   ['iron_100g', 'iron', 'mg'], ['magnesium_100g', 'magnesium', 'mg'], ['zinc_100g', 'zinc', 'mg'],
   ['phosphorus_100g', 'phosphorus', 'mg'], ['vitamin-c_100g', 'vitaminC', 'mg'], ['vitamin-a_100g', 'vitaminA', 'ug'],
   ['vitamin-d_100g', 'vitaminD', 'ug'], ['vitamin-e_100g', 'vitaminE', 'mg'], ['vitamin-k_100g', 'vitaminK', 'ug'],
@@ -19,19 +20,55 @@ const OFF_MICROS: Array<[string, string, 'mg' | 'ug' | 'g']> = [
 ];
 
 const EXCLUDED_CATEGORY_TAGS = [
-  'en:meals', 'en:prepared-meals', 'en:pizzas', 'en:sandwiches', 'en:soups', 'en:salads',
-  'en:ready-meals', 'en:pizza-pies-and-quiches', 'en:infant-formulae', 'en:baby-foods',
+  // Las fórmulas infantiles requieren criterios de composición y edad específicos.
+  'en:infant-formulae',
 ];
 
 const CATEGORY_MAP: Array<[string, string, string]> = [
-  ['en:carbonated-drinks', 'bebidas', 'gaseosas'], ['en:sodas', 'bebidas', 'gaseosas'],
-  ['en:beverages', 'bebidas', 'bebidas'], ['en:waters', 'bebidas', 'aguas'], ['en:juices', 'bebidas', 'jugos'],
-  ['en:dairies', 'lacteos', 'lácteos'], ['en:yogurts', 'lacteos', 'yogur'], ['en:cheeses', 'lacteos', 'queso'],
-  ['en:milks', 'lacteos', 'leche'], ['en:sausages', 'carnes', 'embutidos'], ['en:meats', 'carnes', 'carnes'],
-  ['en:breads', 'cereales', 'pan'], ['en:cereals-and-potatoes', 'cereales', 'cereales'], ['en:pastas', 'cereales', 'pasta'],
-  ['en:legumes', 'legumbres', 'legumbres'], ['en:fruits', 'frutas', 'frutas'], ['en:vegetables', 'verduras', 'verduras'],
-  ['en:snacks', 'otros_productos', 'snacks'], ['en:biscuits', 'otros_productos', 'galletas'], ['en:chocolates', 'otros_productos', 'chocolates'],
-  ['en:oils', 'aceites_grasas', 'aceites'], ['en:fats', 'aceites_grasas', 'grasas'],
+  // Bebidas específicas primero; la etiqueta genérica queda como último respaldo.
+  ['en:carbonated-drinks', 'refrescos', 'gaseosas'], ['en:soft-drinks', 'refrescos', 'refrescos'], ['en:sodas', 'refrescos', 'gaseosas'],
+  ['en:waters', 'bebidas_sin_azucar', 'aguas'], ['en:diet-sodas', 'bebidas_sin_azucar', 'gaseosas sin azúcar'],
+  ['en:sugar-free-beverages', 'bebidas_sin_azucar', 'bebidas sin azúcar'], ['en:juices', 'jugos', 'jugos'], ['en:fruit-juices', 'jugos', 'jugos de fruta'], ['en:juices-and-nectars', 'jugos', 'jugos y néctares'],
+  ['en:plant-based-beverages', 'cafe_te_vegetales', 'bebidas vegetales'], ['en:plant-milks', 'cafe_te_vegetales', 'bebidas vegetales'], ['en:vegetable-milks', 'cafe_te_vegetales', 'bebidas vegetales'],
+  ['en:teas', 'cafe_te_vegetales', 'té'], ['en:herbal-teas', 'cafe_te_vegetales', 'infusiones'], ['en:coffees', 'cafe_te_vegetales', 'café'],
+  ['en:energy-drinks', 'refrescos', 'bebidas energéticas'], ['en:sports-drinks', 'refrescos', 'bebidas deportivas'],
+  ['en:lemonades', 'refrescos', 'limonadas'], ['en:colas', 'refrescos', 'refrescos de cola'],
+  ['en:beverages', 'refrescos', 'bebidas'],
+  // Comidas preparadas comerciales: se incluyen como alimentos, no como recetas caseras.
+  ['en:meals', 'comidas_preparadas', 'comidas preparadas'], ['en:prepared-meals', 'comidas_preparadas', 'platos preparados'],
+  ['en:ready-meals', 'comidas_preparadas', 'platos preparados'], ['en:pizzas', 'comidas_preparadas', 'pizzas'],
+  ['en:sandwiches', 'comidas_preparadas', 'sándwiches'], ['en:soups', 'comidas_preparadas', 'sopas'],
+  ['en:salads', 'comidas_preparadas', 'ensaladas'], ['en:pizza-pies-and-quiches', 'comidas_preparadas', 'pizzas y tartas saladas'],
+  ['en:cheeses', 'quesos', 'quesos'], ['en:cheese', 'quesos', 'queso'],
+  ['en:yogurts', 'lacteos', 'yogur'], ['en:milks', 'lacteos', 'leche'],
+  ['en:milk', 'lacteos', 'leche'], ['en:dairies', 'lacteos', 'lácteos'],
+  ['en:sausages', 'embutidos', 'embutidos'], ['en:sausage', 'embutidos', 'embutido'],
+  ['en:poultry', 'aves', 'aves'], ['en:chickens', 'aves', 'pollo'], ['en:chicken', 'aves', 'pollo'],
+  ['en:turkeys', 'aves', 'pavo'], ['en:turkey', 'aves', 'pavo'], ['en:ducks', 'aves', 'pato'],
+  ['en:meats', 'carnes', 'carnes'], ['en:meat', 'carnes', 'carne'],
+  ['en:fish', 'pescados_mariscos', 'pescados'], ['en:seafood', 'pescados_mariscos', 'mariscos'],
+  ['en:breads', 'panes', 'pan'], ['en:bread', 'panes', 'pan'],
+  ['en:flours', 'harinas_panaderia', 'harinas'], ['en:whole-grain-flours', 'harinas_panaderia', 'harinas integrales'], ['en:flour', 'harinas_panaderia', 'harina'],
+  ['en:breakfast-cereals', 'cereales_granos', 'cereales'], ['en:cereals', 'cereales_granos', 'cereales'], ['en:rices', 'cereales_granos', 'arroces'], ['en:oats', 'cereales_granos', 'avena'],
+  ['en:cereals-and-potatoes', 'cereales_granos', 'cereales y granos'],
+  ['en:pastas', 'pastas', 'pastas'], ['en:pasta', 'pastas', 'pasta'],
+  ['en:legumes', 'legumbres', 'legumbres'], ['en:legume', 'legumbres', 'legumbre'],
+  ['en:beans', 'legumbres', 'porotos y frijoles'], ['en:lentils', 'legumbres', 'lentejas'],
+  ['en:chickpeas', 'legumbres', 'garbanzos'], ['en:peas', 'legumbres', 'arvejas'],
+  ['en:fruits', 'frutas', 'frutas'], ['en:fruit', 'frutas', 'fruta'],
+  ['en:berries', 'frutas', 'bayas'], ['en:vegetables', 'verduras', 'verduras'],
+  ['en:vegetable', 'verduras', 'verdura'], ['en:leafy-vegetables', 'verduras', 'hojas verdes'],
+  ['en:nuts', 'frutos_secos_semillas', 'frutos secos'], ['en:seeds', 'frutos_secos_semillas', 'semillas'],
+  ['en:snacks', 'dulces_snacks', 'snacks'], ['en:biscuits', 'dulces_snacks', 'galletas'],
+  ['en:chocolates', 'dulces_snacks', 'chocolates'], ['en:chocolate-bars', 'dulces_snacks', 'barras de chocolate'], ['en:candies', 'dulces_snacks', 'caramelos'], ['en:confectioneries', 'dulces_snacks', 'confitería'], ['en:chocolate-products', 'dulces_snacks', 'chocolates'], ['en:desserts', 'dulces_snacks', 'postres'],
+  ['en:ice-creams', 'dulces_snacks', 'helados'], ['en:cakes', 'dulces_snacks', 'pasteles'], ['en:biscuits-and-cakes', 'dulces_snacks', 'galletas y pasteles'],
+  ['en:oils', 'aceites_grasas', 'aceites'], ['en:vegetable-oils', 'aceites_grasas', 'aceites vegetales'],
+  ['en:fats', 'aceites_grasas', 'grasas'], ['en:butters', 'aceites_grasas', 'mantequillas'],
+  ['en:frozen-foods', 'congelados_conservas', 'congelados'],
+  ['en:canned-foods', 'congelados_conservas', 'conservas'],
+  ['en:sauces', 'salsas_condimentos', 'salsas'], ['en:condiments', 'salsas_condimentos', 'condimentos'],
+  ['en:spices', 'salsas_condimentos', 'especias'], ['en:herbs', 'salsas_condimentos', 'hierbas'],
+  ['en:dietary-supplements', 'suplementos', 'suplementos'], ['en:protein-powders', 'suplementos', 'proteínas en polvo'], ['en:protein-supplements', 'suplementos', 'suplementos proteicos'], ['en:nutritional-supplements', 'suplementos', 'suplementos nutricionales'], ['en:eggs', 'huevos', 'huevos'], ['en:egg', 'huevos', 'huevo'],
 ];
 
 export interface OffProduct {
@@ -59,8 +96,10 @@ export function mapOffProduct(p: OffProduct): OffOutcome {
 
   const nameEs = (p.product_name_es ?? '').trim();
   const nameAny = (p.product_name ?? '').trim();
-  const isSpanish = nameEs.length > 0 || (p.lang === 'es' && nameAny.length > 0);
-  const name = nameEs || (p.lang === 'es' ? nameAny : '');
+  const englishLeak = /\b(raw|cooked|boiled|grilled|roasted|fried|frozen|dried|whole|skim|milk|cheese|bread|flour|sugar|salt|water|chicken|beef|pork|oats|rice|beans|lentils)\b/i;
+  const nameCandidate = nameEs || (p.lang === 'es' ? nameAny : '');
+  const isSpanish = nameCandidate.length > 0 && !englishLeak.test(nameCandidate);
+  const name = nameCandidate || nameEs || nameAny;
   const brand = (p.brands ?? '').split(',')[0].trim();
   if (!nameEs && !nameAny) return { kind: 'rejected', reason: 'sin_nombre' };
 
@@ -94,13 +133,22 @@ export function mapOffProduct(p: OffProduct): OffOutcome {
   if (!isSpanish) reasons.push('nombre_no_confirmado_en_espanol');
   if (!brand) reasons.push('sin_marca');
   if (!q.ok) reasons.push(...q.issues);
+
+  // No se aprueba un producto con una categoría ajena al catálogo de Nutremio.
+  let category = 'otros', sub = 'sin_clasificar';
+  let categoryMatched = false;
+  for (const [tag, c, s] of CATEGORY_MAP) {
+    if (tags.includes(tag)) { category = c; sub = s; categoryMatched = true; break; }
+  }
+  if (!categoryMatched) reasons.push('categoria_no_clasificada');
   const status: 'approved' | 'pending_review' = reasons.length === 0 ? 'approved' : 'pending_review';
 
-  let category = 'otros_productos', sub = 'productos';
-  for (const [tag, c, s] of CATEGORY_MAP) { if (tags.includes(tag)) { category = c; sub = s; break; } }
-
   const display = name || nameAny;
-  const liquid = tags.includes('en:beverages');
+  const liquid = tags.some((tag) => [
+    'en:beverages', 'en:waters', 'en:juices', 'en:carbonated-drinks', 'en:sodas',
+    'en:diet-sodas', 'en:sugar-free-beverages',
+    'en:plant-based-beverages', 'en:teas', 'en:coffees',
+  ].includes(tag));
   const row: Record<string, unknown> = {
     id: `off-${code}`, canonical_key: `off-${code}`,
     name_es: display, original_name: nameAny || display, original_language: p.lang ?? (nameEs ? 'es' : 'und'),
@@ -120,7 +168,8 @@ export function mapOffProduct(p: OffProduct): OffOutcome {
     notes: 'Producto comercial de Open Food Facts (datos aportados por la comunidad; pueden contener errores).' +
       (liquid ? ' Valores por 100 ml; se asume 1 ml ≈ 1 g.' : ''),
     review_status: status, verification_level: status === 'approved' ? 'auto_rules' : 'unverified',
-    translation_method: nameEs ? 'source_es' : 'none', translation_confidence: nameEs ? 0.9 : 0.3,
+    translation_method: !isSpanish ? 'none' : p.lang === 'es' ? 'source_es' : 'openfoodfacts_es',
+    translation_confidence: !isSpanish ? 0.3 : p.lang === 'es' ? 1.0 : 0.9,
     unknown_terms: [],
   };
   const est = atwaterEstimate(macros); void est;

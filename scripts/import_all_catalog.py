@@ -23,6 +23,7 @@ from nutremio_catalog_core import (
     LocalCheckpointDB,
     assess_quality,
     normalize_ascii,
+    supabase_sync_existing_keys,
     supabase_upsert_foods,
 )
 
@@ -35,10 +36,16 @@ def ingest_local_legumes(
     catalog_path = ROOT_DIR / "data" / "legumes_catalog.json"
     data = json.loads(catalog_path.read_text(encoding="utf-8"))
     foods = data.get("foods", [])
+    fdc_counts = Counter(
+        str(food.get("fdcId")) for food in foods if food.get("fdcId") is not None
+    )
+    source_id_counts = Counter(str(food.get("sourceId")) for food in foods)
 
     rows: list[dict[str, Any]] = []
     duplicates = 0
     by_category: Counter[str] = Counter()
+    sync_requested = os.environ.get("NUTREMIO_SYNC_LOCAL") == "1"
+    should_sync = not dry_run and sync_requested
 
     for food in foods:
         n = food.get("nutrition", {})
@@ -100,6 +107,13 @@ def ingest_local_legumes(
             "source": food["source"],
             "source_id": str(food["sourceId"]),
             "fdc_id": food.get("fdcId"),
+            "is_proxy_data": bool(
+                source_id_counts[str(food.get("sourceId"))] > 1
+                or (
+                    food.get("fdcId") is not None
+                    and fdc_counts[str(food.get("fdcId"))] > 1
+                )
+            ),
             "barcode": None,
             "dataset": "local_curated",
             "source_description": food["sourceDescription"],
@@ -129,9 +143,12 @@ def ingest_local_legumes(
                 {"source": food["source"], "sourceId": str(food["sourceId"]), "dataset": "local_curated", "fdcId": food.get("fdcId")}
             ],
         }
-        if not checkpoint_db.check_and_register(row):
+        accepted = checkpoint_db.check_and_register(row)
+        if not accepted and not sync_requested:
             duplicates += 1
             continue
+        # Una sincronización explícita vuelve a enviar las semillas aunque el checkpoint local
+        # ya las conozca; el RPC V2 es idempotente y puede poblar un proyecto remoto vacío.
         by_category[row["category"]] += 1
         rows.append(row)
 
@@ -141,21 +158,33 @@ def ingest_local_legumes(
             for r in rows:
                 fh.write(json.dumps(r, ensure_ascii=False) + "\n")
 
-    if not dry_run and rows:
+    if should_sync and rows:
         supabase_url = os.environ.get("SUPABASE_URL", "")
         service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
         if not supabase_url or not service_key:
             raise RuntimeError("Faltan SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY.")
-        supabase_upsert_foods(supabase_url, service_key, rows)
+        try:
+            supabase_upsert_foods(supabase_url, service_key, rows)
+        except Exception:
+            # Permite reintentar las semillas locales si el RPC V2 rechaza alguna fila.
+            for failed_row in rows:
+                checkpoint_db.conn.execute(
+                    "DELETE FROM seen_foods WHERE id = ?", (failed_row["id"],)
+                )
+            checkpoint_db.conn.commit()
+            raise
 
+    reported_imported = len(rows) if dry_run or should_sync else 0
     checkpoint_db.save_checkpoint(
         "local", "local_curated", "legumes_catalog.json",
-        len(foods), True, len(foods), len(rows), duplicates, 0,
+        len(foods), True, len(foods), reported_imported, duplicates, 0,
     )
     return {
         "dataset": "local_curated",
         "processed": len(foods),
-        "imported": len(rows),
+        "prepared": len(rows),
+        "imported": reported_imported,
+        "synced": len(rows) if should_sync else 0,
         "duplicates": duplicates,
         "discarded": 0,
         "errors": 0,
@@ -176,15 +205,26 @@ def main() -> None:
     parser.add_argument("--off-file", type=Path)
     parser.add_argument("--max-per-source", type=int, default=None)
     parser.add_argument("--no-resume", action="store_true")
+    parser.add_argument("--sync-local", action="store_true", help="Re-sincroniza también las 57 legumbres locales hacia Supabase (por defecto solo se registran para evitar duplicados).")
     parser.add_argument("--checkpoint-db", type=Path, default=Path(".cache/nutremio_import_state.sqlite"))
     parser.add_argument("--output-jsonl", type=Path, default=None)
     args = parser.parse_args()
+
+    if args.sync_local:
+        os.environ["NUTREMIO_SYNC_LOCAL"] = "1"
 
     db = LocalCheckpointDB(args.checkpoint_db)
     summary: list[dict[str, Any]] = []
     combined_categories: Counter[str] = Counter()
 
     try:
+        if not args.dry_run:
+            supabase_url = os.environ.get("SUPABASE_URL", "")
+            service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+            if not supabase_url or not service_key:
+                raise RuntimeError("Faltan SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY.")
+            supabase_sync_existing_keys(supabase_url, service_key, db)
+
         local_res = ingest_local_legumes(db, dry_run=args.dry_run, output_jsonl=args.output_jsonl)
         summary.append(local_res)
         combined_categories.update(local_res["by_category"])
