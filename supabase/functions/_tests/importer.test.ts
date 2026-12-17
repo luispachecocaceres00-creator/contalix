@@ -423,8 +423,23 @@ test('reclasificación: incluye bebidas de soya y porotos verdes, pero conserva 
     original_name: 'Noodles, chinese, cellophane or long rice (mung beans), dehydrated',
     source_category: 'Legumes and Legume Products', category: 'otros',
   });
+  db.foods.set('28', {
+    ...base, id: 'usda-28', canonical_key: 'usda-fdc-28', source_id: '28', fdc_id: 28,
+    original_name: 'KRAFT FREE Singles American Nonfat Pasteurized Process Cheese Product',
+    source_category: 'Dairy and Egg Products', category: 'otros',
+  });
+  db.foods.set('29', {
+    ...base, id: 'usda-29', canonical_key: 'usda-fdc-29', source_id: '29', fdc_id: 29,
+    original_name: 'Peas and onions, canned, solids and liquids',
+    source_category: 'Vegetables and Vegetable Products', category: 'otros',
+  });
+  db.foods.set('30', {
+    ...base, id: 'usda-30', canonical_key: 'usda-fdc-30', source_id: '30', fdc_id: 30,
+    original_name: 'Corn with red and green peppers, canned, solids and liquids',
+    source_category: 'Vegetables and Vegetable Products', category: 'otros',
+  });
   const r = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
-  assert.equal(r.examined, 12);
-  assert.equal(r.promoted, 11);
+  assert.equal(r.examined, 15);
+  assert.equal(r.promoted, 14);
   assert.equal(r.skippedNotPriority, 1);
 });
