@@ -3594,6 +3594,7 @@ export const MODS: Record<string, ModDef> = {
   '(pepeao)': IGN,
 
   '(corn and limas)': IGN,
+  'with cauliflower onion mustard': N('con coliflor, cebolla y mostaza'),
 };
 
 // Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
