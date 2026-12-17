@@ -28,7 +28,7 @@ export interface Classification {
   unknownTerms: string[];
 }
 
-export const CLASSIFIER_VERSION = 'glossary_v27';
+export const CLASSIFIER_VERSION = 'glossary_v28';
 
 // ---------------- Índice de cabezas ----------------
 interface HeadHit {
@@ -75,7 +75,7 @@ for (const h of HEADS) {
 const headPrefixKeys = [...headIndex.keys()].sort((a, b) => b.length - a.length);
 
 const BRAND_PREFIXES = new Set([
-  'pillsbury', 'nabisco', 'glutino', 'schar', 'ocean spray',
+  'pillsbury', 'nabisco', 'glutino', 'schar', 'ocean spray', 'silk', 'silk plain', 'silk vanilla', 'silk plus omega-3 dha', 'silk plus for bone health', 'silk plus fiber', 'silk unsweetened', 'silk coffee', 'silk key lime', 'silk banana-strawberry', 'vitasoy usa',
   'the coca-cola company', 'coca-cola', 'kraft', 'kraft foods',
   "uncle ben's", 'uncle bens', 'chobani', 'nestle', 'abbott',
   'cytosport', 'zevia', 'gerolsteiner brunnen gmbh & co. kg',
