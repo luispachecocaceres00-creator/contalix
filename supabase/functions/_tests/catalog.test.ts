@@ -2795,7 +2795,7 @@ test('glosario v37: amplía alimentos cotidianos pendientes de SR Legacy', () =>
     ['Corn pudding, home prepared', 'Budín de choclo', 'comidas_preparadas'],
     ['Spinach souffle', 'Soufflé de espinaca', 'comidas_preparadas'],
     ['Crab cakes, home recipe', 'Pasteles de cangrejo', 'comidas_preparadas'],
-    ['Beerwurst, beer salami, pork', 'Embutido tipo beerwurst', 'embutidos'],
+    ['Beerwurst, beer salami, pork', 'Salchicha tipo beerwurst', 'embutidos'],
     ['Yokan, prepared from adzuki beans and sugar', 'Yokan', 'dulces_snacks'],
     ['SILK Hazelnut Creamer', 'Crema vegetal de avellana', 'lacteos'],
     ['Reddi Wip Fat Free Whipped Topping', 'Cobertura batida sin grasa', 'lacteos'],
