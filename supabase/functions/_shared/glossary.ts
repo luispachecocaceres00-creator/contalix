@@ -2159,7 +2159,7 @@ export const MODS: Record<string, ModDef> = {
   'surinam-cherry': IGN, '(surinam-cherry)': IGN,
   'dehydrated, or banana powder': N('deshidratado o en polvo'),
   'new england brand': N('estilo Nueva Inglaterra'),
-  'not canned': IGN, 'goose liver': N('de hígado de ganso'),
+  'goose liver': N('de hígado de ganso'),
   'naya': IGN, 'fuze': IGN, 'hi-c': IGN, 'glaceau': IGN,
   'flashin\' fruit punch': N('sabor ponche de frutas'),
   'revive fruit punch': N('sabor ponche de frutas'),
