@@ -3621,6 +3621,14 @@ export const MODS: Record<string, ModDef> = {
   'tropical': N('sabor tropical'),
   'zero calories': N('sin calorías'),
   'with anti-oxidants': N('con antioxidantes'),
+  'prepared from adzuki beans and sugar': N('elaborado con porotos adzuki y azúcar'),
+  'beer salami, pork': N('tipo salami de cerveza de cerdo'),
+  'beer salami, pork and beef': N('tipo salami de cerveza de cerdo y vacuno'),
+  'salpora de arroz con azucar': N('galleta salvadoreña de arroz y azúcar'),
+  'la ricura': IGN,
+  'archway': IGN,
+  'coconut macaroon': N('tipo macarrón de coco'),
+  'not specified': IGN,
 };
 
 // Heads que usan "brown"/"white" etc. de otra forma se resuelven por contexto (ver classify.ts).
