@@ -2155,7 +2155,7 @@ export const MODS: Record<string, ModDef> = {
   'banana-strawberry': N('de plátano y frutilla'),
   'black cherry': N('de cereza negra'), 'blueberry': N('de arándanos'),
   'key lime': N('de lima'), 'peach': N('de durazno'), 'raspberry': N('de frambuesa'),
-  'strawberry': N('de frutilla'), 'vanilla': N('de vainilla'), 'plain': N('natural'),
+  'vanilla': N('de vainilla'), 'plain': N('natural'),
   'full throttle': IGN,
   'smart balance light buttery spread': IGN,
   'smart balance omega plus spread (with plant sterols & fish oil)': IGN,
