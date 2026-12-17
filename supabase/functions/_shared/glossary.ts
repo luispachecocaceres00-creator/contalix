@@ -68,6 +68,9 @@ const keys = (...k: string[]) => k;
 // ------------------------------------------------------------------
 export const HEADS: HeadDef[] = [
   // Bebidas comerciales frecuentes de SR Legacy (se conserva el tipo, no la marca).
+  H({ keys: keys('glaceau vitamin water'), es: 'Agua vitaminada', g: 'f', n: 's', cat: 'bebidas', sub: 'aguas saborizadas', defaultState: 'as_sold' }),
+  H({ keys: keys('hi-c'), es: 'Bebida de frutas', g: 'f', n: 's', cat: 'jugos', sub: 'bebidas de fruta', defaultState: 'as_sold' }),
+  H({ keys: keys('tea'), es: 'Té', g: 'm', n: 's', cat: 'bebidas', sub: 'té', defaultState: 'as_sold' }),
   H({ keys: keys('powerade', 'powerade zero'), es: 'Bebida isotónica', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas isotónicas', defaultState: 'as_sold' }),
   H({ keys: keys('propel zero'), es: 'Bebida isotónica sin calorías', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas isotónicas', defaultState: 'as_sold' }),
   H({ keys: keys('nos zero'), es: 'Bebida energética sin azúcar', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas energéticas', defaultState: 'as_sold' }),
