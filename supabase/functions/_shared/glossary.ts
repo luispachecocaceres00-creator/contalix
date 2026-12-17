@@ -67,6 +67,12 @@ const keys = (...k: string[]) => k;
 // Cabezas (primer segmento de la descripción)
 // ------------------------------------------------------------------
 export const HEADS: HeadDef[] = [
+  // Recuperaciones puntuales de alimentos cotidianos SR Legacy.
+  H({ keys: keys('java-plum'), es: 'Jambolán', g: 'm', n: 's', cat: 'frutas', sub: 'frutas tropicales', defaultState: 'raw', syn: ['ciruela de Java'] }),
+  H({ keys: keys('cornsalad'), es: 'Canónigos', g: 'm', n: 'p', cat: 'verduras', sub: 'hojas verdes', defaultState: 'raw', syn: ['valerianela', 'mâche'] }),
+  H({ keys: keys('beans, snap'), es: 'Porotos verdes', g: 'm', n: 'p', cat: 'verduras', sub: 'verduras', defaultState: 'as_sold', syn: ['judías verdes', 'ejotes'] }),
+  H({ keys: keys('fruit juice smoothie'), es: 'Batido de jugo de frutas', g: 'm', n: 's', cat: 'bebidas', sub: 'batidos', type: 'prepared_food', defaultState: 'as_sold' }),
+  H({ keys: keys('canadian style bacon'), es: 'Tocino canadiense', g: 'm', n: 's', cat: 'embutidos', sub: 'fiambres', defaultState: 'as_sold', syn: ['jamón canadiense'] }),
 
   // ---------------- Básicos cotidianos: panadería, cereales, bebidas y condimentos ----------------
   H({ keys: keys('ginger ale'), es: 'Gaseosa de jengibre', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas gaseosas', defaultState: 'as_sold' }),
@@ -2120,6 +2126,26 @@ const P = (es: string): ModDef => ({ kind: 'part', es });
 const IGN: ModDef = { kind: 'ignore' };
 
 export const MODS: Record<string, ModDef> = {
+  // Marcas comerciales: se omiten del nombre canónico, pero no del registro nutricional.
+  'abbott': IGN, 'hormel': IGN, 'hormel foods': IGN, 'concord': IGN,
+  'real lemon': IGN, 'odwalla': IGN, 'zespri sungold': IGN,
+  "uncle ben's": IGN, 'uncle bens': IGN, 'vitasoy usa': IGN,
+  'silk': IGN, 'silk plain': IGN, 'silk vanilla': IGN,
+  'silk plus omega-3 dha': IGN, 'silk plus for bone health': IGN,
+  'silk plus fiber': IGN, 'silk unsweetened': IGN, 'silk coffee': IGN,
+  'silk key lime': IGN, 'silk banana-strawberry': IGN,
+  'kraft foods': IGN, 'full throttle': IGN, 'propel zero': IGN,
+  'pepsi': IGN, 'aquafina': IGN, 'perrier': IGN, 'poland spring': IGN,
+  // Descriptores habituales de bebidas y productos comerciales.
+  'non-alcoholic': N('sin alcohol'), 'non-carbonated': N('sin gas'),
+  'fruit-flavored': N('sabor a fruta'), 'flavor beverage mix': N('mezcla en polvo para bebida'),
+  'concentrated': N('concentrado'), 'hot dog': N('para hot dog'),
+  'milk chocolate': N('con chocolate de leche'),
+  'vitamins a, d, e': N('con vitaminas A, D y E'),
+  'vitamins a and d': N('con vitaminas A y D'),
+  'with added calcium': N('con calcio añadido'),
+  'with red and green peppers': N('con pimientos rojos y verdes'),
+  'root': IGN, 'rinsed in tap water': N('enjuagado con agua corriente'),
   // Descriptores avícolas y de grasas frecuentes que no deben bloquear alimentos base.
   'capons': V('capón'), 'cornish game hens': V('gallina de Cornualles'),
   'cooked simmered': S('cooked'), 'cooked without skin': S('cooked'),
