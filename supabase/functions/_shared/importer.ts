@@ -303,11 +303,12 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   // de maní cuando el clasificador ya los asignó a su familia correcta.
   const peanutFamily = /\b(peanuts?|peanut butter|peanut spread|peanut flour|peanut oil)\b/i.test(original);
   const greenBeanVegetable = /\bbeans?, snap\b/i.test(original);
+  const vegetableMix = /\b(peas and onions|peas and carrots|vegetables, mixed)\b/i.test(original);
   const legumeName = /\b(beans?|peas?|lentils?|chickpeas?|garbanzos?|cowpeas?|pigeonpeas?|mothbeans?|lima beans?|limas?|succotash|alfalfa|soybeans?|soya beans?|edamame|tofu|tempeh|catjang|black turtle|royal red)\b/i;
   if (
     (category === 'legumbres' && !tofuFamily) ||
     (!peanutFamily && !nonCuratedLegumeFamily && sourceCategory.includes('legume')) ||
-    (legumeName.test(original) && !peanutFamily && !greenBeanVegetable && !nonCuratedLegumeFamily) ||
+    (legumeName.test(original) && !peanutFamily && !greenBeanVegetable && !vegetableMix && !nonCuratedLegumeFamily) ||
     /\bmeatless\b/i.test(original)
   ) return false;
   if (!EVERYDAY_CATEGORIES.has(category) && !EVERYDAY_CATEGORIES.has(sourcePriority) && !tofuFamily) return false;
