@@ -280,12 +280,18 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
     /beverages/.test(sourceCategory) ? 'cafe_te_vegetales' :
     /spices and herbs/.test(sourceCategory) ? 'salsas_condimentos' : '';
 
-  // Nunca reclasificar legumbres ni productos vegetales que imitan carne.
-  // Algunas legumbres aparecen en USDA dentro de "Vegetables and Vegetable Products",
-  // por lo que la categoría de origen por sí sola no basta para protegerlas.
-  const legumeName = /\b(beans?|peas?|lentils?|chickpeas?|garbanzos?|cowpeas?|pigeonpeas?|mothbeans?|lima beans?|limas?|succotash|peanuts?|alfalfa|soybeans?|soya beans?|edamame|tofu|tempeh|catjang|black turtle|royal red)\b/i;
-  if (category === 'legumbres' || sourceCategory.includes('legume') ||
-      legumeName.test(original) || /\bmeatless\b/i.test(original)) return false;
+  // Las legumbres principales siguen en el catálogo curado independiente.
+  // Excepción: USDA agrupa botánicamente el maní como legumbre, pero Nutremio
+  // lo clasifica como fruto seco/semilla; también se priorizan crema y aceite
+  // de maní cuando el clasificador ya los asignó a su familia correcta.
+  const peanutFamily = /\b(peanuts?|peanut butter|peanut spread|peanut flour|peanut oil)\b/i.test(original);
+  const legumeName = /\b(beans?|peas?|lentils?|chickpeas?|garbanzos?|cowpeas?|pigeonpeas?|mothbeans?|lima beans?|limas?|succotash|alfalfa|soybeans?|soya beans?|edamame|tofu|tempeh|catjang|black turtle|royal red)\b/i;
+  if (
+    category === 'legumbres' ||
+    (!peanutFamily && sourceCategory.includes('legume')) ||
+    (legumeName.test(original) && !peanutFamily) ||
+    /\bmeatless\b/i.test(original)
+  ) return false;
   if (!EVERYDAY_CATEGORIES.has(category) && !EVERYDAY_CATEGORIES.has(sourcePriority)) return false;
   if (/\bgame meat\b/i.test(original)) return false;
   return !NON_EVERYDAY_PATTERNS.some((pattern) => pattern.test(original));
