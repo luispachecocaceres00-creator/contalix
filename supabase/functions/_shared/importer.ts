@@ -233,9 +233,8 @@ function logEntry(
   return { source_dataset: dataset, source_id: sourceId, original_name: name, outcome, reason, unknown_terms: unknown, job_key: jobKey };
 }
 
-// Selección editorial del catálogo cotidiano de Nutremio.
-// Se excluyen expresamente las legumbres (catálogo curado independiente),
-// categorías desconocidas y variantes de baja utilidad cotidiana.
+// Selección del catálogo USDA: se incluyen todas las familias alimentarias reconocidas.
+// Se excluyen solo productos que no corresponden a alimentos o bebidas registrables.
 const EVERYDAY_CATEGORIES = new Set([
   'carnes', 'aves', 'pescados_mariscos', 'verduras', 'frutas',
   'dulces_snacks', 'lacteos', 'quesos', 'panes', 'cereales_granos',
@@ -277,7 +276,6 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   const papadProduct = /\bpapad\b/i.test(original);
   const soyCreamer = /\bsilk (?:hazelnut|original|french vanilla) creamer\b/i.test(original);
   const legumeProcessedFood = /\b(yokan|meat extender)\b/i.test(original);
-  const nonCuratedLegumeFamily = soyBeverage || soyYogurt || tofuFamily || soySauce || soyFlour || carobFlour || soyNoodles || freshLegumeVegetable || plantBasedProduct || papadProduct || soyCreamer || legumeProcessedFood;
   const sourcePriority =
     papadProduct || /\byokan\b/i.test(original) ? 'dulces_snacks' :
     soyCreamer ? 'lacteos' :
@@ -306,14 +304,6 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
     /beverages/.test(sourceCategory) ? 'bebidas' :
     /spices and herbs/.test(sourceCategory) ? 'salsas_condimentos' : '';
 
-  // Las legumbres principales siguen en el catálogo curado independiente.
-  // Excepción: USDA agrupa botánicamente el maní como legumbre, pero Nutremio
-  // lo clasifica como fruto seco/semilla; también se priorizan crema y aceite
-  // de maní cuando el clasificador ya los asignó a su familia correcta.
-  const peanutFamily = /\b(peanuts?|peanut butter|peanut spread|peanut flour|peanut oil)\b/i.test(original);
-  const greenBeanVegetable = /\bbeans?, snap\b/i.test(original);
-  const vegetableMix = /\b(peas and onions|peas and carrots|vegetables, mixed|succotash)\b/i.test(original);
-  const legumeName = /\b(beans?|peas?|lentils?|chickpeas?|garbanzos?|cowpeas?|pigeonpeas?|mothbeans?|lima beans?|limas?|succotash|alfalfa|soybeans?|soya beans?|edamame|tofu|tempeh|catjang|black turtle|royal red)\b/i;
   if (!EVERYDAY_CATEGORIES.has(category) && !EVERYDAY_CATEGORIES.has(sourcePriority) && !tofuFamily) return false;
   return !NON_EVERYDAY_PATTERNS.some((pattern) => pattern.test(original));
 }
