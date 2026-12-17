@@ -67,6 +67,23 @@ const keys = (...k: string[]) => k;
 // Cabezas (primer segmento de la descripción)
 // ------------------------------------------------------------------
 export const HEADS: HeadDef[] = [
+  // Bebidas comerciales frecuentes de SR Legacy (se conserva el tipo, no la marca).
+  H({ keys: keys('energy drink'), es: 'Bebida energética', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas energéticas', defaultState: 'as_sold' }),
+  H({ keys: keys('powerade', 'powerade zero'), es: 'Bebida isotónica', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas isotónicas', defaultState: 'as_sold' }),
+  H({ keys: keys('propel zero'), es: 'Bebida isotónica sin calorías', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas isotónicas', defaultState: 'as_sold' }),
+  H({ keys: keys('nos zero'), es: 'Bebida energética sin azúcar', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas energéticas', defaultState: 'as_sold' }),
+  H({ keys: keys('vitamin water'), es: 'Agua vitaminada', g: 'f', n: 's', cat: 'bebidas', sub: 'aguas saborizadas', defaultState: 'as_sold' }),
+  H({ keys: keys('v8 splash smoothies'), es: 'Bebida de frutas y verduras', g: 'f', n: 's', cat: 'bebidas', sub: 'jugos y batidos', defaultState: 'as_sold' }),
+  H({ keys: keys('v8 v-fusion juices'), es: 'Jugo de frutas y verduras', g: 'm', n: 's', cat: 'jugos', sub: 'jugos mixtos', defaultState: 'as_sold' }),
+  H({ keys: keys('fruit juice drink'), es: 'Bebida de jugo de frutas', g: 'f', n: 's', cat: 'jugos', sub: 'bebidas de fruta', defaultState: 'as_sold' }),
+  H({ keys: keys('fruit punch'), es: 'Bebida de frutas', g: 'f', n: 's', cat: 'jugos', sub: 'bebidas de fruta', defaultState: 'as_sold' }),
+  H({ keys: keys('cocktail mix'), es: 'Mezcla para cóctel sin alcohol', g: 'f', n: 's', cat: 'bebidas', sub: 'mezclas para bebidas', defaultState: 'as_sold' }),
+  H({ keys: keys('cocoa mix'), es: 'Mezcla de cacao', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas de cacao', defaultState: 'as_sold' }),
+  H({ keys: keys('chocolate malt'), es: 'Bebida de malta con chocolate', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas de cacao', defaultState: 'as_sold' }),
+  H({ keys: keys('coffee and cocoa'), es: 'Mezcla de café y cacao', g: 'f', n: 's', cat: 'bebidas', sub: 'café', defaultState: 'as_sold' }),
+  H({ keys: keys('tea'), es: 'Té', g: 'm', n: 's', cat: 'bebidas', sub: 'té', defaultState: 'as_sold' }),
+  H({ keys: keys('beverage mix'), es: 'Mezcla para bebida', g: 'f', n: 's', cat: 'bebidas', sub: 'mezclas para bebidas', defaultState: 'as_sold' }),
+  H({ keys: keys('vanilla extract'), es: 'Extracto de vainilla', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'extractos y esencias', defaultState: 'as_sold' }),
   // Recuperaciones puntuales de alimentos cotidianos SR Legacy.
   H({ keys: keys('java-plum'), es: 'Jambolán', g: 'm', n: 's', cat: 'frutas', sub: 'frutas tropicales', defaultState: 'raw', syn: ['ciruela de Java'] }),
   H({ keys: keys('cornsalad'), es: 'Canónigos', g: 'm', n: 'p', cat: 'verduras', sub: 'hojas verdes', defaultState: 'raw', syn: ['valerianela', 'mâche'] }),
@@ -2126,6 +2143,20 @@ const P = (es: string): ModDef => ({ kind: 'part', es });
 const IGN: ModDef = { kind: 'ignore' };
 
 export const MODS: Record<string, ModDef> = {
+  'naya': IGN, 'fuze': IGN, 'hi-c': IGN, 'glaceau': IGN,
+  'flashin\' fruit punch': N('sabor ponche de frutas'),
+  'revive fruit punch': N('sabor ponche de frutas'),
+  'tropical colada': N('sabor colada tropical'),
+  'orange mango': N('sabor naranja y mango'),
+  'french vanilla cafe': N('sabor vainilla francesa'),
+  'mixed berry': N('sabor frutos del bosque'),
+  'yumberry': V('de yumberry'),
+  'other than chamomile': N('de hierbas distintas de manzanilla'),
+  'herb': N('de hierbas'),
+  'greater than 3% juice': N('con más de 3 % de jugo'),
+  'high vitamin c': N('con alto contenido de vitamina C'),
+  'prepared with fat free milk': N('preparado con leche descremada'),
+  'with whitener and low calorie sweetener': N('con blanqueador y edulcorante bajo en calorías'),
   'd': IGN, 'e': IGN, '(jambolan)': IGN,
   'solids and liquids': { kind: 'flag', flags: ['canned'] },
   'shoulder petite tender': P('filete pequeño de paleta'),
