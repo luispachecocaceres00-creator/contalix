@@ -2762,7 +2762,7 @@ test('glosario: recupera pastas sin gluten y extractos de uso culinario', () => 
   }
 });
 
-test('glosario v37: amplía alimentos cotidianos pendientes de SR Legacy', () => {
+test('glosario v38: amplía todas las familias alimentarias pendientes de SR Legacy', () => {
   const cases: Array<[string, string, string]> = [
     ['Tofu yogurt', 'Yogur vegetal de soya', 'lacteos'],
     ['Papad', 'Papad', 'dulces_snacks'],
@@ -2804,8 +2804,8 @@ test('glosario v37: amplía alimentos cotidianos pendientes de SR Legacy', () =>
     ['SILK Hazelnut Creamer', 'Crema vegetal de avellana', 'lacteos'],
     ['Reddi Wip Fat Free Whipped Topping', 'Cobertura batida sin grasa', 'lacteos'],
     ['Vegetables, mixed (corn, lima beans, peas, green beans, carrots) canned, no salt added', 'Verduras', 'verduras'],
-    ['Potatoes, scalloped, home-prepared with butter', 'Papa', 'verduras'],
-    ['Potatoes, mashed, dehydrated, granules without milk, dry form', 'Papa', 'verduras'],
+    ['Potatoes, scalloped, home-prepared with butter', 'Papa', 'tuberculos_raices'],
+    ['Potatoes, mashed, dehydrated, granules without milk, dry form', 'Papa', 'tuberculos_raices'],
     ['Tomato products, canned, sauce, with tomato tidbits', 'Salsa de tomate en conserva', 'salsas_condimentos'],
     ['Waterchestnuts, chinese, (matai), raw', 'Castaña de agua', 'verduras'],
     ['Butterbur, (fuki), raw', 'Fuki', 'verduras'],
