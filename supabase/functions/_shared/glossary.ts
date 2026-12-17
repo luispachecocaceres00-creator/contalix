@@ -67,6 +67,12 @@ const keys = (...k: string[]) => k;
 // Cabezas (primer segmento de la descripción)
 // ------------------------------------------------------------------
 export const HEADS: HeadDef[] = [
+  H({ keys: keys('powerade zero ion4'), es: 'Bebida isotónica', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas isotónicas', defaultState: 'as_sold' }),
+  H({ keys: keys('orange mango'), es: 'Bebida sabor naranja y mango', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas saborizadas', defaultState: 'as_sold' }),
+  H({ keys: keys('vegetable and fruit juice blend'), es: 'Mezcla de jugo de frutas y verduras', g: 'f', n: 's', cat: 'jugos', sub: 'jugos mixtos', defaultState: 'as_sold' }),
+  H({ keys: keys('soft drink'), es: 'Refresco', g: 'm', n: 's', cat: 'bebidas', sub: 'bebidas gaseosas', defaultState: 'as_sold' }),
+  H({ keys: keys('wine, non-alcoholic'), es: 'Vino sin alcohol', g: 'm', n: 's', cat: 'bebidas', sub: 'bebidas sin alcohol', defaultState: 'as_sold' }),
+  H({ keys: keys('whiskey sour mix'), es: 'Mezcla para whiskey sour', g: 'f', n: 's', cat: 'bebidas', sub: 'mezclas para bebidas', defaultState: 'as_sold' }),
   H({ keys: keys('peas and onions'), es: 'Arvejas con cebolla', g: 'f', n: 'p', cat: 'verduras', sub: 'mezclas de verduras', type: 'prepared_food', defaultState: 'as_sold' }),
   H({ keys: keys('corn with red and green peppers'), es: 'Choclo con pimientos rojos y verdes', g: 'm', n: 's', cat: 'verduras', sub: 'mezclas de verduras', type: 'prepared_food', defaultState: 'as_sold' }),
   H({ keys: keys('vegetables, mixed'), es: 'Verduras mixtas', g: 'f', n: 'p', cat: 'verduras', sub: 'mezclas de verduras', type: 'prepared_food', defaultState: 'as_sold' }),
@@ -2152,6 +2158,10 @@ const P = (es: string): ModDef => ({ kind: 'part', es });
 const IGN: ModDef = { kind: 'ignore' };
 
 export const MODS: Record<string, ModDef> = {
+  'vault zero': IGN, 'calorie-free': N('sin calorías'),
+  'assorted flavors': N('sabores surtidos'),
+  '100% juice': N('100 % jugo'),
+  'with caffeine': N('con cafeína'),
   'granules': N('en gránulos'),
   'harvard': N('estilo Harvard'),
   'made from soy (tamari)': N('tipo tamari'),
