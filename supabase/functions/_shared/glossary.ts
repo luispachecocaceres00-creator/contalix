@@ -2157,9 +2157,6 @@ const P = (es: string): ModDef => ({ kind: 'part', es });
 const IGN: ModDef = { kind: 'ignore' };
 
 export const MODS: Record<string, ModDef> = {
-  'with added vitamins a': N('con vitamina A añadida'),
-  'e': N('con vitamina E'),
-  'bottled': S('as_sold', 'embotellado'),
   'with added potassium and sodium': N('con potasio y sodio añadidos'),
   'fortified with vitamins a': N('fortificado con vitamina A'),
   'c': N('con vitamina C'),
@@ -2513,7 +2510,7 @@ export const MODS: Record<string, ModDef> = {
   'light syrup pack': N('en almíbar ligero'),
   'extra light syrup': N('en almíbar extraligero'),
   'extra light syrup pack': N('envasado en almíbar extraligero'),
-  'bottled': IGN,
+  'bottled': S('as_sold', 'embotellado'),
   'milk based': N('a base de leche'),
   'breakfast blend': N('mezcla para desayuno'),
   'fruit variety': N('de frutas variadas'),
