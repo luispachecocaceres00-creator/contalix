@@ -388,8 +388,43 @@ test('reclasificación: incluye bebidas de soya y porotos verdes, pero conserva 
     original_name: 'Margarine-like spread, SMART BALANCE Light Buttery Spread',
     source_category: 'Fats and Oils', category: 'otros',
   });
+  db.foods.set('21', {
+    ...base, id: 'usda-21', canonical_key: 'usda-fdc-21', source_id: '21', fdc_id: 21,
+    original_name: 'SILK Plain soy yogurt',
+    source_category: 'Legumes and Legume Products', category: 'otros',
+  });
+  db.foods.set('22', {
+    ...base, id: 'usda-22', canonical_key: 'usda-fdc-22', source_id: '22', fdc_id: 22,
+    original_name: 'Soy sauce made from soy (tamari)',
+    source_category: 'Legumes and Legume Products', category: 'otros',
+  });
+  db.foods.set('23', {
+    ...base, id: 'usda-23', canonical_key: 'usda-fdc-23', source_id: '23', fdc_id: 23,
+    original_name: 'Soy flour, defatted',
+    source_category: 'Legumes and Legume Products', category: 'otros',
+  });
+  db.foods.set('24', {
+    ...base, id: 'usda-24', canonical_key: 'usda-fdc-24', source_id: '24', fdc_id: 24,
+    original_name: 'Carob flour',
+    source_category: 'Legumes and Legume Products', category: 'otros',
+  });
+  db.foods.set('25', {
+    ...base, id: 'usda-25', canonical_key: 'usda-fdc-25', source_id: '25', fdc_id: 25,
+    original_name: 'Vermicelli, made from soy',
+    source_category: 'Legumes and Legume Products', category: 'otros',
+  });
+  db.foods.set('26', {
+    ...base, id: 'usda-26', canonical_key: 'usda-fdc-26', source_id: '26', fdc_id: 26,
+    original_name: 'HOUSE FOODS Premium Firm Tofu',
+    source_category: 'Legumes and Legume Products', category: 'otros',
+  });
+  db.foods.set('27', {
+    ...base, id: 'usda-27', canonical_key: 'usda-fdc-27', source_id: '27', fdc_id: 27,
+    original_name: 'Noodles, chinese, cellophane or long rice (mung beans), dehydrated',
+    source_category: 'Legumes and Legume Products', category: 'otros',
+  });
   const r = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
-  assert.equal(r.examined, 5);
-  assert.equal(r.promoted, 4);
+  assert.equal(r.examined, 12);
+  assert.equal(r.promoted, 11);
   assert.equal(r.skippedNotPriority, 1);
 });
