@@ -522,3 +522,21 @@ test('reclasificación: incluye bebidas de soya y porotos verdes, pero conserva 
   assert.equal(r.promoted, 28, JSON.stringify({ ...r, skippedNames, pendingNames }));
   assert.equal(r.skippedNotPriority, 1, JSON.stringify(skippedNames));
 });
+
+test('reclasificación: prioriza verduras frescas y alternativas vegetales, pero no legumbres secas', async () => {
+  const db = new FakeDb();
+  const base = {
+    source: 'usda', source_dataset: 'usda_sr_legacy', review_status: 'pending_review',
+    calories: 100, protein: 5, carbohydrates: 15, fat: 2,
+    micronutrients: {}, canonical_key: 'test-key', name_es: 'Pendiente',
+    source_id: 'x', id: 'usda-x', fdc_id: 1, original_language: 'en',
+  };
+  db.foods.set('papad', { ...base, id: 'usda-papad', source_id: 'papad', original_name: 'Papad', source_category: 'Legumes and Legume Products', category: 'otros' });
+  db.foods.set('meatless', { ...base, id: 'usda-meatless', source_id: 'meatless', original_name: 'Meatballs, meatless', source_category: 'Legumes and Legume Products', category: 'otros' });
+  db.foods.set('pods', { ...base, id: 'usda-pods', source_id: 'pods', original_name: 'Cowpeas, young pods with seeds, raw', source_category: 'Legumes and Legume Products', category: 'otros' });
+  db.foods.set('drybeans', { ...base, id: 'usda-drybeans', source_id: 'drybeans', original_name: 'Lima beans, immature seeds, cooked, boiled, drained, without salt', source_category: 'Legumes and Legume Products', category: 'otros' });
+  const result = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
+  assert.equal(result.examined, 4);
+  assert.equal(result.skippedNotPriority, 1);
+  assert.equal(result.stillPending, 0);
+});
