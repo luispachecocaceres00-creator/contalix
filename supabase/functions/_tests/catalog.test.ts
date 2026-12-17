@@ -2787,6 +2787,25 @@ test('glosario v37: amplía alimentos cotidianos pendientes de SR Legacy', () =>
     ['Sausage, meatless', 'Salchicha vegetal', 'embutidos'],
     ['Bacon bits, meatless', 'Trocitos vegetales sabor tocino', 'dulces_snacks'],
     ['Shake N Bake Original Recipe, Coating for Pork, dry', 'Mezcla para empanizar', 'salsas_condimentos'],
+
+    ['Winged bean tuber, raw', 'Tubérculo de poroto alado', 'verduras'],
+    ['Winged bean leaves, raw', 'Hojas de poroto alado', 'verduras'],
+    ['Radish seeds, sprouted, raw', 'Brotes de rábano', 'verduras'],
+    ['Parsley, freeze-dried', 'Perejil liofilizado', 'hierbas_especias'],
+    ['Corn pudding, home prepared', 'Budín de choclo', 'comidas_preparadas'],
+    ['Spinach souffle', 'Soufflé de espinaca', 'comidas_preparadas'],
+    ['Crab cakes, home recipe', 'Pasteles de cangrejo', 'comidas_preparadas'],
+    ['Beerwurst, beer salami, pork', 'Embutido tipo beerwurst', 'embutidos'],
+    ['Yokan, prepared from adzuki beans and sugar', 'Yokan', 'dulces_snacks'],
+    ['SILK Hazelnut Creamer', 'Crema vegetal de avellana', 'lacteos'],
+    ['Reddi Wip Fat Free Whipped Topping', 'Cobertura batida sin grasa', 'lacteos'],
+    ['Vegetables, mixed (corn, lima beans, peas, green beans, carrots) canned, no salt added', 'Verduras mixtas', 'verduras'],
+    ['Potatoes, scalloped, home-prepared with butter', 'Papa', 'verduras'],
+    ['Potatoes, mashed, dehydrated, granules without milk, dry form', 'Papa', 'verduras'],
+    ['Tomato products, canned, sauce, with tomato tidbits', 'Salsa de tomate en conserva', 'salsas_condimentos'],
+    ['Waterchestnuts, chinese, (matai), raw', 'Castaña de agua', 'verduras'],
+    ['Butterbur, (fuki), raw', 'Fuki', 'verduras'],
+    ['Vinespinach, (basella), raw', 'Espinaca de Malabar', 'verduras'],
   ];
   for (const [description, expected, category] of cases) {
     const out = classifyUsda({ description });
