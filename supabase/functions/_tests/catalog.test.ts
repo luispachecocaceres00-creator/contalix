@@ -2725,3 +2725,21 @@ test('glosario: separa mezclas de verduras de las legumbres secas', () => {
     assert.equal(out.category, 'verduras', description);
   }
 });
+
+
+test('glosario: cubre bebidas comerciales e isotónicas adicionales', () => {
+  const cases: Array<[string, string, string]> = [
+    ['Beverages, Powerade Zero Ion4, calorie-free, assorted flavors', 'Bebida isotónica', 'bebidas'],
+    ['Beverages, FUZE, orange mango, fortified with vitamins A, C, E, B6', 'Bebida sabor naranja y mango', 'bebidas'],
+    ['Beverages, vegetable and fruit juice blend, 100% juice, with added vitamins A, C, E', 'Mezcla de jugo de frutas y verduras', 'jugos'],
+    ['Beverages, yellow green colored citrus soft drink with caffeine', 'Refresco', 'bebidas'],
+    ['Beverages, Wine, non-alcoholic', 'Vino sin alcohol', 'bebidas'],
+    ['Whiskey sour mix, bottled, with added potassium and sodium', 'Mezcla para whiskey sour', 'bebidas'],
+  ];
+  for (const [description, expected, category] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.toLowerCase().startsWith(expected.toLowerCase()), description + ': ' + out.nameEs);
+    assert.equal(out.category, category, description);
+  }
+});
