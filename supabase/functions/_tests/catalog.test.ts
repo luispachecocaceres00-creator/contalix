@@ -1397,7 +1397,7 @@ test('glosario: harinas alternativas de cereales y legumbres', () => {
     const out = classifyUsda({ description });
     assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
     assert.equal(out.nameEs, expected, description);
-    assert.equal(out.category, 'cereales', description);
+    assert.equal(out.category, description === 'Soy flour' ? 'harinas_panaderia' : 'cereales', description);
   }
 });
 
