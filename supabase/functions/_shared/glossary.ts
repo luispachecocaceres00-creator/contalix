@@ -2160,7 +2160,7 @@ export const MODS: Record<string, ModDef> = {
   'corn and rice flour': N('de harina de maíz y arroz'),
   'ancient harvest': IGN, 'de boles': IGN,
   'alcohol': N('con alcohol'),
-  'no alcohol': N('sin alcohol'), 'distilled': N('destilado'),
+  'no alcohol': N('sin alcohol'),
 
   'vault zero': IGN, 'calorie-free': N('sin calorías'),
   'assorted flavors': N('sabores surtidos'),
@@ -2170,8 +2170,7 @@ export const MODS: Record<string, ModDef> = {
   'made from soy (tamari)': N('tipo tamari'),
   'made from soy and wheat (shoyu)': N('tipo shoyu'),
   'banana-strawberry': N('de plátano y frutilla'),
-  'black cherry': N('de cereza negra'), 'blueberry': N('de arándanos'),
-  'key lime': N('de lima'), 'peach': N('de durazno'), 'raspberry': N('de frambuesa'),
+  'black cherry': N('de cereza negra'), 'key lime': N('de lima'),
   'full throttle': IGN,
   'smart balance light buttery spread': IGN,
   'smart balance omega plus spread (with plant sterols & fish oil)': IGN,
