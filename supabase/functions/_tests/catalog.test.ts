@@ -2711,3 +2711,17 @@ test('glosario: incluye quesos procesados que se usan como alimentos cotidianos'
     assert.equal(out.category, category, description);
   }
 });
+
+
+test('glosario: separa mezclas de verduras de las legumbres secas', () => {
+  const cases: Array<[string, string]> = [
+    ['Peas and onions, canned, solids and liquids', 'Arvejas con cebolla'],
+    ['Corn with red and green peppers, canned, solids and liquids', 'Choclo con pimientos rojos y verdes'],
+  ];
+  for (const [description, expected] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.toLowerCase().startsWith(expected.toLowerCase()), description + ': ' + out.nameEs);
+    assert.equal(out.category, 'verduras', description);
+  }
+});
