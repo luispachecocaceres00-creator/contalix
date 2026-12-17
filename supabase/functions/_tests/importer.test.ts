@@ -271,8 +271,8 @@ test('reclasificación: incluye maní y derivados aunque USDA los agrupe como le
     review_status: 'pending_review', calories: 352, protein: 24.6, carbohydrates: 63, fat: 1.1, micronutrients: {},
   });
   const r = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
-  assert.equal(r.examined, 3);
-  assert.equal(r.promoted, 2);
+  assert.equal(r.examined, 5);
+  assert.equal(r.promoted, 4);
   assert.equal(r.skippedNotPriority, 1);
 });
 
@@ -377,6 +377,16 @@ test('reclasificación: incluye bebidas de soya y porotos verdes, pero conserva 
     ...base, id: 'usda-18', canonical_key: 'usda-fdc-18', source_id: '18', fdc_id: 18,
     original_name: 'Lima beans, immature seeds, raw',
     source_category: 'Vegetables and Vegetable Products', category: 'otros',
+  });
+  db.foods.set('19', {
+    ...base, id: 'usda-19', canonical_key: 'usda-fdc-19', source_id: '19', fdc_id: 19,
+    original_name: 'Oil, PAM cooking spray, original',
+    source_category: 'Fats and Oils', category: 'otros',
+  });
+  db.foods.set('20', {
+    ...base, id: 'usda-20', canonical_key: 'usda-fdc-20', source_id: '20', fdc_id: 20,
+    original_name: 'Margarine-like spread, SMART BALANCE Light Buttery Spread',
+    source_category: 'Fats and Oils', category: 'otros',
   });
   const r = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
   assert.equal(r.examined, 3);
