@@ -245,7 +245,7 @@ const EVERYDAY_CATEGORIES = new Set([
 ]);
 const NON_EVERYDAY_PATTERNS = [
   /\balcoholic beverages?\b/i, /\bwine, table\b/i, /\bbeer\b/i,
-  /\b(distilled|liqueur|proof|hard cider|malt liquor)\b/i,
+  /\b(liqueur|proof|hard cider|malt liquor)\b/i,
   /\bwagyu\b/i, /aust\. marble score/i,
   /infant formula|baby food/i,
   /\bindustrial\b/i, /\bcarcass\b|external fat|seam fat/i,
