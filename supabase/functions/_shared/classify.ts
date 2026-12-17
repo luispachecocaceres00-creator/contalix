@@ -84,7 +84,7 @@ const BRAND_PREFIXES = new Set([
   'odwalla', 'unilever', 'fuze', 'powerade', 'amp', 'vault', 'minute maid', 'sprite', 'ovaltine', 'continental mills', 'george weston bakeries',
   'bimbo bakeries usa', 'keebler', 'goya crackers', 'heinz',
   'martha white foods', 'mckee baking', 'tinkyada', 'ancient harvest',
-  'de boles', 'oscar mayer', 'hormel always tender',
+  'de boles', 'oscar mayer', 'hormel always tender', 'hormel',
 ].map(normalizeLookup));
 
 
@@ -162,7 +162,7 @@ function findHead(segs: string[]): HeadHit | undefined {
   // Algunos registros de productos horneados comienzan con marca o descripción comercial.
   // Solo se recuperan cabezas inequívocas al final del primer segmento.
   const safeSuffixHeads = [
-    'biscuits', 'waffles', 'waffle', 'cookies', 'cookie', 'crackers',
+    'biscuits', 'waffles', 'waffle', 'cookies', 'cookie', 'crackers', 'pepperoni',
     'doughnuts', 'muffins', 'muffin', 'sausage', 'bologna', 'salami',
     'noodles', 'tofu', 'soymilk', 'soy milk', 'juice drinks', 'juice drink',
     'bread', 'rolls', 'pancakes', 'pastry', 'tortillas', 'sour cream',
