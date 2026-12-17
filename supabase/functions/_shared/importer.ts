@@ -248,7 +248,7 @@ const NON_EVERYDAY_PATTERNS = [
   /\b(liqueur|proof|hard cider|malt liquor)\b/i,
   /\bwagyu\b/i, /aust\. marble score/i,
   /infant formula|baby food/i,
-  /\bindustrial\b/i, /\bcarcass\b|external fat|seam fat/i,
+  /\b(?:oil|margarine|shortening), industrial\b/i, /\bcarcass\b|external fat|seam fat/i,
   /mechanically deboned|mechanically separated|foie gras/i,
   /\b(ruffed grouse|grouse|dove|canada goose|turtle|jellyfish)\b/i,
   /\b(shortening|butter replacement|imitation cheese)\b/i,
@@ -269,14 +269,21 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   // Solo se excluyen las legumbres secas principales; bebidas, tofu, salsas,
   // harinas y pastas de soya pertenecen a sus familias culinarias respectivas.
   const soyBeverage = /\b(soy ?milk|soymilk)\b/i.test(original);
-  const soyYogurt = /\bsoy yogurt\b/i.test(original);
+  const soyYogurt = /\b(?:soy|tofu) yogurt\b/i.test(original);
   const tofuFamily = /\b(tofu|soybean, curd cheese)\b/i.test(original);
   const soySauce = /\bsoy sauce\b/i.test(original);
   const soyFlour = /\bsoy flour\b/i.test(original);
   const carobFlour = /\bcarob flour\b/i.test(original);
   const soyNoodles = /\b(vermicelli, made from soy|noodles, chinese, cellophane or long rice)\b/i.test(original);
-  const nonCuratedLegumeFamily = soyBeverage || soyYogurt || tofuFamily || soySauce || soyFlour || carobFlour || soyNoodles;
+  const freshLegumeVegetable = /\b(cowpeas, young pods|cowpeas, leafy tips|yardlong beans?|beans, fava, in pod|alfalfa seeds, sprouted|succotash)\b/i.test(original);
+  const plantBasedProduct = /\b(chicken, meatless|luncheon slices, meatless|meatballs, meatless|vegetarian fillets|frankfurter, meatless|sausage, meatless|bacon bits, meatless)\b/i.test(original);
+  const papadProduct = /\bpapad\b/i.test(original);
+  const nonCuratedLegumeFamily = soyBeverage || soyYogurt || tofuFamily || soySauce || soyFlour || carobFlour || soyNoodles || freshLegumeVegetable || plantBasedProduct || papadProduct;
   const sourcePriority =
+    papadProduct ? 'dulces_snacks' :
+    freshLegumeVegetable ? 'verduras' :
+    plantBasedProduct && /luncheon slices|frankfurter|sausage, meatless|bacon bits/.test(original) ? 'embutidos' :
+    plantBasedProduct ? 'comidas_preparadas' :
     tofuFamily && sourceCategory.includes('legume') ? 'legumbres' :
     soyYogurt && sourceCategory.includes('legume') ? 'lacteos' :
     soySauce && sourceCategory.includes('legume') ? 'salsas_condimentos' :
@@ -303,13 +310,13 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   // de maní cuando el clasificador ya los asignó a su familia correcta.
   const peanutFamily = /\b(peanuts?|peanut butter|peanut spread|peanut flour|peanut oil)\b/i.test(original);
   const greenBeanVegetable = /\bbeans?, snap\b/i.test(original);
-  const vegetableMix = /\b(peas and onions|peas and carrots|vegetables, mixed)\b/i.test(original);
+  const vegetableMix = /\b(peas and onions|peas and carrots|vegetables, mixed|succotash)\b/i.test(original);
   const legumeName = /\b(beans?|peas?|lentils?|chickpeas?|garbanzos?|cowpeas?|pigeonpeas?|mothbeans?|lima beans?|limas?|succotash|alfalfa|soybeans?|soya beans?|edamame|tofu|tempeh|catjang|black turtle|royal red)\b/i;
   if (
     (category === 'legumbres' && !tofuFamily) ||
     (!peanutFamily && !nonCuratedLegumeFamily && sourceCategory.includes('legume')) ||
-    (legumeName.test(original) && !peanutFamily && !greenBeanVegetable && !vegetableMix && !nonCuratedLegumeFamily) ||
-    /\bmeatless\b/i.test(original)
+    (legumeName.test(original) && !peanutFamily && !greenBeanVegetable && !vegetableMix && !freshLegumeVegetable && !nonCuratedLegumeFamily) ||
+    (/\bmeatless\b/i.test(original) && !plantBasedProduct)
   ) return false;
   if (!EVERYDAY_CATEGORIES.has(category) && !EVERYDAY_CATEGORIES.has(sourcePriority) && !tofuFamily) return false;
   if (/\bgame meat\b/i.test(original)) return false;
