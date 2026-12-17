@@ -163,7 +163,7 @@ function findHead(segs: string[]): HeadHit | undefined {
   // Solo se recuperan cabezas inequívocas al final del primer segmento.
   const safeSuffixHeads = [
     'biscuits', 'waffles', 'waffle', 'cookies', 'cookie', 'crackers', 'pepperoni',
-    'doughnuts', 'muffins', 'muffin', 'sausage', 'bologna', 'salami',
+    'doughnuts', 'muffins', 'muffin', 'sausage', 'bologna', 'salami', 'ham', 'canadian style bacon',
     'noodles', 'tofu', 'soymilk', 'soy milk', 'juice drinks', 'juice drink',
     'bread', 'rolls', 'pancakes', 'pastry', 'tortillas', 'sour cream',
     'cream cheese', 'cheese spread', 'ice cream', 'english muffins',
