@@ -68,7 +68,6 @@ const keys = (...k: string[]) => k;
 // ------------------------------------------------------------------
 export const HEADS: HeadDef[] = [
   // Registros concretos del lote SR Legacy que son ingredientes o productos habituales.
-  H({ keys: keys('luncheon meat'), es: 'Fiambre', g: 'm', n: 's', cat: 'embutidos', sub: 'fiambres', defaultState: 'as_sold' }),
   H({ keys: keys('candied fruit'), es: 'Fruta confitada', g: 'f', n: 's', cat: 'dulces_snacks', sub: 'frutas confitadas', defaultState: 'as_sold' }),
   H({ keys: keys('milk substitutes'), es: 'Bebida vegetal sustitutiva de leche', g: 'f', n: 's', cat: 'bebidas', sub: 'bebidas vegetales', defaultState: 'as_sold' }),
   H({ keys: keys('cheese substitute'), es: 'Sustituto de queso', g: 'm', n: 's', cat: 'quesos', sub: 'alternativas vegetales', defaultState: 'as_sold' }),
