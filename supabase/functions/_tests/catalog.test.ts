@@ -2658,3 +2658,22 @@ test('glosario: bebidas comerciales sin conservar marcas en el nombre canónico'
     assert.equal(out.category, category, description);
   }
 });
+
+
+test('glosario: productos cotidianos adicionales del lote SR Legacy', () => {
+  const cases: Array<[string, string, string]> = [
+    ['Candied fruit', 'Fruta confitada', 'dulces_snacks'],
+    ['Milk substitutes, fluid, with lauric acid oil', 'Bebida vegetal sustitutiva de leche', 'bebidas'],
+    ['Cheese substitute, mozzarella', 'Sustituto de queso tipo mozzarella', 'quesos'],
+    ['Oil, PAM cooking spray, original', 'Aceite en aerosol', 'aceites_grasas'],
+    ['Oil, vegetable, soybean, refined', 'Aceite vegetal de soya refinado', 'aceites_grasas'],
+    ['HORMEL Canadian Style Bacon', 'Tocino canadiense', 'embutidos'],
+    ['HORMEL, Cure 81 Ham', 'Jamón', 'carnes'],
+  ];
+  for (const [description, expected, category] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.toLowerCase().startsWith(expected.toLowerCase()), description + ': ' + out.nameEs);
+    assert.equal(out.category, category, description);
+  }
+});
