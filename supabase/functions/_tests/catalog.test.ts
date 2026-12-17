@@ -2630,9 +2630,26 @@ test('glosario: corrige pendientes cotidianos de SR Legacy sin promover familias
     ['Java-plum, (jambolan), raw', 'Jambolán', 'frutas'],
     ['Cornsalad, raw', 'Canónigos', 'verduras'],
     ['Beans, snap, canned, all styles, seasoned, solids and liquids', 'Porotos verdes', 'verduras'],
-    ['Fruit juice smoothie, ODWALLA, ORIGINAL SUPERFOOD', 'Batido de jugo de frutas', 'bebidas'],
+    ['Fruit juice smoothie, ODWALLA, ORIGINAL SUPERFOOD', 'Batido de frutas', 'jugos'],
     ['Kiwifruit, ZESPRI SunGold, raw', 'Kiwi', 'frutas'],
     ['Lemon juice from concentrate, bottled, CONCORD', 'Jugo de limón', 'bebidas'],
+  ];
+  for (const [description, expected, category] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.toLowerCase().startsWith(expected.toLowerCase()), description + ': ' + out.nameEs);
+    assert.equal(out.category, category, description);
+  }
+});
+
+
+test('glosario: bebidas comerciales sin conservar marcas en el nombre canónico', () => {
+  const cases: Array<[string, string, string]> = [
+    ['Beverages, Energy drink, FULL THROTTLE', 'Bebida energética', 'bebidas'],
+    ['Beverages, Powerade Zero, Mixed Berry', 'Bebida isotónica', 'bebidas'],
+    ['Beverages, Propel Zero, fruit-flavored, non-carbonated', 'Bebida isotónica sin calorías', 'bebidas'],
+    ['Beverages, The COCA-COLA company, Glaceau Vitamin Water, Revive Fruit Punch, fortified', 'Agua vitaminada', 'bebidas'],
+    ['Beverages, tea, herb, other than chamomile, brewed', 'Té', 'bebidas'],
   ];
   for (const [description, expected, category] of cases) {
     const out = classifyUsda({ description });
