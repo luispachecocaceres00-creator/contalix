@@ -468,8 +468,48 @@ test('reclasificación: incluye bebidas de soya y porotos verdes, pero conserva 
     original_name: 'Whiskey sour mix, bottled, with added potassium and sodium',
     source_category: 'Beverages', category: 'otros',
   });
+  db.foods.set('37', {
+    ...base, id: 'usda-37', canonical_key: 'usda-fdc-37', source_id: '37', fdc_id: 37,
+    original_name: 'Pasta, gluten-free, brown rice flour, cooked, TINKYADA',
+    source_category: 'Cereal Grains and Pasta', category: 'pastas',
+  });
+  db.foods.set('38', {
+    ...base, id: 'usda-38', canonical_key: 'usda-fdc-38', source_id: '38', fdc_id: 38,
+    original_name: 'Pasta, gluten-free, corn and rice flour, cooked',
+    source_category: 'Cereal Grains and Pasta', category: 'pastas',
+  });
+  db.foods.set('39', {
+    ...base, id: 'usda-39', canonical_key: 'usda-fdc-39', source_id: '39', fdc_id: 39,
+    original_name: 'Pasta, gluten-free, corn flour and quinoa flour, cooked, ANCIENT HARVEST',
+    source_category: 'Cereal Grains and Pasta', category: 'pastas',
+  });
+  db.foods.set('40', {
+    ...base, id: 'usda-40', canonical_key: 'usda-fdc-40', source_id: '40', fdc_id: 40,
+    original_name: 'Pasta, gluten-free, rice flour and rice bran extract, cooked, DE BOLES',
+    source_category: 'Cereal Grains and Pasta', category: 'pastas',
+  });
+  db.foods.set('41', {
+    ...base, id: 'usda-41', canonical_key: 'usda-fdc-41', source_id: '41', fdc_id: 41,
+    original_name: 'Vanilla extract',
+    source_category: 'Spices and Herbs', category: 'otros',
+  });
+  db.foods.set('42', {
+    ...base, id: 'usda-42', canonical_key: 'usda-fdc-42', source_id: '42', fdc_id: 42,
+    original_name: 'Vanilla extract, imitation, alcohol',
+    source_category: 'Spices and Herbs', category: 'otros',
+  });
+  db.foods.set('43', {
+    ...base, id: 'usda-43', canonical_key: 'usda-fdc-43', source_id: '43', fdc_id: 43,
+    original_name: 'Vanilla extract, imitation, no alcohol',
+    source_category: 'Spices and Herbs', category: 'otros',
+  });
+  db.foods.set('44', {
+    ...base, id: 'usda-44', canonical_key: 'usda-fdc-44', source_id: '44', fdc_id: 44,
+    original_name: 'Vinegar, distilled',
+    source_category: 'Spices and Herbs', category: 'otros',
+  });
   const r = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
-  assert.equal(r.examined, 21);
-  assert.equal(r.promoted, 20);
+  assert.equal(r.examined, 29);
+  assert.equal(r.promoted, 28);
   assert.equal(r.skippedNotPriority, 1);
 });
