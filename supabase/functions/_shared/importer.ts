@@ -313,7 +313,7 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   const vegetableMix = /\b(peas and onions|peas and carrots|vegetables, mixed|succotash)\b/i.test(original);
   const legumeName = /\b(beans?|peas?|lentils?|chickpeas?|garbanzos?|cowpeas?|pigeonpeas?|mothbeans?|lima beans?|limas?|succotash|alfalfa|soybeans?|soya beans?|edamame|tofu|tempeh|catjang|black turtle|royal red)\b/i;
   if (
-    (category === 'legumbres' && !tofuFamily) ||
+    (category === 'legumbres' && !tofuFamily && !freshLegumeVegetable && !plantBasedProduct && !papadProduct) ||
     (!peanutFamily && !nonCuratedLegumeFamily && sourceCategory.includes('legume')) ||
     (legumeName.test(original) && !peanutFamily && !greenBeanVegetable && !vegetableMix && !freshLegumeVegetable && !nonCuratedLegumeFamily) ||
     (/\bmeatless\b/i.test(original) && !plantBasedProduct)
