@@ -1,6 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { makeDb } from './_shared/db_supabase.ts';
-import { runReclassify, runUsdaStep } from './_shared/importer.ts';
+import { runReclassify, runReclassifyAll, runUsdaStep } from './_shared/importer.ts';
 import { UsdaClient } from './_shared/usda_client.ts';
 
 const corsHeaders = {
@@ -46,6 +46,11 @@ Deno.serve(async (req: Request) => {
       resume?: boolean; dryRun?: boolean;
     };
     const action = body.action ?? 'import';
+    // Fail-safe: un dryRun mal tipado ("true", 1) NO debe interpretarse como falso
+    // y ejecutar escrituras reales.
+    if (body.dryRun !== undefined && typeof body.dryRun !== 'boolean') {
+      return Response.json({ error: 'dryRun debe ser booleano (true o false).' }, { status: 400, headers: corsHeaders });
+    }
     const supabase = createClient(supabaseUrl, serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
@@ -72,61 +77,28 @@ Deno.serve(async (req: Request) => {
     // Cada tanda se ejecuta en una invocación Edge independiente para conservar
     // el límite de CPU por worker; el cursor evita repetir o saltar registros.
     if (action === 'reclassify_all') {
-      const batchLimit = Math.min(Math.max(Number(body.limit) || 500, 1), 500);
-      const maxBatches = Math.min(Math.max(Number(body.maxBatches) || 12, 1), 12);
-      let afterId = body.afterId ?? null;
-      let examined = 0;
-      let promoted = 0;
-      let stillPending = 0;
-      let skippedNotPriority = 0;
-      let batches = 0;
-      let lastId: string | null = afterId;
-      let done = false;
       const endpoint = `${supabaseUrl.replace(/\/+$/, '')}/functions/v1/importar-usda`;
-
-      for (let batch = 0; batch < maxBatches; batch++) {
-        const previousId = afterId;
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': serviceRoleKey,
-            'Authorization': `Bearer ${serviceRoleKey}`,
-            'x-import-secret': importSecret,
-          },
-          body: JSON.stringify({
-            action: 'reclassify',
-            dataset: requestedDataset,
-            limit: batchLimit,
-            afterId,
-          }),
-        });
-        const result = await response.json();
-        if (!response.ok || result?.success !== true) {
-          throw new Error(`Falló la tanda interna ${batch + 1}: ${result?.error ?? response.statusText}`);
-        }
-
-        batches++;
-        examined += Number(result.examined ?? 0);
-        promoted += Number(result.promoted ?? 0);
-        stillPending += Number(result.stillPending ?? 0);
-        skippedNotPriority += Number(result.skippedNotPriority ?? 0);
-        lastId = result.lastId ?? previousId;
-        done = result.done === true;
-
-        if (done || !result.lastId || Number(result.examined ?? 0) === 0) break;
-        if (String(result.lastId) === String(previousId)) {
-          throw new Error('El cursor no avanzó; se detuvo el proceso para evitar un bucle.');
-        }
-        afterId = String(result.lastId);
-      }
-
-      return Response.json({
-        success: true,
-        status: done ? 'completed' : 'running',
-        examined, promoted, stillPending, skippedNotPriority,
-        lastId, done, batches,
-      }, { headers: corsHeaders });
+      const result = await runReclassifyAll({
+        // Cada tanda corre en una invocación Edge propia (límite de CPU por worker).
+        runBatch: async ({ limit, afterId, dryRun }) => {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': serviceRoleKey,
+              'Authorization': `Bearer ${serviceRoleKey}`,
+              'x-import-secret': importSecret,
+            },
+            body: JSON.stringify({ action: 'reclassify', dataset: requestedDataset, limit, afterId, dryRun }),
+          });
+          const inner = await response.json();
+          if (!response.ok || inner?.success !== true) {
+            throw new Error(`Falló una tanda interna: ${inner?.error ?? response.statusText}`);
+          }
+          return inner;
+        },
+      }, { limit: body.limit, maxBatches: body.maxBatches, afterId: body.afterId, dryRun: body.dryRun === true });
+      return Response.json({ success: true, ...result }, { headers: corsHeaders });
     }
 
     if (action === 'reclassify') {
@@ -135,6 +107,7 @@ Deno.serve(async (req: Request) => {
       let afterId = body.afterId ?? null;
       let examined = 0;
       let promoted = 0;
+      let projectedPromotions = 0;
       let stillPending = 0;
       let skippedNotPriority = 0;
       let lastId: string | null = afterId;
@@ -150,6 +123,7 @@ Deno.serve(async (req: Request) => {
         );
         examined += result.examined;
         promoted += result.promoted;
+        projectedPromotions += result.projectedPromotions;
         stillPending += result.stillPending;
         skippedNotPriority += result.skippedNotPriority;
         lastId = result.lastId ?? lastId;
@@ -159,7 +133,8 @@ Deno.serve(async (req: Request) => {
       }
       return Response.json({
         success: true, status: done ? 'completed' : 'running',
-        examined, promoted, stillPending, skippedNotPriority, lastId, done,
+        dryRun: body.dryRun === true,
+        examined, promoted, projectedPromotions, stillPending, skippedNotPriority, lastId, done,
       }, { headers: corsHeaders });
     }
 

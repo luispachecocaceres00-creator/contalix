@@ -63,6 +63,29 @@ export interface StepResult {
   requests: number;
 }
 
+
+/** Mutaciones de ImportDb: en dryRun ninguna puede ejecutarse. */
+const MUTATING_DB_METHODS = ['acquireLease', 'saveJob', 'upsertFoods', 'logEntries', 'clearLog', 'updatePendingDiagnostics'] as const;
+
+/**
+ * Envuelve la base para simulaciones: cualquier intento de escritura lanza un
+ * error en lugar de modificar datos. Es una segunda barrera además de los
+ * `if (!dryRun)` explícitos, para que un cambio futuro no pueda escribir en
+ * modo simulación sin que las pruebas lo detecten.
+ */
+export function readOnlyDb(db: ImportDb): ImportDb {
+  const blocked = new Set<string>(MUTATING_DB_METHODS);
+  return new Proxy(db, {
+    get(target, prop, receiver) {
+      if (typeof prop === 'string' && blocked.has(prop)) {
+        return () => { throw new Error(`dryRun: escritura bloqueada (${prop})`); };
+      }
+      const value = Reflect.get(target, prop, receiver);
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+}
+
 const addTo = (s: Record<string, number>, k: string, v: number) => { s[k] = (s[k] ?? 0) + v; };
 const chunk = <T>(a: T[], n: number): T[][] => {
   const out: T[][] = []; for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out;
@@ -73,6 +96,7 @@ export async function runUsdaStep(
   req: ImportRequest,
 ): Promise<StepResult> {
   const now = deps.now ?? (() => Date.now());
+  const db: ImportDb = req.dryRun ? readOnlyDb(deps.db) : deps.db;
   const ds = DATASETS[req.dataset];
   if (!ds) throw new Error(`dataset no admitido: ${req.dataset}`);
   const jobKey = `usda:${req.dataset}`;
@@ -86,11 +110,11 @@ export async function runUsdaStep(
   };
 
   if (!req.dryRun) {
-    const ok = await deps.db.acquireLease(jobKey, ds.dataset, Math.ceil(budget / 1000) + 60);
+    const ok = await db.acquireLease(jobKey, ds.dataset, Math.ceil(budget / 1000) + 60);
     if (!ok) return { ...result, status: 'busy' };
   }
 
-  const job = await deps.db.getJob(jobKey);
+  const job = await db.getJob(jobKey);
   if (job?.status === 'completed' && !req.restart) {
     return { ...result, status: 'completed', stats: job.stats ?? {} };
   }
@@ -111,7 +135,7 @@ export async function runUsdaStep(
     Object.assign(result, extra);
     result.requests = deps.usda.requests ?? 0;
     if (!req.dryRun) {
-      await deps.db.saveJob(jobKey, {
+      await db.saveJob(jobKey, {
         status: status === 'running' ? 'paused' : status,
         cursor: { page, lastRequestAt }, stats, last_error: extra.err ?? null, lease_until: null,
         finished_at: status === 'completed' ? new Date(now()).toISOString() : null,
@@ -131,7 +155,7 @@ export async function runUsdaStep(
 
       // Evita re-descargar lo ya resuelto; los pendientes se reclasifican con `reclassify`.
       const ids = list.map((f: any) => String(f.fdcId));
-      const existing = await deps.db.existingStatuses(ds.dataset, ids);
+      const existing = await db.existingStatuses(ds.dataset, ids);
       const fresh = list.filter((f: any) => !(String(f.fdcId) in existing));
       addTo(stats, 'already_present', list.length - fresh.length);
 
@@ -184,7 +208,7 @@ export async function runUsdaStep(
         const pendingSourceIds = new Set<string>();
         const duplicateSourceIds = new Set<string>();
         for (const batch of chunk(rows, 100)) {
-          const r = await deps.db.upsertFoods(batch);
+          const r = await db.upsertFoods(batch);
           addTo(stats, 'inserted_approved', r.inserted_approved);
           addTo(stats, 'inserted_pending', r.inserted_pending);
           addTo(stats, 'inserted_duplicate', r.inserted_duplicate);
@@ -196,12 +220,12 @@ export async function runUsdaStep(
             logs.push(logEntry(ds.dataset, e.source_id, null, 'error', e.error.slice(0, 300), [], jobKey));
           }
         }
-        if (logs.length) await deps.db.logEntries(logs);
+        if (logs.length) await db.logEntries(logs);
         const resolved = approvedIds.filter((id) =>
           !pendingSourceIds.has(id) && !duplicateSourceIds.has(id)
           && !logs.some((l) => l.source_id === id)
         );
-        if (resolved.length) await deps.db.clearLog(ds.dataset, resolved);
+        if (resolved.length) await db.clearLog(ds.dataset, resolved);
       }
 
       // Solo avanza el cursor si TODA la página se procesó (reanudable sin huecos).
@@ -309,12 +333,28 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
 // Reclasificación SIN llamar a USDA: relee los pendientes, repite la
 // clasificación con el glosario actual y los promueve si ahora son seguros.
 // ---------------------------------------------------------------------------
+export interface ReclassifyResult {
+  /** true: simulación, no se escribió nada. */
+  dryRun: boolean;
+  examined: number;
+  /** Promociones REALMENTE aplicadas en la base (siempre 0 en dryRun). */
+  promoted: number;
+  /** Promociones que se aplicarían (solo informativo en dryRun; 0 en ejecución real). */
+  projectedPromotions: number;
+  stillPending: number;
+  skippedNotPriority: number;
+  lastId: string | null;
+  done: boolean;
+}
+
 export async function runReclassify(
   deps: { db: ImportDb },
   req: { dataset: string; limit?: number; afterId?: string | null; dryRun?: boolean },
-): Promise<{ examined: number; promoted: number; stillPending: number; skippedNotPriority: number; lastId: string | null; done: boolean }> {
+): Promise<ReclassifyResult> {
+  const dryRun = req.dryRun === true;
+  const db: ImportDb = dryRun ? readOnlyDb(deps.db) : deps.db;
   const limit = Math.min(Math.max(Number(req.limit) || 200, 1), 500);
-  const rows = await deps.db.listPending(req.dataset, req.afterId ?? null, limit);
+  const rows = await db.listPending(req.dataset, req.afterId ?? null, limit);
   const updates: Record<string, unknown>[] = [];
   const diagnostics: Array<{ id: string; unknown_terms: string[]; translation_method: string; translation_confidence: number }> = [];
   let stillPending = 0;
@@ -357,19 +397,73 @@ export async function runReclassify(
     }
   }
   let promoted = 0;
-  if (!req.dryRun && updates.length) {
-    const r = await deps.db.upsertFoods(updates);
+  let projectedPromotions = 0;
+  if (dryRun) {
+    projectedPromotions = updates.length;
+  } else if (updates.length) {
+    const r = await db.upsertFoods(updates);
     promoted = r.promoted;
     const unresolved = new Set([
       ...(r.pending_source_ids ?? []), ...(r.duplicate_source_ids ?? []),
       ...r.errors.map((e) => String(e.source_id)),
     ]);
     const resolvedIds = updates.map((u) => String(u.source_id)).filter((id) => !unresolved.has(id));
-    await deps.db.clearLog(req.dataset, resolvedIds);
-  } else promoted = updates.length;
-  if (!req.dryRun && diagnostics.length) await deps.db.updatePendingDiagnostics(diagnostics);
+    await db.clearLog(req.dataset, resolvedIds);
+  }
+  if (!dryRun && diagnostics.length) await db.updatePendingDiagnostics(diagnostics);
   return {
-    examined: rows.length, promoted, stillPending, skippedNotPriority,
+    dryRun, examined: rows.length, promoted, projectedPromotions, stillPending, skippedNotPriority,
     lastId: rows.length ? String(rows[rows.length - 1].id) : null, done: rows.length < limit,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Orquestación de varias tandas de reclasificación. La E/S de cada tanda se
+// inyecta (`runBatch`): en producción es una invocación Edge independiente;
+// en las pruebas, un doble. `dryRun` se envía SIEMPRE a cada tanda y se exige
+// que la tanda confirme el mismo modo, de lo contrario se aborta.
+// ---------------------------------------------------------------------------
+export interface ReclassifyAllResult {
+  dryRun: boolean;
+  status: 'completed' | 'running';
+  examined: number; promoted: number; projectedPromotions: number;
+  stillPending: number; skippedNotPriority: number;
+  lastId: string | null; done: boolean; batches: number;
+}
+
+export async function runReclassifyAll(
+  deps: { runBatch: (req: { limit: number; afterId: string | null; dryRun: boolean }) => Promise<ReclassifyResult> },
+  req: { limit?: number; maxBatches?: number; afterId?: string | null; dryRun?: boolean },
+): Promise<ReclassifyAllResult> {
+  const dryRun = req.dryRun === true;
+  const limit = Math.min(Math.max(Number(req.limit) || 500, 1), 500);
+  const maxBatches = Math.min(Math.max(Number(req.maxBatches) || 12, 1), 12);
+  let afterId: string | null = req.afterId ?? null;
+  const total: ReclassifyAllResult = {
+    dryRun, status: 'running', examined: 0, promoted: 0, projectedPromotions: 0,
+    stillPending: 0, skippedNotPriority: 0, lastId: afterId, done: false, batches: 0,
+  };
+  for (let batch = 0; batch < maxBatches; batch++) {
+    const previousId = afterId;
+    const r = await deps.runBatch({ limit, afterId, dryRun });
+    if (r.dryRun !== dryRun) {
+      throw new Error('La tanda interna no confirmó el modo dryRun solicitado; se detuvo por seguridad.');
+    }
+    if (dryRun && r.promoted !== 0) {
+      throw new Error('Una simulación informó promociones reales; se detuvo por seguridad.');
+    }
+    total.batches++;
+    total.examined += r.examined; total.promoted += r.promoted;
+    total.projectedPromotions += r.projectedPromotions;
+    total.stillPending += r.stillPending; total.skippedNotPriority += r.skippedNotPriority;
+    total.lastId = r.lastId ?? previousId;
+    total.done = r.done;
+    if (r.done || !r.lastId || r.examined === 0) break;
+    if (String(r.lastId) === String(previousId)) {
+      throw new Error('El cursor no avanzó; se detuvo el proceso para evitar un bucle.');
+    }
+    afterId = String(r.lastId);
+  }
+  total.status = total.done ? 'completed' : 'running';
+  return total;
 }
