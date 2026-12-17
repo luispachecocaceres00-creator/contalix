@@ -239,14 +239,13 @@ function logEntry(
 const EVERYDAY_CATEGORIES = new Set([
   'carnes', 'aves', 'pescados_mariscos', 'verduras', 'frutas',
   'dulces_snacks', 'lacteos', 'quesos', 'panes', 'cereales_granos',
-  'frutos_secos_semillas', 'aceites_grasas', 'huevos', 'embutidos',
+  'frutos_secos_semillas', 'aceites_grasas', 'huevos', 'embutidos', 'legumbres', 'bebidas', 'hongos', 'hierbas_especias',
   'harinas_panaderia', 'cafe_te_vegetales', 'jugos', 'pastas',
   'salsas_condimentos', 'comidas_preparadas',
 ]);
 const NON_EVERYDAY_PATTERNS = [
   /\balcoholic beverages?\b/i, /\bwine, table\b/i, /\bbeer\b/i,
   /\b(liqueur|proof|hard cider|malt liquor)\b/i,
-  /\bwagyu\b/i, /aust\. marble score/i,
   /infant formula|baby food/i,
   /\b(?:oil|margarine|shortening), industrial\b/i, /\bcarcass\b|external fat|seam fat/i,
   /mechanically deboned|mechanically separated|foie gras/i,
@@ -254,8 +253,6 @@ const NON_EVERYDAY_PATTERNS = [
   /\b(shortening|butter replacement|imitation cheese)\b/i,
   /\b(fish sticks|salmon nuggets|gefiltefish|caviar|shark|protein supplement)\b/i,
   /\b(nutritional supplement|meal replacement|ensure( plus)?|boost nutritional drink|slimfast|muscle milk|whey protein powder|protein powder|protein supplement|nutritional shake)\b/i,
-  /\b(emu|ostrich)\b/i,
-  /\bmanufacturing beef\b/i,
 ];
 function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   const category = String(row.category ?? '').toLowerCase();
@@ -295,6 +292,7 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
     soyNoodles && sourceCategory.includes('legume') ? 'pastas' :
     soyBeverage && sourceCategory.includes('legume') ? 'cafe_te_vegetales' :
     /beef products|pork products|lamb, veal, and game products/.test(sourceCategory) ? 'carnes' :
+    /legumes and legume products/.test(sourceCategory) ? 'legumbres' :
     /poultry products/.test(sourceCategory) ? 'aves' :
     /finfish and shellfish products/.test(sourceCategory) ? 'pescados_mariscos' :
     /vegetables and vegetable products/.test(sourceCategory) ? 'verduras' :
@@ -305,7 +303,7 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
     /cereal grains and pasta/.test(sourceCategory) ? 'cereales_granos' :
     /nut and seed products/.test(sourceCategory) ? 'frutos_secos_semillas' :
     /fats and oils/.test(sourceCategory) ? 'aceites_grasas' :
-    /beverages/.test(sourceCategory) ? 'cafe_te_vegetales' :
+    /beverages/.test(sourceCategory) ? 'bebidas' :
     /spices and herbs/.test(sourceCategory) ? 'salsas_condimentos' : '';
 
   // Las legumbres principales siguen en el catálogo curado independiente.
@@ -316,14 +314,7 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   const greenBeanVegetable = /\bbeans?, snap\b/i.test(original);
   const vegetableMix = /\b(peas and onions|peas and carrots|vegetables, mixed|succotash)\b/i.test(original);
   const legumeName = /\b(beans?|peas?|lentils?|chickpeas?|garbanzos?|cowpeas?|pigeonpeas?|mothbeans?|lima beans?|limas?|succotash|alfalfa|soybeans?|soya beans?|edamame|tofu|tempeh|catjang|black turtle|royal red)\b/i;
-  if (
-    (category === 'legumbres' && !tofuFamily && !freshLegumeVegetable && !plantBasedProduct && !papadProduct) ||
-    (!peanutFamily && !nonCuratedLegumeFamily && sourceCategory.includes('legume')) ||
-    (legumeName.test(original) && !peanutFamily && !greenBeanVegetable && !vegetableMix && !freshLegumeVegetable && !nonCuratedLegumeFamily) ||
-    (/\bmeatless\b/i.test(original) && !plantBasedProduct)
-  ) return false;
   if (!EVERYDAY_CATEGORIES.has(category) && !EVERYDAY_CATEGORIES.has(sourcePriority) && !tofuFamily) return false;
-  if (/\bgame meat\b/i.test(original)) return false;
   return !NON_EVERYDAY_PATTERNS.some((pattern) => pattern.test(original));
 }
 
