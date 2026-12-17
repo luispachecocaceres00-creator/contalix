@@ -79,3 +79,65 @@ begin
 end $$;
 
 rollback;
+
+-- ------------------------------------------------------------
+-- RPC update_pending_food_diagnostics
+-- ------------------------------------------------------------
+begin;
+grant select, update on public.foods to service_role;
+grant select on public.food_import_log to service_role;
+set local role service_role;
+create or replace function pg_temp.row(p_id text, p_name text, p_status text)
+returns jsonb language sql as $$
+  select jsonb_build_object('id','usda-'||p_id,'canonical_key','usda-fdc-'||p_id,'name_es',p_name,'source','USDA test',
+    'source_dataset','usda_sr_legacy','source_id',p_id,'review_status',p_status,'category','otros','subcategory','otros',
+    'variety','General','preparation_state','raw','preparation_label','x','calories',41,'protein',0.9,
+    'carbohydrates',9.6,'fat',0.2,'translation_method','glossary_v1','translation_confidence',0.3,'unknown_terms','["a"]'::jsonb);
+$$;
+do $$
+declare r jsonb; n int; f record;
+begin
+  perform public.import_upsert_foods(jsonb_build_array(pg_temp.row('9201','Cosa pendiente','pending_review'), pg_temp.row('9202','Cosa aprobada','approved')));
+
+  -- D1: actualiza solo diagnósticos de filas pendientes
+  n := public.update_pending_food_diagnostics(jsonb_build_array(
+        jsonb_build_object('id','usda-9201','unknown_terms','["xyz","abc"]'::jsonb,'translation_method','glossary_v38','translation_confidence',0.55)));
+  assert n = 1, 'D1 una fila actualizada';
+  select unknown_terms, translation_method, translation_confidence, calories, name_es into f from public.foods where id='usda-9201';
+  assert f.unknown_terms = array['xyz','abc'], 'D1 términos';
+  assert f.translation_method = 'glossary_v38' and f.translation_confidence = 0.55, 'D1 método/confianza';
+  assert f.calories = 41 and f.name_es = 'Cosa pendiente', 'D1 no toca nutrientes ni nombre';
+  raise notice 'PASS D1 diagnósticos de pendientes';
+
+  -- D2: una fila aprobada NO se modifica
+  n := public.update_pending_food_diagnostics(jsonb_build_array(
+        jsonb_build_object('id','usda-9202','unknown_terms','["hack"]'::jsonb,'translation_method','x','translation_confidence',0.1)));
+  assert n = 0, 'D2 aprobada no se actualiza';
+  select unknown_terms, translation_method into f from public.foods where id='usda-9202';
+  assert f.unknown_terms = array['a'] and f.translation_method = 'glossary_v1', 'D2 intacta';
+  raise notice 'PASS D2 no modifica aprobadas';
+
+  -- D3: bloqueadas no se modifican
+  reset role; update public.foods set locked = true where id='usda-9201'; set local role service_role;
+  n := public.update_pending_food_diagnostics(jsonb_build_array(jsonb_build_object('id','usda-9201','unknown_terms','["otra"]'::jsonb)));
+  assert n = 0, 'D3 bloqueada no se actualiza';
+  raise notice 'PASS D3 no modifica bloqueadas';
+
+  -- D4: validación de entrada
+  begin perform public.update_pending_food_diagnostics('{"a":1}'::jsonb); assert false, 'D4 debía fallar';
+  exception when others then if sqlerrm like 'D4%' then raise; end if; end;
+  begin perform public.update_pending_food_diagnostics('[{"unknown_terms":[]}]'::jsonb); assert false, 'D4b debía fallar';
+  exception when others then if sqlerrm like 'D4b%' then raise; end if; end;
+  assert public.update_pending_food_diagnostics('[]'::jsonb) = 0, 'D4 arreglo vacío';
+  raise notice 'PASS D4 validación de entrada';
+end $$;
+
+-- D5: permisos: anon y authenticated no pueden ejecutarla
+reset role;
+do $$ begin
+  assert not has_function_privilege('anon', 'public.update_pending_food_diagnostics(jsonb)', 'execute'), 'D5 anon';
+  assert not has_function_privilege('authenticated', 'public.update_pending_food_diagnostics(jsonb)', 'execute'), 'D5 authenticated';
+  assert has_function_privilege('service_role', 'public.update_pending_food_diagnostics(jsonb)', 'execute'), 'D5 service_role';
+  raise notice 'PASS D5 permisos';
+end $$;
+rollback;
