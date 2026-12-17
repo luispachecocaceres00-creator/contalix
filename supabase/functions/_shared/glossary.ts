@@ -69,8 +69,6 @@ const keys = (...k: string[]) => k;
 export const HEADS: HeadDef[] = [
   // Productos de soya que USDA agrupa como legumbres, pero se consumen como otras familias.
   H({ keys: keys('soy yogurt'), es: 'Yogur vegetal de soya', g: 'm', n: 's', cat: 'lacteos', sub: 'yogures vegetales', type: 'prepared_food', defaultState: 'as_sold' }),
-  H({ keys: keys('soy sauce'), es: 'Salsa de soya', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas de soya', defaultState: 'as_sold', syn: ['salsa de soja', 'tamari', 'shoyu'] }),
-  H({ keys: keys('soy flour'), es: 'Harina de soya', g: 'f', n: 's', cat: 'harinas_panaderia', sub: 'harinas de legumbres', defaultState: 'as_sold' }),
   H({ keys: keys('carob flour'), es: 'Harina de algarroba', g: 'f', n: 's', cat: 'harinas_panaderia', sub: 'harinas alternativas', defaultState: 'as_sold' }),
   H({ keys: keys('vermicelli, made from soy'), es: 'Fideos de soya', g: 'm', n: 'p', cat: 'pastas', sub: 'fideos', defaultState: 'dry_raw', rawIsDry: true }),
   H({ keys: keys('noodles, chinese, cellophane or long rice'), es: 'Fideos de vidrio (de mungo)', g: 'm', n: 'p', cat: 'pastas', sub: 'fideos', defaultState: 'dry_raw', rawIsDry: true }),
@@ -514,7 +512,7 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('oat flour'), es: 'Harina de avena', g: 'f', n: 's', cat: 'cereales', sub: 'harinas', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('buckwheat flour'), es: 'Harina de trigo sarraceno', g: 'f', n: 's', cat: 'cereales', sub: 'harinas', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('chickpea flour'), es: 'Harina de garbanzo', g: 'f', n: 's', cat: 'cereales', sub: 'harinas', type: 'ingredient', defaultState: 'as_sold' }),
-  H({ keys: keys('soy flour'), es: 'Harina de soya', g: 'f', n: 's', cat: 'cereales', sub: 'harinas', type: 'ingredient', defaultState: 'as_sold', syn: ['harina de soja'] }),
+  H({ keys: keys('soy flour'), es: 'Harina de soya', g: 'f', n: 's', cat: 'harinas_panaderia', sub: 'harinas de legumbres', type: 'ingredient', defaultState: 'as_sold', syn: ['harina de soja'] }),
   H({ keys: keys('potato flour'), es: 'Harina de papa', g: 'f', n: 's', cat: 'cereales', sub: 'harinas', type: 'ingredient', defaultState: 'as_sold', syn: ['harina de patata'] }),
   H({ keys: keys('cassava flour', 'manioc flour'), es: 'Harina de yuca', g: 'f', n: 's', cat: 'cereales', sub: 'harinas', type: 'ingredient', defaultState: 'as_sold', syn: ['harina de mandioca'] }),
   H({ keys: keys('coconut flour'), es: 'Harina de coco', g: 'f', n: 's', cat: 'cereales', sub: 'harinas', type: 'ingredient', defaultState: 'as_sold' }),
@@ -1628,7 +1626,7 @@ export const HEADS: HeadDef[] = [
   // ---------------- Salsas, aderezos y condimentos ----------------
   H({ keys: keys('ketchup'), es: 'Salsa de tomate', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold', syn: ['kétchup', 'catsup'] }),
   H({ keys: keys('mustard'), es: 'Mostaza', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold' }),
-  H({ keys: keys('soy sauce'), es: 'Salsa de soya', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas', defaultState: 'as_sold', syn: ['salsa de soja'] }),
+  H({ keys: keys('soy sauce'), es: 'Salsa de soya', g: 'f', n: 's', cat: 'salsas_condimentos', sub: 'salsas de soya', defaultState: 'as_sold', syn: ['salsa de soja', 'tamari', 'shoyu'] }),
   H({ keys: keys('salad dressing'), es: 'Aderezo para ensalada', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'aderezos', defaultState: 'as_sold' }),
   H({ keys: keys('ranch dressing'), es: 'Aderezo ranchero', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'aderezos', defaultState: 'as_sold' }),
   H({ keys: keys('italian dressing'), es: 'Aderezo italiano', g: 'm', n: 's', cat: 'salsas_condimentos', sub: 'aderezos', defaultState: 'as_sold' }),
@@ -2155,7 +2153,6 @@ export const MODS: Record<string, ModDef> = {
   'banana-strawberry': N('de plátano y frutilla'),
   'black cherry': N('de cereza negra'), 'blueberry': N('de arándanos'),
   'key lime': N('de lima'), 'peach': N('de durazno'), 'raspberry': N('de frambuesa'),
-  'vanilla': N('de vainilla'), 'plain': N('natural'),
   'full throttle': IGN,
   'smart balance light buttery spread': IGN,
   'smart balance omega plus spread (with plant sterols & fish oil)': IGN,
