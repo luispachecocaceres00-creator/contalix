@@ -2156,6 +2156,8 @@ const P = (es: string): ModDef => ({ kind: 'part', es });
 const IGN: ModDef = { kind: 'ignore' };
 
 export const MODS: Record<string, ModDef> = {
+  'fortified with vitamins a': N('fortificado con vitamina A'),
+  'c': N('con vitamina C'),
   'defatted': N('desgrasada'),
   'fortified with vitamins a,c': N('fortificado con vitaminas A y C'),
   'brown rice flour': N('de harina de arroz integral'),
