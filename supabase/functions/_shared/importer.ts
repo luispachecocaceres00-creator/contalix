@@ -267,7 +267,7 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   // no descartar miles de alimentos cotidianos antes de intentar traducirlos.
   // USDA guarda bebidas de soya dentro de "Legumes and Legume Products".
   // Son bebidas comerciales, no legumbres secas; se incluyen en la familia bebidas.
-  const soyBeverage = /\\b(soy ?milk|soymilk|soy yogurt)\\b/i.test(original);
+  const soyBeverage = /\b(soy ?milk|soymilk|soy yogurt)\b/i.test(original);
   const sourcePriority =
     soyBeverage && sourceCategory.includes('legume') ? 'cafe_te_vegetales' :
     /beef products|pork products|lamb, veal, and game products/.test(sourceCategory) ? 'carnes' :
@@ -289,6 +289,7 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   // lo clasifica como fruto seco/semilla; también se priorizan crema y aceite
   // de maní cuando el clasificador ya los asignó a su familia correcta.
   const peanutFamily = /\b(peanuts?|peanut butter|peanut spread|peanut flour|peanut oil)\b/i.test(original);
+  const greenBeanVegetable = /\bbeans?, snap\b/i.test(original);
   const legumeName = /\b(beans?|peas?|lentils?|chickpeas?|garbanzos?|cowpeas?|pigeonpeas?|mothbeans?|lima beans?|limas?|succotash|alfalfa|soybeans?|soya beans?|edamame|tofu|tempeh|catjang|black turtle|royal red)\b/i;
   if (
     category === 'legumbres' ||
