@@ -293,7 +293,7 @@ function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   if (
     category === 'legumbres' ||
     (!peanutFamily && !soyBeverage && sourceCategory.includes('legume')) ||
-    (legumeName.test(original) && !peanutFamily) ||
+    (legumeName.test(original) && !peanutFamily && !greenBeanVegetable) ||
     /\bmeatless\b/i.test(original)
   ) return false;
   if (!EVERYDAY_CATEGORIES.has(category) && !EVERYDAY_CATEGORIES.has(sourcePriority)) return false;
