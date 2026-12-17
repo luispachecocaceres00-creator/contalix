@@ -2176,7 +2176,6 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('black turtle beans'), es: 'Porotos negros', g: 'm', n: 'p', cat: 'legumbres', sub: 'porotos', defaultState: 'raw' }),
   H({ keys: keys('royal red beans'), es: 'Porotos rojos', g: 'm', n: 'p', cat: 'legumbres', sub: 'porotos', defaultState: 'raw' }),
   H({ keys: keys('california red beans'), es: 'Porotos rojos de California', g: 'm', n: 'p', cat: 'legumbres', sub: 'porotos', defaultState: 'raw' }),
-  H({ keys: keys('cowpeas'), es: 'Caupí', g: 'm', n: 's', cat: 'legumbres', sub: 'legumbres', defaultState: 'raw' }),
   H({ keys: keys('beans, common'), es: 'Porotos comunes', g: 'm', n: 'p', cat: 'legumbres', sub: 'porotos', defaultState: 'raw' }),
   H({ keys: keys('refried beans'), es: 'Porotos refritos', g: 'm', n: 'p', cat: 'legumbres', sub: 'porotos preparados', type: 'prepared_food', defaultState: 'as_sold' }),
   H({ keys: keys('chili with beans'), es: 'Chili con porotos', g: 'm', n: 's', cat: 'comidas_preparadas', sub: 'guisos', type: 'prepared_food', defaultState: 'as_sold' }),
