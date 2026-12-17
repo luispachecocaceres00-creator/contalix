@@ -2161,12 +2161,11 @@ export const MODS: Record<string, ModDef> = {
   'brown rice flour': N('de harina de arroz integral'),
   'corn and rice flour': N('de harina de maíz y arroz'),
   'ancient harvest': IGN, 'de boles': IGN,
-  'imitation': N('de imitación'), 'alcohol': N('con alcohol'),
+  'alcohol': N('con alcohol'),
   'no alcohol': N('sin alcohol'), 'distilled': N('destilado'),
 
   'vault zero': IGN, 'calorie-free': N('sin calorías'),
   'assorted flavors': N('sabores surtidos'),
-  '100% juice': N('100 % jugo'),
   'with caffeine': N('con cafeína'),
   'granules': N('en gránulos'),
   'harvard': N('estilo Harvard'),
