@@ -242,7 +242,7 @@ test('reclasificación: incluye alternativas vegetales mal clasificadas como ave
   assert.equal(r.skippedNotPriority, 0);
 });
 
-test('reclasificación: deja intactas las legumbres del catálogo curado', async () => {
+test('reclasificación: incluye legumbres secas del catálogo USDA', async () => {
   const db = new FakeDb();
   db.foods.set('10', {
     id: 'usda-10', canonical_key: 'usda-fdc-10', source_id: '10', source_dataset: 'usda_sr_legacy', source: 'USDA', fdc_id: 10,
@@ -250,7 +250,7 @@ test('reclasificación: deja intactas las legumbres del catálogo curado', async
     review_status: 'pending_review', calories: 352, protein: 24.6, carbohydrates: 63, fat: 1.1, micronutrients: {},
   });
   const r = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
-  assert.equal(r.examined, 1); assert.equal(r.promoted, 0); assert.equal(r.skippedNotPriority, 1);
+  assert.equal(r.examined, 1); assert.equal(r.stillPending, 0); assert.equal(r.skippedNotPriority, 0);
 });
 
 test('reclasificación: incluye maní y derivados aunque USDA los agrupe como legumbres', async () => {
@@ -272,8 +272,8 @@ test('reclasificación: incluye maní y derivados aunque USDA los agrupe como le
   });
   const r = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
   assert.equal(r.examined, 3);
-  assert.equal(r.promoted, 2);
-  assert.equal(r.skippedNotPriority, 1);
+  assert.equal(r.promoted, 3);
+  assert.equal(r.skippedNotPriority, 0);
 });
 
 // ---------- cliente USDA ----------
@@ -357,7 +357,7 @@ test('OFF: importa por páginas, aprueba productos válidos y se reanuda', async
 });
 
 
-test('reclasificación: incluye bebidas de soya y porotos verdes, pero conserva excluidas las legumbres secas', async () => {
+test('reclasificación: incluye bebidas de soya, porotos verdes y legumbres secas', async () => {
   const db = new FakeDb();
   const base = {
     source_dataset: 'usda_sr_legacy', source: 'USDA', review_status: 'pending_review',
@@ -519,11 +519,11 @@ test('reclasificación: incluye bebidas de soya y porotos verdes, pero conserva 
     if (one.stillPending) pendingNames.push(String(row.original_name));
   }
   assert.equal(r.examined, 29);
-  assert.equal(r.promoted, 28, JSON.stringify({ ...r, skippedNames, pendingNames }));
-  assert.equal(r.skippedNotPriority, 1, JSON.stringify(skippedNames));
+  assert.equal(r.promoted, 29, JSON.stringify({ ...r, skippedNames, pendingNames }));
+  assert.equal(r.skippedNotPriority, 0, JSON.stringify(skippedNames));
 });
 
-test('reclasificación: prioriza verduras frescas y alternativas vegetales, pero no legumbres secas', async () => {
+test('reclasificación: prioriza verduras frescas, alternativas vegetales y legumbres secas', async () => {
   const db = new FakeDb();
   const base = {
     source: 'usda', source_dataset: 'usda_sr_legacy', review_status: 'pending_review',
@@ -537,6 +537,6 @@ test('reclasificación: prioriza verduras frescas y alternativas vegetales, pero
   db.foods.set('drybeans', { ...base, id: 'usda-drybeans', source_id: 'drybeans', original_name: 'Lima beans, immature seeds, cooked, boiled, drained, without salt', source_category: 'Legumes and Legume Products', category: 'otros' });
   const result = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
   assert.equal(result.examined, 4);
-  assert.equal(result.skippedNotPriority, 1);
+  assert.equal(result.skippedNotPriority, 0);
   assert.equal(result.stillPending, 0);
 });
