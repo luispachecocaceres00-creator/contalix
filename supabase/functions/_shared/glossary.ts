@@ -2158,7 +2158,6 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('corn pudding'), es: 'Budín de choclo', g: 'm', n: 's', cat: 'comidas_preparadas', sub: 'preparaciones de verduras', type: 'prepared_food', defaultState: 'as_sold' }),
   H({ keys: keys('spinach souffle'), es: 'Soufflé de espinaca', g: 'm', n: 's', cat: 'comidas_preparadas', sub: 'preparaciones de verduras', type: 'prepared_food', defaultState: 'as_sold' }),
   H({ keys: keys('crab cakes'), es: 'Pasteles de cangrejo', g: 'm', n: 'p', cat: 'comidas_preparadas', sub: 'preparaciones de mariscos', type: 'prepared_food', defaultState: 'as_sold' }),
-  H({ keys: keys('beerwurst'), es: 'Embutido tipo beerwurst', g: 'm', n: 's', cat: 'embutidos', sub: 'fiambres y embutidos', defaultState: 'as_sold' }),
   H({ keys: keys('yokan'), es: 'Yokan (dulce japonés de porotos rojos)', g: 'm', n: 's', cat: 'dulces_snacks', sub: 'dulces tradicionales', defaultState: 'as_sold' }),
   H({ keys: keys('meat extender'), es: 'Extensor de carne', g: 'm', n: 's', cat: 'comidas_preparadas', sub: 'ingredientes para carnes', type: 'ingredient', defaultState: 'as_sold' }),
   H({ keys: keys('silk hazelnut creamer'), es: 'Crema vegetal de avellana', g: 'f', n: 's', cat: 'lacteos', sub: 'sustitutos de crema', defaultState: 'as_sold' }),
