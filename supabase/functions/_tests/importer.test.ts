@@ -271,8 +271,8 @@ test('reclasificación: incluye maní y derivados aunque USDA los agrupe como le
     review_status: 'pending_review', calories: 352, protein: 24.6, carbohydrates: 63, fat: 1.1, micronutrients: {},
   });
   const r = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
-  assert.equal(r.examined, 5);
-  assert.equal(r.promoted, 4);
+  assert.equal(r.examined, 3);
+  assert.equal(r.promoted, 2);
   assert.equal(r.skippedNotPriority, 1);
 });
 
@@ -389,7 +389,7 @@ test('reclasificación: incluye bebidas de soya y porotos verdes, pero conserva 
     source_category: 'Fats and Oils', category: 'otros',
   });
   const r = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
-  assert.equal(r.examined, 3);
-  assert.equal(r.promoted, 2);
+  assert.equal(r.examined, 5);
+  assert.equal(r.promoted, 4);
   assert.equal(r.skippedNotPriority, 1);
 });
