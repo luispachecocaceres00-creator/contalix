@@ -164,7 +164,7 @@ function findHead(segs: string[]): HeadHit | undefined {
   const safeSuffixHeads = [
     'biscuits', 'waffles', 'waffle', 'cookies', 'cookie', 'crackers', 'pepperoni', 'luncheon meat',
     'doughnuts', 'muffins', 'muffin', 'sausage', 'bologna', 'salami', 'ham', 'canadian style bacon',
-    'noodles', 'tofu', 'soymilk', 'soy milk', 'juice drinks', 'juice drink',
+    'noodles', 'tofu', 'soy yogurt', 'soy sauce', 'soymilk', 'soy milk', 'juice drinks', 'juice drink',
     'bread', 'rolls', 'pancakes', 'pastry', 'tortillas', 'sour cream',
     'cream cheese', 'cheese spread', 'ice cream', 'english muffins',
     'danish pastry', 'toaster pastries', 'wonton wrappers', 'chow mein', 'cinnamon rolls', 'cream puff', 'eclair',
