@@ -2623,3 +2623,21 @@ test('glosario: derivados de coco, cítricos y condimentos', () => {
     assert.equal(out.category, category, description);
   }
 });
+
+
+test('glosario: corrige pendientes cotidianos de SR Legacy sin promover familias excluidas', () => {
+  const cases: Array<[string, string, string]> = [
+    ['Java-plum, (jambolan), raw', 'Jambolán', 'frutas'],
+    ['Cornsalad, raw', 'Canónigos', 'verduras'],
+    ['Beans, snap, canned, all styles, seasoned, solids and liquids', 'Porotos verdes', 'verduras'],
+    ['Fruit juice smoothie, ODWALLA, ORIGINAL SUPERFOOD', 'Batido de jugo de frutas', 'bebidas'],
+    ['Kiwifruit, ZESPRI SunGold, raw', 'Kiwi', 'frutas'],
+    ['Lemon juice from concentrate, bottled, CONCORD', 'Jugo de limón', 'bebidas'],
+  ];
+  for (const [description, expected, category] of cases) {
+    const out = classifyUsda({ description });
+    assert.equal(out.status, 'approved', description + ': ' + out.unknownTerms.join(','));
+    assert.ok(out.nameEs.toLowerCase().startsWith(expected.toLowerCase()), description + ': ' + out.nameEs);
+    assert.equal(out.category, category, description);
+  }
+});
