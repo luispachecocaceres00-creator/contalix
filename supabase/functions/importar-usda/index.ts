@@ -38,12 +38,12 @@ Deno.serve(async (req: Request) => {
     }
 
     const body = await req.json() as {
-      action?: 'import' | 'status' | 'reclassify' | 'reclassify_all';
+      action?: 'import' | 'status' | 'reclassify' | 'reclassify_all' | 'requeue_quarantined';
       limit?: number;
       afterId?: string | null;
       dataset?: string; dataType?: string; pageSize?: number; maxPages?: number;
       maxPagesPerInvocation?: number; timeBudgetMs?: number; restart?: boolean; maxBatches?: number;
-      resume?: boolean; dryRun?: boolean;
+      resume?: boolean; dryRun?: boolean; maxRecordAttempts?: number; reasonLike?: string;
     };
     const action = body.action ?? 'import';
     // Fail-safe: un dryRun mal tipado ("true", 1) NO debe interpretarse como falso
@@ -61,7 +61,28 @@ Deno.serve(async (req: Request) => {
         .select('job_key,source_dataset,status,cursor,stats,last_error,lease_until,updated_at,finished_at')
         .order('updated_at', { ascending: false }).limit(50);
       if (error) throw new Error(`No se pudo consultar el estado: ${error.message}`);
-      return Response.json({ success: true, jobs: data ?? [] }, { headers: corsHeaders });
+      // Resumen del log por resultado/motivo: permite ver qué NO se importó y por qué.
+      const { data: logSummary, error: logError } = await supabase.rpc('import_log_summary', { p_dataset: null });
+      if (logError) throw new Error(`No se pudo consultar el resumen del log: ${logError.message}`);
+      return Response.json({ success: true, jobs: data ?? [], logSummary: logSummary ?? [] }, { headers: corsHeaders });
+    }
+
+    // Reencola registros aislados en cuarentena (vuelven a intentarse con 0 intentos).
+    if (action === 'requeue_quarantined') {
+      const ds = DATASET_ALIASES[body.dataset ?? body.dataType ?? 'sr_legacy'];
+      if (!ds) return Response.json({ error: 'Dataset no admitido.' }, { status: 400, headers: corsHeaders });
+      const sourceDataset = ({ foundation: 'usda_foundation', sr_legacy: 'usda_sr_legacy', fndds: 'usda_fndds' } as const)[ds];
+      if (body.dryRun === true) {
+        const { count, error } = await supabase.from('food_import_log').select('source_id', { count: 'exact', head: true })
+          .eq('source_dataset', sourceDataset).eq('outcome', 'quarantined');
+        if (error) throw new Error(`No se pudo consultar la cuarentena: ${error.message}`);
+        return Response.json({ success: true, dryRun: true, quarantined: count ?? 0, requeued: 0 }, { headers: corsHeaders });
+      }
+      const { data, error } = await supabase.rpc('import_log_requeue', {
+        p_dataset: sourceDataset, p_reason_like: body.reasonLike ?? null, p_limit: Math.min(Math.max(Number(body.limit) || 200, 1), 500),
+      });
+      if (error) throw new Error(`No se pudo reencolar: ${error.message}`);
+      return Response.json({ success: true, dryRun: false, requeued: data ?? 0 }, { headers: corsHeaders });
     }
 
     const requestedDataset = body.dataset ?? body.dataType ?? 'sr_legacy';
@@ -145,7 +166,7 @@ Deno.serve(async (req: Request) => {
       {
         dataset, pageSize: body.pageSize, maxPages: body.maxPages ?? body.maxPagesPerInvocation,
         timeBudgetMs: body.timeBudgetMs, restart: body.restart === true || body.resume === false,
-        dryRun: body.dryRun === true,
+        dryRun: body.dryRun === true, maxRecordAttempts: body.maxRecordAttempts,
       },
     );
     const status = result.status === 'failed' ? 500 : result.status === 'rate_limited' ? 429 : 200;

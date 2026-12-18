@@ -75,6 +75,15 @@ class FakeDb implements ImportDb {
     return r;
   }
   async logEntries(e: LogEntry[]) { for (const x of e) this.log.set(x.source_id, x); }
+  failures = new Map<string, number>();
+  async recordFailures(fs: any[], max: number) {
+    return fs.map((f) => {
+      const n = (this.failures.get(f.source_id) ?? 0) + 1; this.failures.set(f.source_id, n);
+      const outcome = f.error_kind === 'permanent' || n >= max ? 'quarantined' : 'error';
+      this.log.set(f.source_id, { source_dataset: f.source_dataset, source_id: f.source_id, original_name: f.original_name, outcome, reason: f.reason, unknown_terms: [], job_key: f.job_key } as any);
+      return { source_id: f.source_id, attempts: n, outcome } as any;
+    });
+  }
   async clearLog(_d: string, ids: string[]) { ids.forEach((i) => this.log.delete(i)); }
   async listPending() { return [...this.foods.values()].filter((f) => f.review_status === 'pending_review'); }
 }

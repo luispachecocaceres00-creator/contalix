@@ -5,7 +5,9 @@
 import { DATASETS, mapUsdaFood, canonicalFoodCategory } from './mapper.ts';
 import type { UsdaFoodDetail } from './mapper.ts';
 import { RateLimitError, UsdaApiError } from './usda_client.ts';
-import { classifyUsda } from './classify.ts';
+import { classifyUsda, CLASSIFIER_VERSION } from './classify.ts';
+import { classifyRecordError, clampMaxAttempts } from './retry.ts';
+import type { ErrorKind } from './retry.ts';
 import { checkQuality } from './quality.ts';
 
 export interface UsdaPort {
@@ -21,9 +23,20 @@ export interface JobState {
 
 export interface LogEntry {
   source_dataset: string; source_id: string; original_name: string | null;
-  outcome: 'rejected' | 'pending_review' | 'duplicate' | 'error';
+  outcome: 'rejected' | 'pending_review' | 'duplicate' | 'error' | 'quarantined';
   reason: string; unknown_terms: string[]; job_key: string;
+  /** Versión del clasificador que tomó la decisión (permite reevaluar rechazados). */
+  classifier_version?: string;
+  /** Categoría USDA de origen (necesaria para reevaluar rechazos por categoría). */
+  source_category?: string | null;
 }
+
+/** Fallo de un registro concreto (no de toda la página). */
+export interface RecordFailure {
+  source_dataset: string; source_id: string; original_name: string | null;
+  reason: string; error_kind: ErrorKind; job_key: string; classifier_version: string;
+}
+export interface RecordFailureResult { source_id: string; attempts: number; outcome: 'error' | 'quarantined' }
 
 export interface ImportDb {
   acquireLease(jobKey: string, dataset: string, seconds: number): Promise<boolean>;
@@ -38,6 +51,8 @@ export interface ImportDb {
     errors: Array<{ source_id: string; error: string }>;
   }>;
   logEntries(entries: LogEntry[]): Promise<void>;
+  /** Cuenta el fallo en la base; al llegar al límite (o si es permanente) pasa a 'quarantined'. */
+  recordFailures(failures: RecordFailure[], maxAttempts: number): Promise<RecordFailureResult[]>;
   clearLog(dataset: string, sourceIds: string[]): Promise<void>;
   listPending(dataset: string, afterId: string | null, limit: number): Promise<Array<Record<string, any>>>;
   updatePendingDiagnostics(rows: Array<{ id: string; unknown_terms: string[]; translation_method: string; translation_confidence: number }>): Promise<void>;
@@ -51,6 +66,8 @@ export interface ImportRequest {
   restart?: boolean;        // vuelve a la página 1
   dryRun?: boolean;         // clasifica pero no escribe
   minRequestIntervalMs?: number;
+  /** Intentos máximos por registro antes de aislarlo en cuarentena (1-10, por defecto 3). */
+  maxRecordAttempts?: number;
 }
 
 export interface StepResult {
@@ -65,7 +82,7 @@ export interface StepResult {
 
 
 /** Mutaciones de ImportDb: en dryRun ninguna puede ejecutarse. */
-const MUTATING_DB_METHODS = ['acquireLease', 'saveJob', 'upsertFoods', 'logEntries', 'clearLog', 'updatePendingDiagnostics'] as const;
+const MUTATING_DB_METHODS = ['acquireLease', 'saveJob', 'upsertFoods', 'logEntries', 'recordFailures', 'clearLog', 'updatePendingDiagnostics'] as const;
 
 /**
  * Envuelve la base para simulaciones: cualquier intento de escritura lanza un
@@ -103,6 +120,8 @@ export async function runUsdaStep(
   const pageSize = Math.min(Math.max(Number(req.pageSize) || 50, 1), 200);
   const maxPages = Math.min(Math.max(Number(req.maxPages) || 1, 1), 20);
   const budget = req.timeBudgetMs ?? 90_000;
+  const maxAttempts = clampMaxAttempts(req.maxRecordAttempts);
+  const quarantinedIds = new Set<string>();
   const started = now();
 
   const result: StepResult = {
@@ -161,6 +180,7 @@ export async function runUsdaStep(
 
       const rows: Record<string, unknown>[] = [];
       const logs: LogEntry[] = [];
+      const failures: RecordFailure[] = [];
       const approvedIds: string[] = [];
 
       // Descarte barato: platos/recetas se detectan con la descripción del listado,
@@ -170,7 +190,7 @@ export async function runUsdaStep(
         const pre = classifyUsda({ description: f.description, sourceCategory: typeof f.foodCategory === 'string' ? f.foodCategory : f.foodCategory?.description });
         if (pre.status === 'rejected') {
           addTo(stats, 'rejected', 1);
-          logs.push(logEntry(ds.dataset, String(f.fdcId), f.description, 'rejected', pre.reason ?? 'rechazado', [], jobKey));
+          logs.push(logEntry(ds.dataset, String(f.fdcId), f.description, 'rejected', pre.reason ?? 'rechazado', [], jobKey, categoryOf(f)));
         } else toFetch.push(f);
       }
 
@@ -182,7 +202,7 @@ export async function runUsdaStep(
         for (const item of group) {
           const d = byId.get(item.fdcId);
           if (!d) {
-            logs.push(logEntry(ds.dataset, String(item.fdcId), item.description, 'error', 'detalle_no_devuelto', [], jobKey));
+            failures.push(failure(ds.dataset, String(item.fdcId), item.description, 'detalle_no_devuelto', jobKey));
             addTo(stats, 'errors', 1); continue;
           }
           // El listado trae categoría/fecha que el detalle puede omitir.
@@ -192,13 +212,13 @@ export async function runUsdaStep(
           const out = mapUsdaFood(d, req.dataset);
           if (out.kind === 'rejected') {
             addTo(stats, 'rejected', 1);
-            logs.push(logEntry(ds.dataset, String(item.fdcId), d.description, 'rejected', out.reason, out.unknownTerms, jobKey));
+            logs.push(logEntry(ds.dataset, String(item.fdcId), d.description, 'rejected', out.reason, out.unknownTerms, jobKey, categoryOf(d)));
           } else {
             rows.push(out.row);
             if (out.status === 'approved') { addTo(stats, 'approved_candidates', 1); approvedIds.push(String(item.fdcId)); }
             else {
               addTo(stats, 'pending_candidates', 1);
-              logs.push(logEntry(ds.dataset, String(item.fdcId), d.description, 'pending_review', out.reason ?? 'pendiente', out.unknownTerms, jobKey));
+              logs.push(logEntry(ds.dataset, String(item.fdcId), d.description, 'pending_review', out.reason ?? 'pendiente', out.unknownTerms, jobKey, categoryOf(d)));
             }
           }
         }
@@ -217,22 +237,30 @@ export async function runUsdaStep(
           for (const id of r.duplicate_source_ids ?? []) duplicateSourceIds.add(String(id));
           for (const e of r.errors) {
             addTo(stats, 'errors', 1);
-            logs.push(logEntry(ds.dataset, e.source_id, null, 'error', e.error.slice(0, 300), [], jobKey));
+            failures.push(failure(ds.dataset, String(e.source_id), null, e.error.slice(0, 300), jobKey));
           }
         }
         if (logs.length) await db.logEntries(logs);
+        // Fallos por registro: contador persistente; al límite → cuarentena (con traza).
+        for (const res of await db.recordFailures(failures, maxAttempts)) {
+          if (res.outcome === 'quarantined') { quarantinedIds.add(String(res.source_id)); addTo(stats, 'quarantined', 1); }
+          else addTo(stats, 'retry_pending', 1);
+        }
         const resolved = approvedIds.filter((id) =>
           !pendingSourceIds.has(id) && !duplicateSourceIds.has(id)
           && !logs.some((l) => l.source_id === id)
+          && !failures.some((f) => f.source_id === id)
         );
         if (resolved.length) await db.clearLog(ds.dataset, resolved);
       }
 
       // Solo avanza el cursor si TODA la página se procesó (reanudable sin huecos).
-      const failedIds = new Set(logs.filter((l) => l.outcome === 'error').map((l) => l.source_id));
+      // Un registro fallido solo cuenta como procesado si quedó AISLADO en cuarentena
+      // (queda registrado con motivo; nunca se descarta en silencio).
+      const failedIds = new Set(failures.map((f) => f.source_id));
       const processedAll = toFetch.every((f: any) => {
         const sourceId = String(f.fdcId);
-        if (failedIds.has(sourceId)) return false;
+        if (failedIds.has(sourceId)) return quarantinedIds.has(sourceId);
         return rows.some((r) => r.fdc_id === f.fdcId) || logs.some((l) => l.source_id === sourceId);
       });
       if (!processedAll) break;
@@ -252,9 +280,24 @@ export async function runUsdaStep(
 
 function logEntry(
   dataset: string, sourceId: string, name: string | null, outcome: LogEntry['outcome'],
-  reason: string, unknown: string[], jobKey: string,
+  reason: string, unknown: string[], jobKey: string, sourceCategory?: string | null,
 ): LogEntry {
-  return { source_dataset: dataset, source_id: sourceId, original_name: name, outcome, reason, unknown_terms: unknown, job_key: jobKey };
+  return {
+    source_dataset: dataset, source_id: sourceId, original_name: name, outcome, reason, unknown_terms: unknown,
+    job_key: jobKey, classifier_version: CLASSIFIER_VERSION, source_category: sourceCategory ?? null,
+  };
+}
+
+function failure(dataset: string, sourceId: string, name: string | null, reason: string, jobKey: string): RecordFailure {
+  return {
+    source_dataset: dataset, source_id: sourceId, original_name: name, reason,
+    error_kind: classifyRecordError(reason), job_key: jobKey, classifier_version: CLASSIFIER_VERSION,
+  };
+}
+
+function categoryOf(f: any): string | null {
+  const c = f?.foodCategory;
+  return (typeof c === 'string' ? c : c?.description ?? f?.wweiaFoodCategory?.wweiaFoodCategoryDescription) ?? null;
 }
 
 // Selección del catálogo USDA: se incluyen todas las familias alimentarias reconocidas.

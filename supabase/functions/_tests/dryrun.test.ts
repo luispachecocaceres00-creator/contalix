@@ -16,6 +16,7 @@ function recordingDb(pending: Record<string, any>[], opts: { failList?: boolean 
       return { inserted_approved: 0, inserted_pending: 0, inserted_duplicate: 0, filled: 0, promoted: rows.length, unchanged: 0, pending_source_ids: [], duplicate_source_ids: [], errors: [] };
     },
     async logEntries() { writes.push('logEntries'); },
+    async recordFailures() { writes.push('recordFailures'); return []; },
     async clearLog() { writes.push('clearLog'); },
     async updatePendingDiagnostics() { writes.push('updatePendingDiagnostics'); },
     async listPending(_d, afterId, limit) {

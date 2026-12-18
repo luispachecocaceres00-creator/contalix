@@ -141,3 +141,75 @@ do $$ begin
   raise notice 'PASS D5 permisos';
 end $$;
 rollback;
+
+-- ------------------------------------------------------------
+-- Reintentos por registro, cuarentena, reencolado e historial
+-- ------------------------------------------------------------
+begin;
+grant select on public.food_import_log, public.food_import_history to service_role;
+set local role service_role;
+do $$
+declare r jsonb; n int; l record;
+  fail jsonb := jsonb_build_array(jsonb_build_object('source_dataset','usda_sr_legacy','source_id','9301',
+      'original_name','Cosa rara','reason','algo raro','error_kind','transient','job_key','usda:sr_legacy','classifier_version','glossary_v38'));
+begin
+  -- R1: contador persistente; el 3.er intento aísla
+  r := public.import_log_record_failures(fail, 3);
+  assert r->0->>'outcome' = 'error' and (r->0->>'attempts')::int = 1, 'R1 intento 1: '||r::text;
+  r := public.import_log_record_failures(fail, 3);
+  assert r->0->>'outcome' = 'error' and (r->0->>'attempts')::int = 2, 'R1 intento 2';
+  r := public.import_log_record_failures(fail, 3);
+  assert r->0->>'outcome' = 'quarantined' and (r->0->>'attempts')::int = 3, 'R1 intento 3 → cuarentena: '||r::text;
+  select count(*) into n from public.food_import_history where source_id='9301' and event='quarantined';
+  assert n = 1, 'R1 historial de cuarentena';
+  raise notice 'PASS R1 contador persistente y cuarentena';
+
+  -- R2: error permanente → cuarentena inmediata
+  r := public.import_log_record_failures(jsonb_build_array(jsonb_build_object('source_dataset','usda_sr_legacy','source_id','9302',
+      'reason','violates check constraint','error_kind','permanent')), 3);
+  assert r->0->>'outcome' = 'quarantined' and (r->0->>'attempts')::int = 1, 'R2 permanente';
+  raise notice 'PASS R2 permanente aislado de inmediato';
+
+  -- R3: reencolar solo cuarentena, deja traza y reinicia intentos
+  n := public.import_log_requeue('usda_sr_legacy', 'algo%', 10);
+  assert n = 1, 'R3 reencola 1: '||n;
+  select outcome, attempts into l from public.food_import_log where source_id='9301';
+  assert l.outcome = 'error' and l.attempts = 0, 'R3 estado tras reencolar';
+  select count(*) into n from public.food_import_history where source_id='9301' and event='requeued';
+  assert n = 1, 'R3 historial reencolado';
+  select outcome into l from public.food_import_log where source_id='9302';
+  assert l.outcome = 'quarantined', 'R3 no toca otros motivos';
+  raise notice 'PASS R3 reencolado con historial';
+
+  -- R4: reevaluación conserva el historial de rechazos
+  insert into public.food_import_log (source_dataset, source_id, original_name, outcome, reason, classifier_version)
+    values ('usda_sr_legacy','9303','Honey','rejected','categoria_excluida:Sweets','glossary_v38');
+  n := public.import_log_mark_reevaluated(jsonb_build_array(jsonb_build_object(
+        'source_dataset','usda_sr_legacy','source_id','9303','classifier_version','glossary_v39','result','eligible','detail','{"x":1}'::jsonb)));
+  assert n = 1, 'R4 marcada';
+  select outcome, reevaluation_result, reevaluation_version into l from public.food_import_log where source_id='9303';
+  assert l.outcome = 'rejected' and l.reevaluation_result = 'eligible' and l.reevaluation_version = 'glossary_v39', 'R4 log actualizado sin perder el rechazo';
+  select count(*) into n from public.food_import_history
+   where source_id='9303' and event='reevaluated' and previous_outcome='rejected' and previous_reason='categoria_excluida:Sweets';
+  assert n = 1, 'R4 el rechazo original queda en el historial';
+  raise notice 'PASS R4 historial de rechazos preservado';
+
+  -- R5: resumen
+  assert jsonb_typeof(public.import_log_summary('usda_sr_legacy')) = 'array', 'R5 resumen';
+  raise notice 'PASS R5 resumen';
+
+  -- R6: validación
+  begin perform public.import_log_record_failures('{"a":1}'::jsonb, 3); assert false, 'R6 debía fallar';
+  exception when others then if sqlerrm like 'R6%' then raise; end if; end;
+  raise notice 'PASS R6 validación';
+end $$;
+reset role;
+do $$ declare f text; begin
+  foreach f in array array['import_log_record_failures(jsonb,integer)','import_log_requeue(text,text,integer)','import_log_summary(text)','import_log_mark_reevaluated(jsonb)'] loop
+    assert not has_function_privilege('anon','public.'||f,'execute') and not has_function_privilege('authenticated','public.'||f,'execute'), 'R7 permisos '||f;
+    assert has_function_privilege('service_role','public.'||f,'execute'), 'R7 service_role '||f;
+  end loop;
+  assert not has_table_privilege('authenticated','public.food_import_history','select'), 'R7 historial privado';
+  raise notice 'PASS R7 permisos';
+end $$;
+rollback;
