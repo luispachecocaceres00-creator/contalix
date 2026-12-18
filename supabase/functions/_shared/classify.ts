@@ -28,7 +28,14 @@ export interface Classification {
   unknownTerms: string[];
 }
 
-export const CLASSIFIER_VERSION = 'glossary_v38';
+// v39: detección de platos más precisa (ver DISH_INGREDIENT_EXCEPTIONS y la
+// evaluación sin paréntesis). Impacto en datos existentes: ninguno por sí
+// mismo. Las filas aprobadas no se vuelven a clasificar (el upsert solo
+// completa nulos); los pendientes toman la nueva versión al reclasificarse y
+// los rechazados registrados con otra versión pueden reevaluarse
+// (acción `reevaluate_rejected`). Las exclusiones por categoría USDA NO
+// cambian: son decisiones de producto pendientes (docs/AUDITORIA_CORRECCIONES.md).
+export const CLASSIFIER_VERSION = 'glossary_v39';
 
 // ---------------- Índice de cabezas ----------------
 interface HeadHit {
@@ -136,7 +143,9 @@ function findHead(segs: string[]): HeadHit | undefined {
   ]);
   if (segs.length > 1 && genericPrefixes.has(stripParens(segs[0]).toLowerCase())) {
     const specific = findHead(splitLeadingHead(segs.slice(1)));
-    if (specific) return { ...specific, consumed: specific.consumed + 1 };
+    // Una familia («Cookies, sandwich…») nunca introduce un plato preparado: «sandwich»
+    // describe el tipo de galleta, no un sándwich. Sin esta guarda se aprobaba como plato.
+    if (specific && specific.head.cat !== 'comidas_preparadas') return { ...specific, consumed: specific.consumed + 1 };
   }
 
 
@@ -254,6 +263,18 @@ function pending(reason: string, description: string, unknown: string[]): Classi
   return { ...reject(reason, description), status: 'pending_review', unknownTerms: unknown, confidence: 0.3 };
 }
 
+/**
+ * Excepciones a DISH_PATTERNS. Cada una describe un producto que NO es un plato
+ * preparado aunque contenga una palabra «de plato». Añadir aquí solo con prueba.
+ */
+export const DISH_INGREDIENT_EXCEPTIONS: Array<{ re: RegExp; why: string }> = [
+  { re: /\btaco shells?\b/, why: 'cascarón de taco: producto de panadería, no un plato' },
+  { re: /^rolls?, (dinner|hamburger|hot dog|hamburger or hot dog)\b/, why: 'panecillo (dinner/hamburger/hot dog rolls): panadería' },
+  { re: /^cookies?, [^,]*\bsandwich\b/, why: 'galleta tipo sándwich: es una galleta' },
+  { re: /^seeds?, [a-z ]*\bmeal\b/, why: '«meal» = harina/torta de semillas, no una comida' },
+  { re: /^salad dressings?\b/, why: 'aderezo: condimento (mayonesa y mostaza ya se aprueban)' },
+];
+
 export interface ClassifyInput {
   description: string;
   sourceCategory?: string;
@@ -263,13 +284,20 @@ export function classifyUsda(input: ClassifyInput): Classification {
   const description = (input.description ?? '').trim();
   if (!description) return reject('descripcion_vacia', description);
   const lower = description.toLowerCase();
-  const lowerForDish = lower.replace(/salad or cooking/g, ' ');
+  // Los patrones de plato se evalúan SIN el contenido entre paréntesis: ahí USDA
+  // lista ejemplos o variantes («Crackers, saltines (includes oyster, soda, soup)»).
+  const lowerForDish = stripParens(lower.replace(/salad or cooking/g, ' '));
 
   if (input.sourceCategory && REJECT_SOURCE_CATEGORIES.has(input.sourceCategory.trim().toLowerCase())) {
     return reject(`categoria_excluida:${input.sourceCategory}`, description);
   }
-  for (const re of DISH_PATTERNS) {
-    if (re.test(lowerForDish)) return reject('receta_o_plato_preparado', description);
+  // Ingredientes / productos de panadería cuyo nombre contiene una palabra de plato
+  // (taco, dinner, hamburger, sandwich, meal, dressing). Lista cerrada y justificada.
+  const isDishException = DISH_INGREDIENT_EXCEPTIONS.some((e) => e.re.test(lowerForDish));
+  if (!isDishException) {
+    for (const re of DISH_PATTERNS) {
+      if (re.test(lowerForDish)) return reject('receta_o_plato_preparado', description);
+    }
   }
 
   const segs = splitLeadingHead(splitTop(lower));
