@@ -195,6 +195,8 @@ function findHead(segs: string[]): HeadHit | undefined {
 
 // ---------------- Morfología ----------------
 const PREPOSITIONS = new Set(['a', 'al', 'de', 'del', 'en', 'con', 'sin', 'para', 'por', 'solo', 'light']);
+// «tipo», «estilo»… son sustantivos: flexionarlos daba «tipa shoyu», «estila suave».
+const NOUN_HEADS = new Set(['tipo', 'estilo', 'modelo', 'grado', 'sabor', 'calidad', 'color', 'forma', 'clase']);
 const ADJ_E = /e$/;
 const ADJ_L = new Set(['integral', 'natural', 'general', 'central']);
 
@@ -211,8 +213,22 @@ export function inflectPhrase(phrase: string, g: Gender, n: Num): string {
   if (!m) return phrase;
   const first = m[1];
   if (PREPOSITIONS.has(first.toLowerCase())) return phrase;
+  // Sustantivos que encabezan la frase («tipo shoyu», «estilo suave»): no son adjetivos.
+  if (NOUN_HEADS.has(first.toLowerCase())) return phrase;
   return inflectWord(first, g, n) + m[2];
 }
+
+/** «cruda cruda» → «cruda»: una palabra repetida de forma consecutiva nunca es intencionada. */
+export function collapseRepeatedWords(s: string): string {
+  // Solo palabras de estado/adjetivo: «Cara Cara» o «camu camu» son nombres legítimos y no se tocan.
+  return s.replace(/(^|[\s(,])([\p{L}]{3,})(\s+)\2(?=[\s),.]|$)/giu, (m, pre, w) =>
+    REPEATABLE_STATE_WORDS.has(w.toLowerCase()) ? pre + w : m);
+}
+const REPEATABLE_STATE_WORDS = new Set([
+  'cruda', 'crudo', 'crudas', 'crudos', 'cocida', 'cocido', 'cocidas', 'cocidos', 'seca', 'seco', 'secas', 'secos',
+  'fresca', 'fresco', 'frescas', 'frescos', 'natural', 'naturales', 'integral', 'integrales', 'enlatada', 'enlatado',
+  'congelada', 'congelado', 'hervida', 'hervido', 'asada', 'asado', 'frita', 'frito', 'rojo', 'rojos', 'roja', 'rojas',
+]);
 
 const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
@@ -454,7 +470,7 @@ export function classifyUsda(input: ClassifyInput): Classification {
     .filter((x) => x.trim().length > 0).join(', ').replace(/\s+/g, ' ').trim();
   if (partTexts.length === 0) nameEs = [nameParts.join(' '), stateWords.join(' ')].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
   if (parenItems.length) nameEs += ` (${parenItems.join(', ')})`;
-  nameEs = cap(nameEs);
+  nameEs = cap(collapseRepeatedWords(nameEs));
 
   const varietyFinal = varietyOut.length
     ? cap(varietyOut.join(' '))

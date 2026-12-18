@@ -71,7 +71,7 @@ test('nutrientes: formato abridged (nutrientId/value) y por número', () => {
 // ===================== 4/5. Traducción, variedades, preparaciones =====================
 test('clasificador: nombres en español, estado y variedad', () => {
   const c = classifyUsda({ description: 'Beans, black, mature seeds, cooked, boiled, without salt' });
-  assert.equal(c.status, 'approved'); assert.equal(c.nameEs, 'Frijoles negros cocidos (sin sal)');
+  assert.equal(c.status, 'approved'); assert.equal(c.nameEs, 'Porotos negros cocidos (sin sal)');
   assert.equal(c.preparationState, 'cooked'); assert.equal(c.variety, 'Negros');
   assert.ok(c.synonyms.includes('frijoles'));
 });
@@ -825,9 +825,9 @@ test('glosario: aceites y grasas de uso común', () => {
     ['Sunflower oil', 'Aceite de girasol'],
     ['Corn oil', 'Aceite de maíz'],
     ['Soybean oil', 'Aceite de soya'],
-    ['Peanut oil', 'Aceite de cacahuate'],
+    ['Peanut oil', 'Aceite de maní'],
     ['Sesame oil', 'Aceite de sésamo'],
-    ['Avocado oil', 'Aceite de aguacate'],
+    ['Avocado oil', 'Aceite de palta'],
     ['Grapeseed oil', 'Aceite de semilla de uva'],
     ['Palm oil', 'Aceite de palma'],
     ['Safflower oil', 'Aceite de cártamo'],
@@ -1461,7 +1461,7 @@ test('glosario: hortalizas adicionales y variedades internacionales', () => {
   const cases: Array<[string, string]> = [
     ['Beans, snap, green, raw', 'Ejotes crudos'],
     ['Beans, snap, yellow, raw', 'Ejotes amarillos crudos'],
-    ['Peas, green, raw', 'Guisantes crudos'],
+    ['Peas, green, raw', 'Arvejas crudas'],
     ['Peas, edible-podded, raw', 'Tirabeques crudos'],
     ['Cabbage, red, raw', 'Repollo morado crudo'],
     ['Cabbage, savoy, raw', 'Repollo de Saboya crudo'],
@@ -1701,10 +1701,10 @@ test('glosario: especies adicionales de pescados internacionales', () => {
 
 test('glosario: variedades internacionales de frijoles', () => {
   const cases: Array<[string, string]> = [
-    ['Beans, cannellini, mature seeds, raw', 'Frijoles cannellini (blanco italiano) secos (crudos)'],
-    ['Beans, flageolet, mature seeds, raw', 'Frijoles flageolet secos (crudos)'],
-    ['Beans, tepary, mature seeds, raw', 'Frijoles tepari secos (crudos)'],
-    ['Beans, scarlet runner, mature seeds, raw', 'Frijoles ayocotes (runner) secos (crudos)'],
+    ['Beans, cannellini, mature seeds, raw', 'Porotos cannellini (blanco italiano) secos (crudos)'],
+    ['Beans, flageolet, mature seeds, raw', 'Porotos flageolet secos (crudos)'],
+    ['Beans, tepary, mature seeds, raw', 'Porotos tepari secos (crudos)'],
+    ['Beans, scarlet runner, mature seeds, raw', 'Porotos ayocotes (runner) secos (crudos)'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
@@ -1716,15 +1716,15 @@ test('glosario: variedades internacionales de frijoles', () => {
 
 test('glosario: variedades adicionales de frijoles', () => {
   const cases: Array<[string, string]> = [
-    ['Beans, mayocoba, mature seeds, raw', 'Frijoles mayocoba (peruano) secos (crudos)'],
-    ['Beans, anasazi, mature seeds, raw', 'Frijoles anasazi secos (crudos)'],
-    ['Beans, jacob cattle, mature seeds, raw', "Frijoles Jacob's cattle secos (crudos)"],
-    ['Beans, yellow eye, mature seeds, raw', 'Frijoles amarillos secos (crudos)'],
-    ['Beans, urad, mature seeds, raw', 'Frijoles urad (frijol negro mungo) secos (crudos)'],
-    ['Beans, moth, mature seeds, raw', 'Frijoles moth (frijol polilla) secos (crudos)'],
-    ['Beans, bambara, mature seeds, raw', 'Frijoles bambara (maní de tierra) secos (crudos)'],
-    ['Beans, winged, mature seeds, raw', 'Frijoles alados secos (crudos)'],
-    ['Beans, hyacinth, mature seeds, raw', 'Frijoles de jacinto (lablab) secos (crudos)'],
+    ['Beans, mayocoba, mature seeds, raw', 'Porotos mayocoba (peruano) secos (crudos)'],
+    ['Beans, anasazi, mature seeds, raw', 'Porotos anasazi secos (crudos)'],
+    ['Beans, jacob cattle, mature seeds, raw', "Porotos Jacob's cattle secos (crudos)"],
+    ['Beans, yellow eye, mature seeds, raw', 'Porotos amarillos secos (crudos)'],
+    ['Beans, urad, mature seeds, raw', 'Porotos urad (frijol negro mungo) secos (crudos)'],
+    ['Beans, moth, mature seeds, raw', 'Porotos moth (frijol polilla) secos (crudos)'],
+    ['Beans, bambara, mature seeds, raw', 'Porotos bambara (maní de tierra) secos (crudos)'],
+    ['Beans, winged, mature seeds, raw', 'Porotos alados secos (crudos)'],
+    ['Beans, hyacinth, mature seeds, raw', 'Porotos de jacinto (lablab) secos (crudos)'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
@@ -1955,13 +1955,13 @@ test('clasificador: nuevas variedades internacionales de legumbres', () => {
   const cases: Array<[string, string]> = [
     ['Lentils, brown, raw', 'Lentejas marrones'],
     ['Lentils, french green, raw', 'Lentejas verdes francesas'],
-    ['Mung beans, mature seeds, raw', 'Frijol mungo'],
-    ['Adzuki beans, mature seeds, raw', 'Frijol adzuki'],
-    ['Black gram, raw', 'Frijol urad'],
+    ['Mung beans, mature seeds, raw', 'Poroto mungo'],
+    ['Adzuki beans, mature seeds, raw', 'Poroto adzuki'],
+    ['Black gram, raw', 'Poroto urad'],
     ['Bambara groundnuts, raw', 'Maní bambara'],
-    ['Winged beans, mature seeds, raw', 'Frijol alado'],
-    ['Hyacinth beans, mature seeds, raw', 'Frijol de jacinto'],
-    ['Rice beans, mature seeds, raw', 'Frijol arroz'],
+    ['Winged beans, mature seeds, raw', 'Poroto alado'],
+    ['Hyacinth beans, mature seeds, raw', 'Poroto de jacinto'],
+    ['Rice beans, mature seeds, raw', 'Poroto arroz'],
   ];
   for (const [description, expected] of cases) {
     const out = classifyUsda({ description });
