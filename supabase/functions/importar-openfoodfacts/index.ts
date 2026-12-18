@@ -1,6 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { makeDb } from '../_shared/db_supabase.ts';
 import { makeOffPort, runOffStep } from '../_shared/importer_off.ts';
+import { timingSafeEqual } from '../_shared/auth.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -20,7 +21,7 @@ Deno.serve(async (req: Request) => {
     if (!supabaseUrl || !serviceRoleKey || !importSecret) {
       throw new Error('Faltan variables de servidor requeridas para Open Food Facts.');
     }
-    if (req.headers.get('x-import-secret') !== importSecret) {
+    if (!timingSafeEqual(req.headers.get('x-import-secret') ?? '', importSecret)) {
       return Response.json({ error: 'No autorizado para importar Open Food Facts.' }, { status: 401, headers: corsHeaders });
     }
 
@@ -47,7 +48,7 @@ Deno.serve(async (req: Request) => {
   } catch (error) {
     console.error('Error en importar-openfoodfacts:', error);
     return Response.json(
-      { success: false, error: error instanceof Error ? error.message : 'Error importando Open Food Facts.' },
+      { success: false, error: 'Error interno importando Open Food Facts. Revisa los logs de la función.' },
       { status: 500, headers: corsHeaders },
     );
   }
