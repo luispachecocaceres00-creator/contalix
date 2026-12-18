@@ -32,3 +32,14 @@ test('contrato RPC: upsertFoods e import_acquire_lease usan los nombres de pará
   assert.equal(calls[1].fn, 'import_upsert_foods');
   assert.deepEqual(Object.keys(calls[1].args), ['p_rows']);
 });
+
+test('contrato RPC: reevaluación y fallos por registro usan las RPC de la migración 202612170003', async () => {
+  const calls: Array<{ fn: string; args: any }> = [];
+  const supabase = { rpc: async (fn: string, args: any) => { calls.push({ fn, args }); return { data: [], error: null }; } };
+  const db = makeDb(supabase);
+  await db.markReevaluated([{ source_dataset: 'usda_sr_legacy', source_id: '1', classifier_version: 'glossary_v39', result: 'eligible' }]);
+  await db.recordFailures([{ source_dataset: 'usda_sr_legacy', source_id: '1', original_name: null, reason: 'x', error_kind: 'transient', job_key: 'j', classifier_version: 'glossary_v39' }], 3);
+  assert.deepEqual(calls.map((c) => c.fn), ['import_log_mark_reevaluated', 'import_log_record_failures']);
+  assert.deepEqual(Object.keys(calls[0].args), ['p_rows']);
+  assert.deepEqual(Object.keys(calls[1].args).sort(), ['p_max_attempts', 'p_rows']);
+});

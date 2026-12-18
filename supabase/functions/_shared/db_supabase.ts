@@ -136,6 +136,29 @@ export function makeDb(supabase: any): ImportDb {
       });
       must(error, 'updatePendingDiagnostics');
     },
+    async listRejected(dataset, filter, afterId, limit) {
+      let q = supabase.from('food_import_log')
+        .select('source_id,original_name,reason,source_category,classifier_version')
+        .eq('source_dataset', dataset).eq('outcome', 'rejected')
+        .lt('reevaluation_attempts', filter.maxAttempts);
+      // Fase B: elegibles, intentos interrumpidos y errores transitorios (los permanentes no se reintentan).
+      if (filter.onlyEligible) q = q.in('reevaluation_result', ['eligible', 'promotion_attempt', 'error_transient']);
+      else q = q.or(`reevaluation_version.is.null,reevaluation_version.neq.${filter.notReevaluatedWith}`);
+      if (filter.reasonPrefix) {
+        const escaped = filter.reasonPrefix.replace(/([\\%_])/g, '\\$1');
+        q = q.like('reason', `${escaped}%`);
+      }
+      q = q.order('source_id', { ascending: true }).limit(limit);
+      if (afterId) q = q.gt('source_id', afterId);
+      const { data, error } = await q;
+      must(error, 'listRejected');
+      return data ?? [];
+    },
+    async markReevaluated(rows) {
+      if (rows.length === 0) return;
+      const { error } = await supabase.rpc('import_log_mark_reevaluated', { p_rows: rows });
+      must(error, 'import_log_mark_reevaluated');
+    },
     async listPending(dataset, afterId, limit) {
       let q = supabase.from('foods')
         .select('id,canonical_key,original_name,category,source_category,calories,protein,carbohydrates,fat,saturated_fat,monounsaturated_fat,polyunsaturated_fat,fiber,sugars,micronutrients,source,source_id,source_dataset,fdc_id,unknown_terms,translation_method,translation_confidence')

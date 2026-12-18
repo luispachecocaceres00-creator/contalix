@@ -56,6 +56,31 @@ export interface ImportDb {
   clearLog(dataset: string, sourceIds: string[]): Promise<void>;
   listPending(dataset: string, afterId: string | null, limit: number): Promise<Array<Record<string, any>>>;
   updatePendingDiagnostics(rows: Array<{ id: string; unknown_terms: string[]; translation_method: string; translation_confidence: number }>): Promise<void>;
+  /** Rechazados del log elegibles para reevaluar (solo lectura). */
+  listRejected(dataset: string, filter: RejectedFilter, afterId: string | null, limit: number): Promise<RejectedRow[]>;
+  /** Anota en el historial el estado previo y el resultado de la reevaluación. */
+  markReevaluated(rows: ReevaluationMark[]): Promise<void>;
+}
+
+export interface RejectedFilter {
+  /** Solo rechazos cuyo motivo empieza por este texto (p. ej. «receta_o_plato_preparado»). */
+  reasonPrefix?: string;
+  /** Excluye lo ya reevaluado con esta versión del clasificador. */
+  notReevaluatedWith: string;
+  /** Fase B: solo los marcados como elegibles en la fase A. */
+  onlyEligible?: boolean;
+  /** Excluye registros que ya agotaron sus intentos de reevaluación. */
+  maxAttempts: number;
+}
+export interface RejectedRow {
+  source_id: string; original_name: string | null; reason: string;
+  source_category: string | null; classifier_version: string | null;
+}
+export interface ReevaluationMark {
+  source_dataset: string; source_id: string; classifier_version: string;
+  result: 'still_rejected' | 'eligible' | 'promotion_attempt' | 'promoted_approved' | 'promoted_pending'
+    | 'promoted_duplicate' | 'error_transient' | 'error_permanent';
+  detail?: Record<string, unknown>;
 }
 
 export interface ImportRequest {
@@ -82,7 +107,7 @@ export interface StepResult {
 
 
 /** Mutaciones de ImportDb: en dryRun ninguna puede ejecutarse. */
-const MUTATING_DB_METHODS = ['acquireLease', 'saveJob', 'upsertFoods', 'logEntries', 'recordFailures', 'clearLog', 'updatePendingDiagnostics'] as const;
+const MUTATING_DB_METHODS = ['acquireLease', 'saveJob', 'upsertFoods', 'logEntries', 'recordFailures', 'clearLog', 'updatePendingDiagnostics', 'markReevaluated'] as const;
 
 /**
  * Envuelve la base para simulaciones: cualquier intento de escritura lanza un

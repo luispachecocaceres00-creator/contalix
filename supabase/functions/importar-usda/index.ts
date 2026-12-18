@@ -1,6 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { makeDb } from './_shared/db_supabase.ts';
 import { runReclassify, runReclassifyAll, runUsdaStep } from './_shared/importer.ts';
+import { runReevaluateRejected } from './_shared/reevaluate.ts';
 import { UsdaClient } from './_shared/usda_client.ts';
 
 const corsHeaders = {
@@ -38,12 +39,12 @@ Deno.serve(async (req: Request) => {
     }
 
     const body = await req.json() as {
-      action?: 'import' | 'status' | 'reclassify' | 'reclassify_all' | 'requeue_quarantined';
+      action?: 'import' | 'status' | 'reclassify' | 'reclassify_all' | 'requeue_quarantined' | 'reevaluate_rejected';
       limit?: number;
       afterId?: string | null;
       dataset?: string; dataType?: string; pageSize?: number; maxPages?: number;
       maxPagesPerInvocation?: number; timeBudgetMs?: number; restart?: boolean; maxBatches?: number;
-      resume?: boolean; dryRun?: boolean; maxRecordAttempts?: number; reasonLike?: string;
+      resume?: boolean; dryRun?: boolean; maxRecordAttempts?: number; reasonLike?: string; reasonPrefix?: string; fetchDetails?: boolean;
     };
     const action = body.action ?? 'import';
     // Fail-safe: un dryRun mal tipado ("true", 1) NO debe interpretarse como falso
@@ -120,6 +121,28 @@ Deno.serve(async (req: Request) => {
         },
       }, { limit: body.limit, maxBatches: body.maxBatches, afterId: body.afterId, dryRun: body.dryRun === true });
       return Response.json({ success: true, ...result }, { headers: corsHeaders });
+    }
+
+    // Reevalúa rechazados con el clasificador actual (ver _shared/reevaluate.ts).
+    // Fase A (por defecto): sin USDA. Fase B (fetchDetails:true): pide detalles y promueve.
+    if (action === 'reevaluate_rejected') {
+      if (body.fetchDetails !== undefined && typeof body.fetchDetails !== 'boolean') {
+        return Response.json({ error: 'fetchDetails debe ser booleano.' }, { status: 400, headers: corsHeaders });
+      }
+      if (body.reasonPrefix !== undefined && !/^[A-Za-z0-9_:. ,/-]{1,80}$/.test(body.reasonPrefix)) {
+        return Response.json({ error: 'reasonPrefix inválido.' }, { status: 400, headers: corsHeaders });
+      }
+      let usda: UsdaClient | undefined;
+      if (body.fetchDetails === true) {
+        const key = Deno.env.get('USDA_API_KEY');
+        if (!key) throw new Error('Falta la variable de servidor USDA_API_KEY.');
+        usda = new UsdaClient({ apiKey: key, minRemaining: 10 });
+      }
+      const result = await runReevaluateRejected({ db, usda }, {
+        dataset, reasonPrefix: body.reasonPrefix, limit: body.limit, afterId: body.afterId ?? null,
+        dryRun: body.dryRun === true, fetchDetails: body.fetchDetails === true, maxAttempts: body.maxRecordAttempts,
+      });
+      return Response.json({ success: true, ...result }, { status: result.status === 'rate_limited' ? 429 : 200, headers: corsHeaders });
     }
 
     if (action === 'reclassify') {
