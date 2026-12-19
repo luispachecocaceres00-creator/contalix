@@ -76,6 +76,9 @@ class FakeDb implements ImportDb {
   }
   async logEntries(e: LogEntry[]) { for (const x of e) this.log.set(x.source_id, x); }
   failures = new Map<string, number>();
+  async updatePendingDiagnostics() { return; }
+  async listRejected() { return []; }
+  async markReevaluated() { return; }
   async recordFailures(fs: any[], max: number) {
     return fs.map((f) => {
       const n = (this.failures.get(f.source_id) ?? 0) + 1; this.failures.set(f.source_id, n);

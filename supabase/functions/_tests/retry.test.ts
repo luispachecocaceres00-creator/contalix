@@ -41,6 +41,8 @@ class RetryDb implements ImportDb {
     return r;
   }
   async logEntries(e: LogEntry[]) { for (const x of e) this.log.set(x.source_id, x); }
+  async listRejected() { return []; }
+  async markReevaluated() { return; }
   async recordFailures(fs: any[], max: number) {
     return fs.map((f) => {
       const prev = this.log.get(f.source_id);

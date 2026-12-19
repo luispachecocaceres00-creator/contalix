@@ -2412,7 +2412,7 @@ export const MODS: Record<string, ModDef> = {
   'white': V('blanco'), 'brown': V('integral'), 'red': V('rojo'), 'green': V('verde'), 'yellow': V('amarillo'),
   'black': V('negro'), 'pink or red': V('rojo'), 'long-grain': V('de grano largo', true), 'medium-grain': V('de grano medio', true),
   'short-grain': V('de grano corto', true), 'parboiled': V('parbolizado'), 'glutinous': V('glutinoso'),
-  'instant': V('instantáneo'), 'sweet': V('dulce'), 'tart': V('ácido'), 'plain': V('natural', true), 'dinner': V('de cena', true), 'hamburger or hot dog': V('para hamburguesa o hot dog', true), 'hamburger': V('para hamburguesa', true), 'hot dog': V('para hot dog', true), 'sandwich': V('tipo sándwich', true),
+  'instant': V('instantáneo'), 'sweet': V('dulce'), 'tart': V('ácido'), 'plain': V('natural', true), 'dinner': V('de cena', true), 'hamburger or hot dog': V('para hamburguesa o hot dog', true), 'hamburger': V('para hamburguesa', true), 'sandwich': V('tipo sándwich', true),
   'greek': V('griego'),  'lowfat': V('bajo en grasa', true), 'nonfat': V('sin grasa', true),
   'fat free': V('sin grasa', true), 'skim': V('descremado'),  'whole milk': V('de leche entera', true),
   'part skim': V('parcialmente descremado'), 'low moisture': V('de baja humedad', true),
