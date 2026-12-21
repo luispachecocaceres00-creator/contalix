@@ -4,9 +4,9 @@ import { classifyUsda, CLASSIFIER_VERSION, DISH_INGREDIENT_EXCEPTIONS } from '..
 
 const c = (description: string, sourceCategory?: string) => classifyUsda({ description, sourceCategory });
 
-test('versión del clasificador (v39) registrada en cada resultado', () => {
-  assert.equal(CLASSIFIER_VERSION, 'glossary_v39');
-  assert.equal(c('Apples, raw, with skin', 'Fruits and Fruit Juices').method, 'glossary_v39');
+test('versión del clasificador (v40) registrada en cada resultado', () => {
+  assert.equal(CLASSIFIER_VERSION, 'glossary_v40');
+  assert.equal(c('Apples, raw, with skin', 'Fruits and Fruit Juices').method, 'glossary_v40');
 });
 
 // ---- Decisiones de producto PENDIENTES: se conserva el comportamiento actual (excluido). ----

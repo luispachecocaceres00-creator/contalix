@@ -35,7 +35,12 @@ export interface Classification {
 // los rechazados registrados con otra versión pueden reevaluarse
 // (acción `reevaluate_rejected`). Las exclusiones por categoría USDA NO
 // cambian: son decisiones de producto pendientes (docs/AUDITORIA_CORRECCIONES.md).
-export const CLASSIFIER_VERSION = 'glossary_v39';
+// v40: las bebidas alcohólicas nunca se aprueban automáticamente (isAlcoholicBeverage); antes
+// «Alcoholic beverage, beer/wine…» se aprobaba como Cerveza/Vino porque la categoría USDA real
+// («Alcoholic Beverages») no coincidía con la excluida. Impacto: solo clasificaciones NUEVAS;
+// las filas ya aprobadas no se modifican (el upsert solo rellena nulos) y se listan con la
+// consulta de docs/AUDITORIA_RONDA2.md para revisión manual.
+export const CLASSIFIER_VERSION = 'glossary_v40';
 
 // ---------------- Índice de cabezas ----------------
 interface HeadHit {
@@ -296,6 +301,22 @@ export interface ClassifyInput {
   sourceCategory?: string;
 }
 
+/**
+ * ¿La descripción USDA es una bebida alcohólica? Se mira la CABEZA del nombre, no cualquier
+ * aparición de la palabra: «root beer», «ginger beer», «beer salami», «beer-battered fish» o
+ * «vinegar, red wine» no son bebidas alcohólicas. Las versiones sin alcohol no cuentan.
+ * Decisión de producto pendiente: mientras no se decida, el alcohol nunca se aprueba solo.
+ */
+export function isAlcoholicBeverage(description: string): boolean {
+  const d = stripParens((description ?? '').toLowerCase()).trim();
+  if (!d || /\b(non-?alcoholic|alcohol[- ]free|dealcoholized)\b/.test(d)) return false;
+  // Mezclas, extractos, vinagres y salsas no son la bebida («whiskey sour mix», «sherry vinegar»).
+  if (/\b(mix|extract|vinegar|sauce|flavou?r(ed|ing)?|seasoning|cooking)\b/.test(d)) return false;
+  if (/^alcoholic beverages?\b/.test(d)) return true;
+  if (/^(beer|wine|sake|champagne|liqueur|hard cider|cider, hard|malt liquor)(?![-\w])/.test(d)) return true;
+  return /\b\d{2,3} proof\b/.test(d);
+}
+
 export function classifyUsda(input: ClassifyInput): Classification {
   const description = (input.description ?? '').trim();
   if (!description) return reject('descripcion_vacia', description);
@@ -307,6 +328,7 @@ export function classifyUsda(input: ClassifyInput): Classification {
   if (input.sourceCategory && REJECT_SOURCE_CATEGORIES.has(input.sourceCategory.trim().toLowerCase())) {
     return reject(`categoria_excluida:${input.sourceCategory}`, description);
   }
+  if (isAlcoholicBeverage(description)) return reject('bebida_alcoholica', description);
   // Ingredientes / productos de panadería cuyo nombre contiene una palabra de plato
   // (taco, dinner, hamburger, sandwich, meal, dressing). Lista cerrada y justificada.
   const isDishException = DISH_INGREDIENT_EXCEPTIONS.some((e) => e.re.test(lowerForDish));

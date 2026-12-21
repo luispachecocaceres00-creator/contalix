@@ -1527,6 +1527,7 @@ export const HEADS: HeadDef[] = [
   H({ keys: keys('corn chips'), es: 'Chips de maíz', g: 'm', n: 'p', cat: 'dulces_snacks', sub: 'snacks salados', defaultState: 'as_sold' }),
   H({ keys: keys('pork rinds'), es: 'Chicharrones', g: 'm', n: 'p', cat: 'dulces_snacks', sub: 'snacks salados', defaultState: 'as_sold', syn: ['cortezas de cerdo'] }),
   H({ keys: keys('fish roe', 'roe, fish'), es: 'Huevas de pescado', g: 'f', n: 'p', cat: 'pescados_mariscos', sub: 'huevas', defaultState: 'as_sold' }),
+  H({ keys: keys('seeds, poppy seed'), es: 'Semillas de amapola', g: 'f', n: 'p', cat: 'frutos_secos_semillas', sub: 'semillas', defaultState: 'raw', syn: ['amapola', 'semillas de adormidera'] }),
   H({ keys: keys('caviar'), es: 'Caviar', g: 'm', n: 's', cat: 'pescados_mariscos', sub: 'huevas', defaultState: 'as_sold' }),
   H({ keys: keys('salmon roe'), es: 'Huevas de salmón', g: 'f', n: 'p', cat: 'pescados_mariscos', sub: 'huevas', defaultState: 'as_sold' }),
   H({ keys: keys('cod roe'), es: 'Huevas de bacalao', g: 'f', n: 'p', cat: 'pescados_mariscos', sub: 'huevas', defaultState: 'as_sold' }),
@@ -3021,7 +3022,9 @@ export const MODS: Record<string, ModDef> = {
   'dry or hard': N('seco o duro'), 'excluding seeds': N('sin semillas'), 'full-fat': N('entero, con toda su grasa'),
   'large or small curd': N('de cuajada grande o pequeña'), 'lite': N('ligero'),
   'with added fiber': N('con fibra agregada'), 'with added nonfat milk solids': N('con sólidos lácteos descremados agregados'),
-  'without added vitamin d': N('sin vitamina D agregada'), 'artificial flavor': N('con sabor artificial'),
+  'without added vitamin d': N('sin vitamina D agregada'),
+  'without added vitamin a and vitamin d': N('sin vitaminas A y D agregadas'),
+  'black and red': N('negro y rojo'), 'artificial flavor': N('con sabor artificial'),
   'chocolate covered': N('cubierto de chocolate'), 'chocolate-coated': N('recubierto de chocolate'),
   'chocolate with frosting': N('con chocolate y cobertura'), 'citrus flavor': N('sabor cítrico'),
   'citrus': N('cítrico'), 'blend': N('mezcla'), 'chunk style': N('estilo trozos'),
@@ -3681,7 +3684,7 @@ export const MODS: Record<string, ModDef> = {
 export const REJECT_SOURCE_CATEGORIES = new Set([
   'baby foods', 'fast foods', 'meals, entrees, and side dishes', 'restaurant foods',
   'soups, sauces, and gravies', 'snacks', 'sweets', 'american indian/alaska native foods',
-  'breakfast cereals', 'beverages, alcoholic',
+  'breakfast cereals', 'beverages, alcoholic', 'alcoholic beverages',
 ]);
 
 // Patrones que delatan recetas / platos / productos compuestos.

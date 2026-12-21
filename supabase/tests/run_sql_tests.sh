@@ -12,4 +12,5 @@ case "$DATABASE_URL" in *supabase.co*|*pooler.supabase.com*) echo "Rechazado: pa
 cd "$(dirname "$0")"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f catalog_tests.sql
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f catalog_fix_tests.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f catalog_ronda2_tests.sql
 ./concurrency_test.sh

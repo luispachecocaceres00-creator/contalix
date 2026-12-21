@@ -42,3 +42,10 @@ test('todos los imports relativos de funciones y _shared resuelven a un archivo 
   }
   assert.deepEqual(broken, []);
 });
+
+test('ninguna función Edge devuelve err.message al cliente', () => {
+  for (const fn of ['buscar-alimentos', 'detalle-alimento', 'importar-usda', 'importar-openfoodfacts']) {
+    const src = read(`${fn}/index.ts`);
+    assert.ok(!/error:\s*(?:\n\s*)?(?:error|err) instanceof Error\s*\n?\s*\?\s*(?:error|err)\.message/.test(src), `${fn} expone el mensaje interno`);
+  }
+});

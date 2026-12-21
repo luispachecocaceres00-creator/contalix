@@ -179,3 +179,18 @@ test('detalle no devuelto por USDA: cuenta como error transitorio, el rechazo se
   assert.equal(r.errors, 2); assert.equal(db.foods.size, 0);
   assert.equal(db.log.get('101')!.reevaluation_attempts, 1); assert.equal(db.log.get('101')!.outcome, 'rejected');
 });
+
+
+// Ronda 2: la reevaluación nunca aprueba alcohol ni «promueve» algo que el clasificador rechaza.
+test('reevaluación: una bebida alcohólica rechazada sigue rechazada (fase A y B) y no se promueve', async () => {
+  const db = new ReevalDb();
+  db.log.set('201', rej('201', 'Alcoholic beverage, beer, regular, all', 'categoria_excluida:Alcoholic Beverages', 'Alcoholic Beverages'));
+  db.log.set('202', rej('202', 'Beverages, carbonated, root beer', 'categoria_excluida:Alcoholic Beverages', 'Beverages'));
+  const a = await run(db);
+  assert.equal(a.eligible, 1, 'solo la root beer (no alcohólica) pasa a elegible');
+  assert.equal(db.log.get('201')!.reevaluation_result, 'still_rejected');
+  const u = { requests: 0, async getFoods(ids: number[]) { this.requests++; return ids.map((i) => detailOf(i, i === 201 ? 'Alcoholic beverage, beer, regular, all' : 'Beverages, carbonated, root beer', i === 201 ? 'Alcoholic Beverages' : 'Beverages')); } };
+  db.log.get('201')!.reevaluation_result = 'eligible'; // forzado: incluso así no debe promoverse
+  await run(db, { fetchDetails: true }, u);
+  assert.ok(![...db.foods.values()].some((f: any) => String(f.original_name).startsWith('Alcoholic')), 'el alcohol no entró al catálogo');
+});

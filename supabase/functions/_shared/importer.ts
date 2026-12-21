@@ -5,7 +5,7 @@
 import { DATASETS, mapUsdaFood, canonicalFoodCategory } from './mapper.ts';
 import type { UsdaFoodDetail } from './mapper.ts';
 import { RateLimitError, UsdaApiError } from './usda_client.ts';
-import { classifyUsda, CLASSIFIER_VERSION } from './classify.ts';
+import { classifyUsda, CLASSIFIER_VERSION, isAlcoholicBeverage } from './classify.ts';
 import { classifyRecordError, clampMaxAttempts } from './retry.ts';
 import type { ErrorKind } from './retry.ts';
 import { checkQuality } from './quality.ts';
@@ -153,11 +153,22 @@ export async function runUsdaStep(
     status: 'running', dataset: req.dataset, nextPage: null, stats: {}, requests: 0,
   };
 
+  let leaseHeld = false;
   if (!req.dryRun) {
     const ok = await db.acquireLease(jobKey, ds.dataset, Math.ceil(budget / 1000) + 60);
     if (!ok) return { ...result, status: 'busy' };
+    leaseHeld = true;
   }
+  // Libera la lease SIN tocar estado ni cursor. Mejor esfuerzo: si falla, la lease caduca sola.
+  const releaseLease = async () => {
+    if (!leaseHeld) return;
+    leaseHeld = false;
+    try { await db.saveJob(jobKey, { lease_until: null }); }
+    catch (e) { console.error('No se pudo liberar la lease (caducará sola):', e instanceof Error ? e.message : String(e)); }
+  };
 
+  // Toda salida posterior (completed anticipado, excepción, éxito) libera la lease.
+  const runBody = async (): Promise<StepResult> => {
   const job = await db.getJob(jobKey);
   if (job?.status === 'completed' && !req.restart) {
     return { ...result, status: 'completed', stats: job.stats ?? {} };
@@ -184,6 +195,7 @@ export async function runUsdaStep(
         cursor: { page, lastRequestAt }, stats, last_error: extra.err ?? null, lease_until: null,
         finished_at: status === 'completed' ? new Date(now()).toISOString() : null,
       });
+      leaseHeld = false; // saveJob ya dejó lease_until en null
     }
     return result;
   };
@@ -301,6 +313,13 @@ export async function runUsdaStep(
     const fatal = !(e instanceof UsdaApiError) || e.status === 401 || e.status === 403;
     return await finish('failed', { error: msg, err: msg, ...(fatal ? {} : {}) });
   }
+  };
+
+  try {
+    return await runBody();
+  } finally {
+    await releaseLease();
+  }
 }
 
 function logEntry(
@@ -338,11 +357,20 @@ const NON_EVERYDAY_PATTERNS = [
   // El catálogo incluye alimentos procesados, carnes de caza, grasas culinarias
   // y productos de legumbres. Solo se apartan bebidas alcohólicas, suplementos
   // y registros que no representan una parte comestible (carcasa).
-  /\balcoholic beverages?\b/i, /\bwine, table\b/i, /\bbeer\b/i,
-  /\b(liqueur|proof|hard cider|malt liquor)\b/i,
-  /\bcarcass\b/i,
+    /\bcarcass\b/i,
   /\b(nutritional supplement|meal replacement|ensure( plus)?|boost nutritional drink|slimfast|muscle milk|whey protein powder|protein powder|protein supplement|nutritional shake)\b/i,
 ];
+export type CandidateVerdict = { ok: true } | { ok: false; reason: string };
+
+/** Igual que isEverydayCatalogCandidate pero devuelve el MOTIVO, para trazar las omisiones. */
+export function catalogCandidateVerdict(row: Record<string, any>): CandidateVerdict {
+  const original = String(row.original_name ?? '');
+  if (isAlcoholicBeverage(original)) return { ok: false, reason: 'bebida_alcoholica' };
+  const hit = NON_EVERYDAY_PATTERNS.find((pattern) => pattern.test(original));
+  if (hit) return { ok: false, reason: `patron_excluido:${hit.source.slice(0, 40)}` };
+  return isEverydayCatalogCandidate(row) ? { ok: true } : { ok: false, reason: 'categoria_fuera_de_prioridad' };
+}
+
 function isEverydayCatalogCandidate(row: Record<string, any>): boolean {
   const category = String(row.category ?? '').toLowerCase();
   const original = String(row.original_name ?? '');
@@ -411,6 +439,10 @@ export interface ReclassifyResult {
   projectedPromotions: number;
   stillPending: number;
   skippedNotPriority: number;
+  /** Motivo → cantidad de filas omitidas (siguen en pending_review, sin modificar). */
+  skippedReasons?: Record<string, number>;
+  /** Hasta 50 ids de muestra de las filas omitidas. */
+  skippedIds?: string[];
   lastId: string | null;
   done: boolean;
 }
@@ -427,8 +459,18 @@ export async function runReclassify(
   const diagnostics: Array<{ id: string; unknown_terms: string[]; translation_method: string; translation_confidence: number }> = [];
   let stillPending = 0;
   let skippedNotPriority = 0;
+  const skippedReasons: Record<string, number> = {};
+  const skippedIds: string[] = [];
   for (const r of rows) {
-    if (!isEverydayCatalogCandidate(r)) { skippedNotPriority++; continue; }
+    // Omitido por prioridad NO es descartado: la fila queda intacta en pending_review y se
+    // informa aquí el motivo (y hasta 50 ids de muestra) para que no desaparezca en silencio.
+    const verdict = catalogCandidateVerdict(r);
+    if (!verdict.ok) {
+      skippedNotPriority++;
+      skippedReasons[verdict.reason] = (skippedReasons[verdict.reason] ?? 0) + 1;
+      if (skippedIds.length < 50) skippedIds.push(String(r.id));
+      continue;
+    }
     const cls = classifyUsda({ description: r.original_name, sourceCategory: r.source_category ?? undefined });
     const micros = r.micronutrients ?? {};
     const q = checkQuality({
@@ -480,7 +522,7 @@ export async function runReclassify(
   }
   if (!dryRun && diagnostics.length) await db.updatePendingDiagnostics(diagnostics);
   return {
-    dryRun, examined: rows.length, promoted, projectedPromotions, stillPending, skippedNotPriority,
+    dryRun, examined: rows.length, promoted, projectedPromotions, stillPending, skippedNotPriority, skippedReasons, skippedIds,
     lastId: rows.length ? String(rows[rows.length - 1].id) : null, done: rows.length < limit,
   };
 }
@@ -496,6 +538,7 @@ export interface ReclassifyAllResult {
   status: 'completed' | 'running';
   examined: number; promoted: number; projectedPromotions: number;
   stillPending: number; skippedNotPriority: number;
+  skippedReasons: Record<string, number>; skippedIds: string[];
   lastId: string | null; done: boolean; batches: number;
 }
 
@@ -509,7 +552,7 @@ export async function runReclassifyAll(
   let afterId: string | null = req.afterId ?? null;
   const total: ReclassifyAllResult = {
     dryRun, status: 'running', examined: 0, promoted: 0, projectedPromotions: 0,
-    stillPending: 0, skippedNotPriority: 0, lastId: afterId, done: false, batches: 0,
+    stillPending: 0, skippedNotPriority: 0, skippedReasons: {}, skippedIds: [], lastId: afterId, done: false, batches: 0,
   };
   for (let batch = 0; batch < maxBatches; batch++) {
     const previousId = afterId;
@@ -524,6 +567,8 @@ export async function runReclassifyAll(
     total.examined += r.examined; total.promoted += r.promoted;
     total.projectedPromotions += r.projectedPromotions;
     total.stillPending += r.stillPending; total.skippedNotPriority += r.skippedNotPriority;
+    for (const [k, v] of Object.entries(r.skippedReasons ?? {})) total.skippedReasons[k] = (total.skippedReasons[k] ?? 0) + v;
+    for (const id of r.skippedIds ?? []) if (total.skippedIds.length < 50) total.skippedIds.push(id);
     total.lastId = r.lastId ?? previousId;
     total.done = r.done;
     if (r.done || !r.lastId || r.examined === 0) break;

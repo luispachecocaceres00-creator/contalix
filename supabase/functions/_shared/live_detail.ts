@@ -119,3 +119,17 @@ export function buildLiveOffDetail(product: Record<string, unknown>, barcode: st
     },
   };
 }
+
+/**
+ * Un FDC ID puede aparecer en varias filas del catálogo: las semillas curadas lo usan como
+ * referencia «proxy» (p. ej. varias legumbres comparten 172420). Solo se devuelve una fila si la
+ * correspondencia es inequívoca; si no, null → se consulta USDA en vivo en vez de devolver una
+ * fila arbitraria que podría ser otro alimento.
+ */
+export function pickCatalogRowForFdc(rows: Array<Record<string, unknown>>, fdcId: number): Record<string, unknown> | null {
+  if (rows.length === 0) return null;
+  if (rows.length === 1) return rows[0];
+  const exact = rows.filter((r) =>
+    String(r.source_dataset ?? '').startsWith('usda_') && String(r.source_id ?? '') === String(fdcId));
+  return exact.length === 1 ? exact[0] : null;
+}

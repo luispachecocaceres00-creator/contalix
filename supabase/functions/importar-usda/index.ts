@@ -155,6 +155,8 @@ Deno.serve(async (req: Request) => {
       let projectedPromotions = 0;
       let stillPending = 0;
       let skippedNotPriority = 0;
+      const skippedReasons: Record<string, number> = {};
+      const skippedIds: string[] = [];
       let lastId: string | null = afterId;
       let done = false;
 
@@ -171,6 +173,8 @@ Deno.serve(async (req: Request) => {
         projectedPromotions += result.projectedPromotions;
         stillPending += result.stillPending;
         skippedNotPriority += result.skippedNotPriority;
+        for (const [k, v] of Object.entries(result.skippedReasons ?? {})) skippedReasons[k] = (skippedReasons[k] ?? 0) + v;
+        for (const id of result.skippedIds ?? []) if (skippedIds.length < 50) skippedIds.push(id);
         lastId = result.lastId ?? lastId;
         done = result.done;
         if (done || !result.lastId || result.examined === 0) break;
@@ -179,7 +183,7 @@ Deno.serve(async (req: Request) => {
       return Response.json({
         success: true, status: done ? 'completed' : 'running',
         dryRun: body.dryRun === true,
-        examined, promoted, projectedPromotions, stillPending, skippedNotPriority, lastId, done,
+        examined, promoted, projectedPromotions, stillPending, skippedNotPriority, skippedReasons, skippedIds, lastId, done,
       }, { headers: corsHeaders });
     }
 

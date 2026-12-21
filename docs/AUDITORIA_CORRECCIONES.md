@@ -33,7 +33,4 @@ Nombres primarios chilenos (palta, frutilla, arvejas, maní, porotos); el térmi
 - No hay `config.toml` en el repo: `verify_jwt` de cada función no se pudo verificar.
 
 ## Pendiente / no corregido
-- Lease no liberada en retorno temprano `completed` (P8).
-- `\bbeer\b` excluye root beer en reclassify; `skippedNotPriority` silencioso.
-- `fdc_id` ambiguo en filas semilla (comparten FDC 172420).
-- `translator.ts`, `taxonomy.ts`, `dedup.ts` son código sin uso (no se borraron).
+Ver `docs/AUDITORIA_RONDA2.md` (la ronda 2 resolvió lease, root beer/alcohol, skippedNotPriority y fdc_id).

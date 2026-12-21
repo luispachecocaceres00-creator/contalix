@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { buildLiveOffDetail, buildLiveUsdaDetail } from '../_shared/live_detail.ts';
+import { buildLiveOffDetail, buildLiveUsdaDetail, pickCatalogRowForFdc } from '../_shared/live_detail.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -131,12 +131,14 @@ Deno.serve(async (req) => {
     }
 
     if (fdcId && fdcId > 0) {
-      const { data } = await supabase
+      // Varias filas pueden compartir fdc_id (semillas curadas «proxy»): solo se devuelve una
+      // coincidencia inequívoca; en caso contrario se consulta USDA en vivo.
+      const { data: fdcRows } = await supabase
         .from('foods')
         .select('*')
         .eq('fdc_id', fdcId)
-        .limit(1)
-        .maybeSingle();
+        .limit(5);
+      const data = pickCatalogRowForFdc((fdcRows ?? []) as Array<Record<string, unknown>>, fdcId);
 
       if (data) {
         return new Response(
