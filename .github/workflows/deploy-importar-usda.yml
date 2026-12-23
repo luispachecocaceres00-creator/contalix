@@ -60,4 +60,4 @@ jobs:
       - name: Desplegar (mantiene verify_jwt desactivado, igual que en producción)
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase functions deploy importar-usda --project-ref "$PROJECT_REF" --no-verify-jwt
+        run: supabase functions deploy importar-usda --project-ref "$PROJECT_REF" --no-verify-jwt --yes
