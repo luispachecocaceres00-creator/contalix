@@ -28,7 +28,19 @@ export interface Classification {
   unknownTerms: string[];
 }
 
-export const CLASSIFIER_VERSION = 'glossary_v38';
+// v39: detección de platos más precisa (ver DISH_INGREDIENT_EXCEPTIONS y la
+// evaluación sin paréntesis). Impacto en datos existentes: ninguno por sí
+// mismo. Las filas aprobadas no se vuelven a clasificar (el upsert solo
+// completa nulos); los pendientes toman la nueva versión al reclasificarse y
+// los rechazados registrados con otra versión pueden reevaluarse
+// (acción `reevaluate_rejected`). Las exclusiones por categoría USDA NO
+// cambian: son decisiones de producto pendientes (docs/AUDITORIA_CORRECCIONES.md).
+// v40: las bebidas alcohólicas nunca se aprueban automáticamente (isAlcoholicBeverage); antes
+// «Alcoholic beverage, beer/wine…» se aprobaba como Cerveza/Vino porque la categoría USDA real
+// («Alcoholic Beverages») no coincidía con la excluida. Impacto: solo clasificaciones NUEVAS;
+// las filas ya aprobadas no se modifican (el upsert solo rellena nulos) y se listan con la
+// consulta de docs/AUDITORIA_RONDA2.md para revisión manual.
+export const CLASSIFIER_VERSION = 'glossary_v40';
 
 // ---------------- Índice de cabezas ----------------
 interface HeadHit {
@@ -136,7 +148,9 @@ function findHead(segs: string[]): HeadHit | undefined {
   ]);
   if (segs.length > 1 && genericPrefixes.has(stripParens(segs[0]).toLowerCase())) {
     const specific = findHead(splitLeadingHead(segs.slice(1)));
-    if (specific) return { ...specific, consumed: specific.consumed + 1 };
+    // Una familia («Cookies, sandwich…») nunca introduce un plato preparado: «sandwich»
+    // describe el tipo de galleta, no un sándwich. Sin esta guarda se aprobaba como plato.
+    if (specific && specific.head.cat !== 'comidas_preparadas') return { ...specific, consumed: specific.consumed + 1 };
   }
 
 
@@ -186,6 +200,8 @@ function findHead(segs: string[]): HeadHit | undefined {
 
 // ---------------- Morfología ----------------
 const PREPOSITIONS = new Set(['a', 'al', 'de', 'del', 'en', 'con', 'sin', 'para', 'por', 'solo', 'light']);
+// «tipo», «estilo»… son sustantivos: flexionarlos daba «tipa shoyu», «estila suave».
+const NOUN_HEADS = new Set(['tipo', 'estilo', 'modelo', 'grado', 'sabor', 'calidad', 'color', 'forma', 'clase']);
 const ADJ_E = /e$/;
 const ADJ_L = new Set(['integral', 'natural', 'general', 'central']);
 
@@ -202,8 +218,22 @@ export function inflectPhrase(phrase: string, g: Gender, n: Num): string {
   if (!m) return phrase;
   const first = m[1];
   if (PREPOSITIONS.has(first.toLowerCase())) return phrase;
+  // Sustantivos que encabezan la frase («tipo shoyu», «estilo suave»): no son adjetivos.
+  if (NOUN_HEADS.has(first.toLowerCase())) return phrase;
   return inflectWord(first, g, n) + m[2];
 }
+
+/** «cruda cruda» → «cruda»: una palabra repetida de forma consecutiva nunca es intencionada. */
+export function collapseRepeatedWords(s: string): string {
+  // Solo palabras de estado/adjetivo: «Cara Cara» o «camu camu» son nombres legítimos y no se tocan.
+  return s.replace(/(^|[\s(,])([\p{L}]{3,})(\s+)\2(?=[\s),.]|$)/giu, (m, pre, w) =>
+    REPEATABLE_STATE_WORDS.has(w.toLowerCase()) ? pre + w : m);
+}
+const REPEATABLE_STATE_WORDS = new Set([
+  'cruda', 'crudo', 'crudas', 'crudos', 'cocida', 'cocido', 'cocidas', 'cocidos', 'seca', 'seco', 'secas', 'secos',
+  'fresca', 'fresco', 'frescas', 'frescos', 'natural', 'naturales', 'integral', 'integrales', 'enlatada', 'enlatado',
+  'congelada', 'congelado', 'hervida', 'hervido', 'asada', 'asado', 'frita', 'frito', 'rojo', 'rojos', 'roja', 'rojas',
+]);
 
 const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
@@ -254,22 +284,58 @@ function pending(reason: string, description: string, unknown: string[]): Classi
   return { ...reject(reason, description), status: 'pending_review', unknownTerms: unknown, confidence: 0.3 };
 }
 
+/**
+ * Excepciones a DISH_PATTERNS. Cada una describe un producto que NO es un plato
+ * preparado aunque contenga una palabra «de plato». Añadir aquí solo con prueba.
+ */
+export const DISH_INGREDIENT_EXCEPTIONS: Array<{ re: RegExp; why: string }> = [
+  { re: /\btaco shells?\b/, why: 'cascarón de taco: producto de panadería, no un plato' },
+  { re: /^rolls?, (dinner|hamburger|hot dog|hamburger or hot dog)\b/, why: 'panecillo (dinner/hamburger/hot dog rolls): panadería' },
+  { re: /^cookies?, [^,]*\bsandwich\b/, why: 'galleta tipo sándwich: es una galleta' },
+  { re: /^seeds?, [a-z ]*\bmeal\b/, why: '«meal» = harina/torta de semillas, no una comida' },
+  { re: /^salad dressings?\b/, why: 'aderezo: condimento (mayonesa y mostaza ya se aprueban)' },
+];
+
 export interface ClassifyInput {
   description: string;
   sourceCategory?: string;
+}
+
+/**
+ * ¿La descripción USDA es una bebida alcohólica? Se mira la CABEZA del nombre, no cualquier
+ * aparición de la palabra: «root beer», «ginger beer», «beer salami», «beer-battered fish» o
+ * «vinegar, red wine» no son bebidas alcohólicas. Las versiones sin alcohol no cuentan.
+ * Decisión de producto pendiente: mientras no se decida, el alcohol nunca se aprueba solo.
+ */
+export function isAlcoholicBeverage(description: string): boolean {
+  const d = stripParens((description ?? '').toLowerCase()).trim();
+  if (!d || /\b(non-?alcoholic|alcohol[- ]free|dealcoholized)\b/.test(d)) return false;
+  // Mezclas, extractos, vinagres y salsas no son la bebida («whiskey sour mix», «sherry vinegar»).
+  if (/\b(mix|extract|vinegar|sauce|flavou?r(ed|ing)?|seasoning|cooking)\b/.test(d)) return false;
+  if (/^alcoholic beverages?\b/.test(d)) return true;
+  if (/^(beer|wine|sake|champagne|liqueur|hard cider|cider, hard|malt liquor)(?![-\w])/.test(d)) return true;
+  return /\b\d{2,3} proof\b/.test(d);
 }
 
 export function classifyUsda(input: ClassifyInput): Classification {
   const description = (input.description ?? '').trim();
   if (!description) return reject('descripcion_vacia', description);
   const lower = description.toLowerCase();
-  const lowerForDish = lower.replace(/salad or cooking/g, ' ');
+  // Los patrones de plato se evalúan SIN el contenido entre paréntesis: ahí USDA
+  // lista ejemplos o variantes («Crackers, saltines (includes oyster, soda, soup)»).
+  const lowerForDish = stripParens(lower.replace(/salad or cooking/g, ' '));
 
   if (input.sourceCategory && REJECT_SOURCE_CATEGORIES.has(input.sourceCategory.trim().toLowerCase())) {
     return reject(`categoria_excluida:${input.sourceCategory}`, description);
   }
-  for (const re of DISH_PATTERNS) {
-    if (re.test(lowerForDish)) return reject('receta_o_plato_preparado', description);
+  if (isAlcoholicBeverage(description)) return reject('bebida_alcoholica', description);
+  // Ingredientes / productos de panadería cuyo nombre contiene una palabra de plato
+  // (taco, dinner, hamburger, sandwich, meal, dressing). Lista cerrada y justificada.
+  const isDishException = DISH_INGREDIENT_EXCEPTIONS.some((e) => e.re.test(lowerForDish));
+  if (!isDishException) {
+    for (const re of DISH_PATTERNS) {
+      if (re.test(lowerForDish)) return reject('receta_o_plato_preparado', description);
+    }
   }
 
   const segs = splitLeadingHead(splitTop(lower));
@@ -426,7 +492,7 @@ export function classifyUsda(input: ClassifyInput): Classification {
     .filter((x) => x.trim().length > 0).join(', ').replace(/\s+/g, ' ').trim();
   if (partTexts.length === 0) nameEs = [nameParts.join(' '), stateWords.join(' ')].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
   if (parenItems.length) nameEs += ` (${parenItems.join(', ')})`;
-  nameEs = cap(nameEs);
+  nameEs = cap(collapseRepeatedWords(nameEs));
 
   const varietyFinal = varietyOut.length
     ? cap(varietyOut.join(' '))

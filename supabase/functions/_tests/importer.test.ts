@@ -75,6 +75,18 @@ class FakeDb implements ImportDb {
     return r;
   }
   async logEntries(e: LogEntry[]) { for (const x of e) this.log.set(x.source_id, x); }
+  failures = new Map<string, number>();
+  async updatePendingDiagnostics() { return; }
+  async listRejected() { return []; }
+  async markReevaluated() { return; }
+  async recordFailures(fs: any[], max: number) {
+    return fs.map((f) => {
+      const n = (this.failures.get(f.source_id) ?? 0) + 1; this.failures.set(f.source_id, n);
+      const outcome = f.error_kind === 'permanent' || n >= max ? 'quarantined' : 'error';
+      this.log.set(f.source_id, { source_dataset: f.source_dataset, source_id: f.source_id, original_name: f.original_name, outcome, reason: f.reason, unknown_terms: [], job_key: f.job_key } as any);
+      return { source_id: f.source_id, attempts: n, outcome } as any;
+    });
+  }
   async clearLog(_d: string, ids: string[]) { ids.forEach((i) => this.log.delete(i)); }
   async listPending() { return [...this.foods.values()].filter((f) => f.review_status === 'pending_review'); }
 }
@@ -215,7 +227,7 @@ test('reclasificación: promueve alimentos cotidianos comprendidos por el glosar
     review_status: 'pending_review', calories: 165, protein: 31, carbohydrates: 0, fat: 3.6, micronutrients: {},
   });
   const r = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
-  assert.equal(r.examined, 1); assert.equal(r.promoted, 1); assert.equal(r.skippedNotPriority, 0);
+  assert.equal(r.examined, 1); assert.equal(r.projectedPromotions, 1); assert.equal(r.skippedNotPriority, 0);
 });
 
 test('reclasificación: traduce variantes comunes de pavo con hueso retirado', async () => {
@@ -226,7 +238,7 @@ test('reclasificación: traduce variantes comunes de pavo con hueso retirado', a
     review_status: 'pending_review', calories: 221, protein: 27.4, carbohydrates: 0, fat: 12.41, micronutrients: {},
   });
   const r = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
-  assert.equal(r.promoted, 1);
+  assert.equal(r.projectedPromotions, 1);
   assert.equal(r.stillPending, 0);
 });
 
@@ -272,7 +284,7 @@ test('reclasificación: incluye maní y derivados aunque USDA los agrupe como le
   });
   const r = await runReclassify({ db }, { dataset: 'usda_sr_legacy', dryRun: true });
   assert.equal(r.examined, 3);
-  assert.equal(r.promoted, 3);
+  assert.equal(r.projectedPromotions, 3);
   assert.equal(r.skippedNotPriority, 0);
 });
 
@@ -519,7 +531,7 @@ test('reclasificación: incluye bebidas de soya, porotos verdes y legumbres seca
     if (one.stillPending) pendingNames.push(String(row.original_name));
   }
   assert.equal(r.examined, 29);
-  assert.equal(r.promoted, 29, JSON.stringify({ ...r, skippedNames, pendingNames }));
+  assert.equal(r.projectedPromotions, 29, JSON.stringify({ ...r, skippedNames, pendingNames }));
   assert.equal(r.skippedNotPriority, 0, JSON.stringify(skippedNames));
 });
 

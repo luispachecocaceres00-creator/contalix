@@ -3,7 +3,10 @@
 
 import { mapOffProduct, OFF_FIELDS } from './off.ts';
 import type { OffProduct } from './off.ts';
-import type { ImportDb, LogEntry, StepResult } from './importer.ts';
+import { readOnlyDb } from './importer.ts';
+import type { ImportDb, LogEntry, RecordFailure, StepResult } from './importer.ts';
+import { classifyRecordError, clampMaxAttempts } from './retry.ts';
+import { CLASSIFIER_VERSION } from './classify.ts';
 
 export interface OffPort { search(country: string, page: number, pageSize: number, categoryTag?: string): Promise<OffProduct[]> }
 
@@ -15,6 +18,7 @@ export interface OffRequest {
   maxItems?: number;     // tope total para no llenar la base
   restart?: boolean;
   dryRun?: boolean;
+  maxRecordAttempts?: number;    // reintentos por producto antes de la cuarentena (1–10, por defecto 3)
   minRequestIntervalMs?: number; // por defecto respeta el límite de búsqueda de OFF
 }
 
@@ -38,6 +42,8 @@ export function makeOffPort(fetchFn: (u: string, i?: RequestInit) => Promise<Res
 }
 
 export async function runOffStep(deps: { off: OffPort; db: ImportDb }, req: OffRequest): Promise<StepResult> {
+  const db: ImportDb = req.dryRun ? readOnlyDb(deps.db) : deps.db;
+  const maxAttempts = clampMaxAttempts(req.maxRecordAttempts);
   const country = (req.country ?? 'chile').toLowerCase().replace(/[^a-z-]/g, '').slice(0, 30) || 'chile';
   const categoryTag = req.categoryTag?.trim() || undefined;
   const jobKey = `off:${country}:${categoryTag ?? 'all'}`;
@@ -46,8 +52,20 @@ export async function runOffStep(deps: { off: OffPort; db: ImportDb }, req: OffR
   const maxItems = Math.min(Math.max(Number(req.maxItems) || 2000, 1), 20000);
   const result: StepResult = { status: 'running', dataset: jobKey, nextPage: null, stats: {}, requests: 0 };
 
-  if (!req.dryRun && !(await deps.db.acquireLease(jobKey, 'open_food_facts', 150))) return { ...result, status: 'busy' };
-  const job = await deps.db.getJob(jobKey);
+  let leaseHeld = false;
+  if (!req.dryRun) {
+    if (!(await db.acquireLease(jobKey, 'open_food_facts', 150))) return { ...result, status: 'busy' };
+    leaseHeld = true;
+  }
+  const releaseLease = async () => {
+    if (!leaseHeld) return;
+    leaseHeld = false;
+    try { await db.saveJob(jobKey, { lease_until: null }); }
+    catch (e) { console.error('No se pudo liberar la lease (caducará sola):', e instanceof Error ? e.message : String(e)); }
+  };
+  // Toda salida (completed anticipado, excepción, éxito) libera la lease.
+  const runBody = async (): Promise<StepResult> => {
+  const job = await db.getJob(jobKey);
   if (job?.status === 'completed' && !req.restart) return { ...result, status: 'completed', stats: job.stats };
   let page = req.restart ? 1 : (job?.cursor?.page ?? 1);
   const stats: Record<string, number> = req.restart ? {} : { ...(job?.stats ?? {}) };
@@ -57,13 +75,14 @@ export async function runOffStep(deps: { off: OffPort; db: ImportDb }, req: OffR
   const finish = async (status: StepResult['status'], error?: string, retry?: number) => {
     Object.assign(result, { status, stats, nextPage: status === 'completed' ? null : page, error, retryAfterSeconds: retry });
     if (!req.dryRun) {
-      await deps.db.saveJob(jobKey, {
+      await db.saveJob(jobKey, {
         status: status === 'running' ? 'paused' : status,
         cursor: { page, lastRequestAt },
         stats,
         last_error: error ?? null, lease_until: null,
         finished_at: status === 'completed' ? new Date().toISOString() : null,
       });
+      leaseHeld = false;
     }
     return result;
   };
@@ -82,9 +101,9 @@ export async function runOffStep(deps: { off: OffPort; db: ImportDb }, req: OffR
       add('listed', products.length);
       const rows: Record<string, unknown>[] = [];
       const logs: LogEntry[] = [];
-      let rErrors: Array<{ source_id: string; error: string }> = [];
+      const failures: RecordFailure[] = [];
       const sourceIds = products.map((p) => String(p.code ?? '')).filter(Boolean);
-      const existing = await deps.db.existingStatuses('open_food_facts', sourceIds);
+      const existing = await db.existingStatuses('open_food_facts', sourceIds);
       add('already_present', Object.keys(existing).length);
       for (const p of products) {
         const sid = String(p.code ?? '');
@@ -103,25 +122,29 @@ export async function runOffStep(deps: { off: OffPort; db: ImportDb }, req: OffR
       }
       if (!req.dryRun) {
         if (rows.length) {
-          const r = await deps.db.upsertFoods(rows);
+          const r = await db.upsertFoods(rows);
           add('inserted_approved', r.inserted_approved); add('inserted_pending', r.inserted_pending);
           add('inserted_duplicate', r.inserted_duplicate); add('filled', r.filled); add('unchanged', r.unchanged);
           add('errors', r.errors.length);
-          rErrors = r.errors;
           for (const e of r.errors) {
-            logs.push({
-              source_dataset: 'open_food_facts',
-              source_id: e.source_id,
-              original_name: null,
-              outcome: 'error',
-              reason: e.error.slice(0, 300),
-              unknown_terms: [],
-              job_key: jobKey,
+            failures.push({
+              source_dataset: 'open_food_facts', source_id: String(e.source_id), original_name: null,
+              reason: e.error.slice(0, 300), error_kind: classifyRecordError(e.error), job_key: jobKey,
+              classifier_version: CLASSIFIER_VERSION,
             });
           }
         }
-        if (logs.length) await deps.db.logEntries(logs);
-        if (rErrors.length > 0) return await finish('running', `${rErrors.length} producto(s) requieren reintento; el cursor no avanzó.`);
+        if (logs.length) await db.logEntries(logs);
+        // Fallo por producto: contador persistente; al límite → cuarentena con traza (nunca se
+        // descarta en silencio). Solo avanza la página si todo fallo quedó aislado en cuarentena.
+        if (failures.length) {
+          const outcomes = await db.recordFailures(failures, maxAttempts);
+          const quarantined = outcomes.filter((o) => o.outcome === 'quarantined').length;
+          add('quarantined', quarantined);
+          if (quarantined < failures.length) {
+            return await finish('running', `${failures.length - quarantined} producto(s) requieren reintento; el cursor no avanzó.`);
+          }
+        }
       }
       page++;
       if (products.length < pageSize) return await finish('completed');
@@ -130,5 +153,12 @@ export async function runOffStep(deps: { off: OffPort; db: ImportDb }, req: OffR
   } catch (e: any) {
     if (e?.rateLimited) return await finish('rate_limited', e.message, 120);
     return await finish('failed', e instanceof Error ? e.message : String(e));
+  }
+  };
+
+  try {
+    return await runBody();
+  } finally {
+    await releaseLease();
   }
 }

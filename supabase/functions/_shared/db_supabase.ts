@@ -96,10 +96,12 @@ export function makeDb(supabase: any): ImportDb {
       must(error, 'existingStatuses');
       for (const r of data ?? []) out[r.source_id] = r.review_status;
       // Los ya rechazados (platos, datos imposibles) tampoco se vuelven a descargar.
-      const { data: rej, error: e2 } = await supabase.from('food_import_log').select('source_id')
-        .eq('source_dataset', dataset).eq('outcome', 'rejected').in('source_id', sourceIds);
+      // Rechazados y en cuarentena tampoco se vuelven a procesar (los de cuarentena
+      // se reencolan explícitamente con import_log_requeue).
+      const { data: rej, error: e2 } = await supabase.from('food_import_log').select('source_id,outcome')
+        .eq('source_dataset', dataset).in('outcome', ['rejected', 'quarantined']).in('source_id', sourceIds);
       must(e2, 'existingStatuses(log)');
-      for (const r of rej ?? []) if (!(r.source_id in out)) out[r.source_id] = 'rejected';
+      for (const r of rej ?? []) if (!(r.source_id in out)) out[r.source_id] = r.outcome;
       return out;
     },
     async upsertFoods(rows) {
@@ -114,6 +116,14 @@ export function makeDb(supabase: any): ImportDb {
         .upsert(entries.map((e) => ({ ...e, updated_at: new Date().toISOString() })), { onConflict: 'source_dataset,source_id' });
       must(error, 'logEntries');
     },
+    async recordFailures(failures, maxAttempts) {
+      if (failures.length === 0) return [];
+      const { data, error } = await supabase.rpc('import_log_record_failures', {
+        p_rows: failures, p_max_attempts: maxAttempts,
+      });
+      must(error, 'import_log_record_failures');
+      return Array.isArray(data) ? data : [];
+    },
     async clearLog(dataset, sourceIds) {
       if (sourceIds.length === 0) return;
       const { error } = await supabase.from('food_import_log').delete().eq('source_dataset', dataset).in('source_id', sourceIds);
@@ -125,6 +135,29 @@ export function makeDb(supabase: any): ImportDb {
         p_rows: rows,
       });
       must(error, 'updatePendingDiagnostics');
+    },
+    async listRejected(dataset, filter, afterId, limit) {
+      let q = supabase.from('food_import_log')
+        .select('source_id,original_name,reason,source_category,classifier_version')
+        .eq('source_dataset', dataset).eq('outcome', 'rejected')
+        .lt('reevaluation_attempts', filter.maxAttempts);
+      // Fase B: elegibles, intentos interrumpidos y errores transitorios (los permanentes no se reintentan).
+      if (filter.onlyEligible) q = q.in('reevaluation_result', ['eligible', 'promotion_attempt', 'error_transient']);
+      else q = q.or(`reevaluation_version.is.null,reevaluation_version.neq.${filter.notReevaluatedWith}`);
+      if (filter.reasonPrefix) {
+        const escaped = filter.reasonPrefix.replace(/([\\%_])/g, '\\$1');
+        q = q.like('reason', `${escaped}%`);
+      }
+      q = q.order('source_id', { ascending: true }).limit(limit);
+      if (afterId) q = q.gt('source_id', afterId);
+      const { data, error } = await q;
+      must(error, 'listRejected');
+      return data ?? [];
+    },
+    async markReevaluated(rows) {
+      if (rows.length === 0) return;
+      const { error } = await supabase.rpc('import_log_mark_reevaluated', { p_rows: rows });
+      must(error, 'import_log_mark_reevaluated');
     },
     async listPending(dataset, afterId, limit) {
       let q = supabase.from('foods')

@@ -320,10 +320,8 @@ Deno.serve(async (req) => {
 
     return new Response(
       JSON.stringify({
-        error:
-          err instanceof Error
-            ? err.message
-            : 'Error al buscar alimentos',
+        // El detalle del error queda solo en el log del servidor (console.error arriba).
+        error: 'Error al buscar alimentos',
       }),
       {
         status: 500,
