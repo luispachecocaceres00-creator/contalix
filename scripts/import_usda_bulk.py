@@ -30,6 +30,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from nutremio_catalog_core import (
     LocalCheckpointDB,
+    api_page_checkpoint,
     assess_quality,
     classify_food,
     extract_usda_nutrition,
@@ -296,6 +297,7 @@ def map_usda_record(food: dict[str, Any], dataset_slug: str) -> tuple[dict[str, 
         "quality_score": q_score,
         "quality_flags": q_flags,
         "translation_status": trans_status,
+        "review_status": "pending_review" if trans_status == "untranslated" or subcategory == "sin_clasificar" else "approved",
         "search_text": search_text,
         "external_refs": [
             {"source": source_label, "sourceId": str(fdc_id), "dataset": dataset_slug, "fdcId": fdc_id, "barcode": barcode}
@@ -315,7 +317,7 @@ def run_usda_import(
     dry_run: bool = False,
     output_jsonl: Path | None = None,
     discarded_log: Path | None = None,
-    rate_limit_delay: float = 0.25,
+    rate_limit_delay: float = 3.7,
 ) -> dict[str, Any]:
     supabase_url = os.environ.get("SUPABASE_URL", "")
     service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
@@ -325,6 +327,12 @@ def run_usda_import(
         raise RuntimeError("Faltan SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY para escribir en Supabase.")
     if mode == "api" and not usda_key:
         raise RuntimeError("Falta USDA_API_KEY para el modo API.")
+
+    if not dry_run:
+        existing_cnt = checkpoint_db.conn.execute("SELECT count(*) FROM seen_foods").fetchone()[0]
+        if existing_cnt == 0:
+            from nutremio_catalog_core import supabase_sync_existing_keys
+            supabase_sync_existing_keys(supabase_url, service_key, checkpoint_db)
 
     partition_key = f"{mode}:{input_path.name if input_path else 'api'}"
     cursor_pos, completed = checkpoint_db.get_cursor("usda", dataset, partition_key)
@@ -369,7 +377,17 @@ def run_usda_import(
                     out_fh.write(json.dumps(row, ensure_ascii=False) + "\n")
                 out_fh.flush()
             if not dry_run:
-                supabase_upsert_foods(supabase_url, service_key, batch)
+                try:
+                    supabase_upsert_foods(supabase_url, service_key, batch)
+                except Exception:
+                    # El RPC puede haber insertado parte del lote; el reintento es idempotente.
+                    # Quitamos las claves locales para no saltarnos filas que Supabase rechazó.
+                    for failed_row in batch:
+                        checkpoint_db.conn.execute(
+                            "DELETE FROM seen_foods WHERE id = ?", (failed_row["id"],)
+                        )
+                    checkpoint_db.conn.commit()
+                    raise
             stats["imported"] += len(batch)
             batch = []
         checkpoint_db.save_checkpoint(
@@ -424,10 +442,12 @@ def run_usda_import(
                     flush_batch(page - 1, True)
                     break
                 stats["pages_completed"] += 1
+                processed_this_page = 0
                 for food in foods:
                     if max_items is not None and stats["processed"] >= max_items:
                         break
                     stats["processed"] += 1
+                    processed_this_page += 1
                     try:
                         row, reason = map_usda_record(food, dataset)
                     except Exception as exc:
@@ -447,8 +467,14 @@ def run_usda_import(
                     stats["by_category"][row["category"]] += 1
                     stats["by_translation_status"][row["translation_status"]] += 1
                     batch.append(row)
-                is_last = len(foods) < api_page_size
-                flush_batch(page, is_last)
+                cursor_page, is_last, page_complete = api_page_checkpoint(
+                    page, len(foods), processed_this_page,
+                    len(foods) < api_page_size,
+                )
+                flush_batch(cursor_page, is_last)
+                if not page_complete:
+                    # Se reanuda esta misma página; las filas ya vistas se filtran por checkpoint.
+                    break
                 if is_last:
                     stats["exhausted"] = True
                     break

@@ -1,11 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import {
-  assessNutritionQuality,
-  extractOffNutrition,
-  extractUsdaNutrition,
-} from '../_shared/nutrients.ts';
-import { classifyFoodItem } from '../_shared/taxonomy.ts';
-import { translateAndNormalizeFood } from '../_shared/translator.ts';
+import { buildLiveOffDetail, buildLiveUsdaDetail, pickCatalogRowForFdc } from '../_shared/live_detail.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -70,7 +64,14 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const body = await req.json();
+    let body: Record<string, unknown> | null = null;
+    try { body = await req.json(); } catch { /* cuerpo inválido */ }
+    if (!body || typeof body !== 'object') {
+      return new Response(JSON.stringify({ error: 'Solicitud inválida' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
     const id = typeof body?.id === 'string' && body.id.trim() ? body.id.trim() : null;
     const fdcId = typeof body?.fdcId === 'number' && body.fdcId > 0 ? Math.trunc(body.fdcId) : null;
     const barcode = typeof body?.barcode === 'string' && body.barcode.trim() ? body.barcode.trim() : null;
@@ -113,88 +114,31 @@ Deno.serve(async (req) => {
 
       const offRes = await fetch(
         `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json`,
-        { headers: { 'User-Agent': 'NutremioApp/1.0' } },
+        { headers: { 'User-Agent': 'NutremioApp/1.0' }, signal: AbortSignal.timeout(8000) },
       );
       if (offRes.ok) {
         const offJson = await offRes.json() as { status?: number; product?: Record<string, unknown> };
         const product = offJson.product;
         if (offJson.status === 1 && product) {
-          const rawName = String(
-            product.product_name_es ?? product.product_name ?? product.generic_name_es ?? product.generic_name ?? '',
-          ).trim();
-          if (rawName) {
-            const brand = product.brands ? String(product.brands).split(',')[0].trim() : null;
-            const classification = classifyFoodItem({
-              description: rawName,
-              rawCategory: String(product.categories ?? ''),
-              categoriesTags: Array.isArray(product.categories_tags) ? product.categories_tags.map(String) : [],
-              isBranded: Boolean(brand),
+          const live = buildLiveOffDetail(product, barcode);
+          if (live) {
+            return new Response(JSON.stringify(live), {
+              headers: { ...corsHeaders, 'Content-Type': 'application/json' },
             });
-            const translation = translateAndNormalizeFood({
-              originalName: rawName,
-              brandName: brand,
-              category: classification.category,
-              isBranded: Boolean(brand),
-              sourceLanguageHint: product.product_name_es ? 'es' : String(product.lang ?? 'und'),
-            });
-            const nutrition = extractOffNutrition(
-              (product.nutriments as Record<string, unknown>) ?? {},
-            );
-            const quality = assessNutritionQuality(nutrition, 'openfoodfacts');
-            return new Response(
-              JSON.stringify({
-                id: `off-${barcode}`,
-                fdcId: null,
-                barcode,
-                dataset: 'openfoodfacts',
-                displayName: translation.nameEs,
-                originalName: rawName,
-                translationStatus: translation.translationStatus,
-                completenessScore: quality.completenessScore,
-                completenessLevel: quality.completenessLevel,
-                qualityScore: quality.qualityScore,
-                category: classification.category,
-                subcategory: classification.subcategory,
-                variety: translation.variety,
-                preparationState: translation.preparationState,
-                preparationLabel: translation.preparationLabel,
-                brandName: brand,
-                isBranded: Boolean(brand),
-                source: 'Open Food Facts',
-                sourceId: barcode,
-                sourceDescription: rawName,
-                referenceUnit: 'g',
-                referenceAmount: 100,
-                portions: [],
-                nutrition: {
-                  calories: nutrition.calories,
-                  protein: nutrition.protein,
-                  carbohydrates: nutrition.carbohydrates,
-                  fat: nutrition.fat,
-                  saturatedFat: nutrition.saturatedFat,
-                  monounsaturatedFat: nutrition.monounsaturatedFat,
-                  polyunsaturatedFat: nutrition.polyunsaturatedFat,
-                  fiber: nutrition.fiber,
-                  sugars: nutrition.sugars,
-                  cholesterol: nutrition.cholesterol,
-                  salt: nutrition.salt,
-                  ...nutrition.micronutrients,
-                },
-              }),
-              { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-            );
           }
         }
       }
     }
 
     if (fdcId && fdcId > 0) {
-      const { data } = await supabase
+      // Varias filas pueden compartir fdc_id (semillas curadas «proxy»): solo se devuelve una
+      // coincidencia inequívoca; en caso contrario se consulta USDA en vivo.
+      const { data: fdcRows } = await supabase
         .from('foods')
         .select('*')
         .eq('fdc_id', fdcId)
-        .limit(1)
-        .maybeSingle();
+        .limit(5);
+      const data = pickCatalogRowForFdc((fdcRows ?? []) as Array<Record<string, unknown>>, fdcId);
 
       if (data) {
         return new Response(
@@ -207,79 +151,13 @@ Deno.serve(async (req) => {
       if (usdaApiKey) {
         const res = await fetch(
           `https://api.nal.usda.gov/fdc/v1/food/${fdcId}?api_key=${encodeURIComponent(usdaApiKey)}`,
+          { signal: AbortSignal.timeout(8000) },
         );
         if (res.ok) {
           const detail = await res.json() as Record<string, unknown>;
-          const rawName = String(detail.description ?? '');
-          const dataType = String(detail.dataType ?? 'USDA FoodData Central');
-          const brand = detail.brandOwner ? String(detail.brandOwner) : detail.brandName ? String(detail.brandName) : null;
-          const isBranded = dataType.toLowerCase() === 'branded' || Boolean(brand);
-          const classification = classifyFoodItem({
-            description: rawName,
-            rawCategory: String((detail.foodCategory as Record<string, unknown> | undefined)?.description ?? detail.foodCategory ?? ''),
-            isBranded,
-            dataType,
+          return new Response(JSON.stringify(buildLiveUsdaDetail(detail, fdcId)), {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
           });
-          const translation = translateAndNormalizeFood({
-            originalName: rawName,
-            brandName: brand,
-            category: classification.category,
-            isBranded,
-            sourceLanguageHint: 'en',
-          });
-          const nutrition = extractUsdaNutrition(
-            Array.isArray(detail.foodNutrients) ? detail.foodNutrients : [],
-          );
-          const dataset = dataType.toLowerCase().includes('foundation')
-            ? 'foundation'
-            : dataType.toLowerCase().includes('legacy')
-            ? 'sr_legacy'
-            : dataType.toLowerCase().includes('fndds')
-            ? 'fndds'
-            : 'branded';
-          const quality = assessNutritionQuality(nutrition, dataset);
-
-          return new Response(
-            JSON.stringify({
-              id: `usda-${fdcId}`,
-              fdcId,
-              dataset,
-              displayName: translation.nameEs,
-              originalName: rawName,
-              translationStatus: translation.translationStatus,
-              completenessScore: quality.completenessScore,
-              completenessLevel: quality.completenessLevel,
-              qualityScore: quality.qualityScore,
-              category: classification.category,
-              subcategory: classification.subcategory,
-              variety: translation.variety,
-              preparationState: translation.preparationState,
-              preparationLabel: translation.preparationLabel,
-              brandName: brand,
-              isBranded,
-              source: `USDA FoodData Central (${dataType})`,
-              sourceId: String(fdcId),
-              sourceDescription: rawName,
-              referenceUnit: 'g',
-              referenceAmount: 100,
-              portions: [],
-              nutrition: {
-                calories: nutrition.calories,
-                protein: nutrition.protein,
-                carbohydrates: nutrition.carbohydrates,
-                fat: nutrition.fat,
-                saturatedFat: nutrition.saturatedFat,
-                monounsaturatedFat: nutrition.monounsaturatedFat,
-                polyunsaturatedFat: nutrition.polyunsaturatedFat,
-                fiber: nutrition.fiber,
-                sugars: nutrition.sugars,
-                cholesterol: nutrition.cholesterol,
-                salt: nutrition.salt,
-                ...nutrition.micronutrients,
-              },
-            }),
-            { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-          );
         }
       }
     }
@@ -289,8 +167,10 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (err) {
+    // Detalle solo en el log del servidor: al cliente nunca se le devuelve el mensaje interno.
+    console.error('detalle-alimento error:', err instanceof Error ? err.message : String(err));
     return new Response(
-      JSON.stringify({ error: err instanceof Error ? err.message : 'Error al obtener detalle' }),
+      JSON.stringify({ error: 'Error al obtener detalle' }),
       {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

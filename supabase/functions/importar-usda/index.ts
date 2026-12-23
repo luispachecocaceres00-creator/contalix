@@ -1,466 +1,208 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import {
-  type CatalogCandidate,
-  buildCatalogCandidate,
-  deduplicateBatch,
-} from '../_shared/dedup.ts';
-import {
-  assessNutritionQuality,
-  extractUsdaNutrition,
-} from '../_shared/nutrients.ts';
-import { classifyFoodItem } from '../_shared/taxonomy.ts';
-import { translateAndNormalizeFood } from '../_shared/translator.ts';
+import { makeDb } from '../_shared/db_supabase.ts';
+import { runReclassify, runReclassifyAll, runUsdaStep } from '../_shared/importer.ts';
+import { runReevaluateRejected } from '../_shared/reevaluate.ts';
+import { UsdaClient } from '../_shared/usda_client.ts';
+import { timingSafeEqual } from '../_shared/auth.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-import-secret',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-import-secret',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
-const USDA_LIST_URL = 'https://api.nal.usda.gov/fdc/v1/foods/list';
-const USDA_SEARCH_URL = 'https://api.nal.usda.gov/fdc/v1/foods/search';
-
-const VALID_DATA_TYPES = [
-  'Foundation',
-  'SR Legacy',
-  'Survey (FNDDS)',
-  'Branded',
-] as const;
-
-const DATASET_SLUGS: Record<string, string> = {
-  Foundation: 'foundation',
+const DATASET_ALIASES: Record<string, 'foundation' | 'sr_legacy' | 'fndds'> = {
+  foundation: 'foundation',
+  usda_foundation: 'foundation',
+  sr_legacy: 'sr_legacy',
+  usda_sr_legacy: 'sr_legacy',
   'SR Legacy': 'sr_legacy',
+  fndds: 'fndds',
+  usda_fndds: 'fndds',
   'Survey (FNDDS)': 'fndds',
-  Branded: 'branded',
+  Foundation: 'foundation',
 };
-
-const SOURCE_LABELS: Record<string, string> = {
-  Foundation: 'USDA FoodData Central (Foundation Foods)',
-  'SR Legacy': 'USDA FoodData Central (SR Legacy)',
-  'Survey (FNDDS)': 'USDA FoodData Central (FNDDS)',
-  Branded: 'USDA FoodData Central (Branded Foods)',
-};
-
-interface UsdaApiFood {
-  fdcId: number;
-  description?: string;
-  dataType?: string;
-  foodCategory?: string | { description?: string };
-  brandOwner?: string;
-  brandName?: string;
-  gtinUpc?: string;
-  servingSize?: number;
-  servingSizeUnit?: string;
-  foodNutrients?: unknown[];
-  foodPortions?: Array<{
-    amount?: number;
-    measureUnit?: { name?: string };
-    gramWeight?: number;
-    modifier?: string;
-  }>;
-}
-
-async function fetchWithRetry(
-  url: string,
-  init: RequestInit,
-  maxRetries = 4,
-): Promise<Response> {
-  let attempt = 0;
-  while (true) {
-    const res = await fetch(url, init);
-    if (res.ok) return res;
-    if ((res.status === 429 || res.status >= 500) && attempt < maxRetries) {
-      const retryAfter = Number(res.headers.get('Retry-After'));
-      const waitMs = Number.isFinite(retryAfter) && retryAfter > 0
-        ? Math.min(retryAfter * 1000, 30_000)
-        : Math.min(1000 * 2 ** attempt, 20_000);
-      await new Promise((resolve) => setTimeout(resolve, waitMs));
-      attempt++;
-      continue;
-    }
-    return res;
-  }
-}
-
-function normalizeUsdaPortions(food: UsdaApiFood): Array<{ label: string; grams: number }> {
-  const portions = (food.foodPortions ?? [])
-    .filter((p) => typeof p.gramWeight === 'number' && p.gramWeight > 0)
-    .slice(0, 15)
-    .map((p) => {
-      const amount = p.amount ?? 1;
-      const unit = p.measureUnit?.name ?? 'porción';
-      const mod = p.modifier ? ` ${p.modifier}` : '';
-      return {
-        label: `${amount} ${unit}${mod} (${p.gramWeight} g)`,
-        grams: Number(p.gramWeight),
-      };
-    });
-
-  if (
-    portions.length === 0 &&
-    typeof food.servingSize === 'number' &&
-    food.servingSize > 0 &&
-    (food.servingSizeUnit ?? '').toLowerCase() === 'g'
-  ) {
-    portions.push({
-      label: `1 porción (${food.servingSize} g)`,
-      grams: food.servingSize,
-    });
-  }
-
-  return portions;
-}
 
 Deno.serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') {
-    return Response.json(
-      { error: 'Método no permitido. Utiliza POST.' },
-      { status: 405, headers: corsHeaders },
-    );
+    return Response.json({ error: 'Método no permitido. Utiliza POST.' }, { status: 405, headers: corsHeaders });
   }
-
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL');
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-    const usdaApiKey = Deno.env.get('USDA_API_KEY');
     const importSecret = Deno.env.get('USDA_IMPORT_SECRET') ?? Deno.env.get('IMPORT_SECRET');
-
-    if (!supabaseUrl || !serviceRoleKey || !usdaApiKey || !importSecret) {
+    if (!supabaseUrl || !serviceRoleKey || !importSecret) {
       throw new Error('Faltan variables de servidor requeridas para importar USDA.');
     }
-
-    if (req.headers.get('x-import-secret') !== importSecret) {
-      return Response.json(
-        { error: 'No autorizado para importar alimentos.' },
-        { status: 401, headers: corsHeaders },
-      );
+    if (!timingSafeEqual(req.headers.get('x-import-secret') ?? '', importSecret)) {
+      return Response.json({ error: 'No autorizado para importar alimentos.' }, { status: 401, headers: corsHeaders });
     }
 
     const body = await req.json() as {
-      mode?: 'list' | 'search';
-      query?: string;
-      dataType?: string;
-      dataTypes?: string[];
-      pageSize?: number;
-      startPage?: number;
-      maxPagesPerInvocation?: number;
-      resume?: boolean;
-      dryRun?: boolean;
-      runId?: string;
+      action?: 'import' | 'status' | 'reclassify' | 'reclassify_all' | 'requeue_quarantined' | 'reevaluate_rejected';
+      limit?: number;
+      afterId?: string | null;
+      dataset?: string; dataType?: string; pageSize?: number; maxPages?: number;
+      maxPagesPerInvocation?: number; timeBudgetMs?: number; restart?: boolean; maxBatches?: number;
+      resume?: boolean; dryRun?: boolean; maxRecordAttempts?: number; reasonLike?: string; reasonPrefix?: string; fetchDetails?: boolean;
     };
-
-    const mode = body.mode === 'search' || (body.query && !body.dataType) ? 'search' : 'list';
-    const dataType = body.dataType && VALID_DATA_TYPES.includes(body.dataType as (typeof VALID_DATA_TYPES)[number])
-      ? body.dataType
-      : 'SR Legacy';
-    const datasetSlug = DATASET_SLUGS[dataType] ?? 'usda';
-    const pageSize = Math.min(Math.max(Number(body.pageSize) || 200, 1), 200);
-    const maxPages = Math.min(Math.max(Number(body.maxPagesPerInvocation) || 5, 1), 25);
-    const dryRun = body.dryRun === true;
-
+    const action = body.action ?? 'import';
+    // Fail-safe: un dryRun mal tipado ("true", 1) NO debe interpretarse como falso
+    // y ejecutar escrituras reales.
+    if (body.dryRun !== undefined && typeof body.dryRun !== 'boolean') {
+      return Response.json({ error: 'dryRun debe ser booleano (true o false).' }, { status: 400, headers: corsHeaders });
+    }
     const supabase = createClient(supabaseUrl, serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
+    const db = makeDb(supabase);
 
-    const partitionKey = mode === 'search' ? `search:${(body.query ?? '').trim().toLowerCase()}` : 'all';
+    if (action === 'status') {
+      const { data, error } = await supabase.from('import_jobs')
+        .select('job_key,source_dataset,status,cursor,stats,last_error,lease_until,updated_at,finished_at')
+        .order('updated_at', { ascending: false }).limit(50);
+      if (error) throw new Error(`No se pudo consultar el estado: ${error.message}`);
+      // Resumen del log por resultado/motivo: permite ver qué NO se importó y por qué.
+      const { data: logSummary, error: logError } = await supabase.rpc('import_log_summary', { p_dataset: null });
+      if (logError) throw new Error(`No se pudo consultar el resumen del log: ${logError.message}`);
+      return Response.json({ success: true, jobs: data ?? [], logSummary: logSummary ?? [] }, { headers: corsHeaders });
+    }
 
-    // Cargar o crear checkpoint
-    let currentPage = Math.max(Number(body.startPage) || 1, 1);
-    if (body.resume !== false && !body.startPage) {
-      const { data: cp } = await supabase
-        .from('food_import_checkpoints')
-        .select('*')
-        .eq('source', 'usda')
-        .eq('dataset', datasetSlug)
-        .eq('partition_key', partitionKey)
-        .maybeSingle();
-
-      if (cp && !cp.completed && typeof cp.current_page === 'number' && cp.current_page >= 1) {
-        currentPage = cp.current_page + 1;
+    // Reencola registros aislados en cuarentena (vuelven a intentarse con 0 intentos).
+    if (action === 'requeue_quarantined') {
+      const ds = DATASET_ALIASES[body.dataset ?? body.dataType ?? 'sr_legacy'];
+      if (!ds) return Response.json({ error: 'Dataset no admitido.' }, { status: 400, headers: corsHeaders });
+      const sourceDataset = ({ foundation: 'usda_foundation', sr_legacy: 'usda_sr_legacy', fndds: 'usda_fndds' } as const)[ds];
+      if (body.dryRun === true) {
+        const { count, error } = await supabase.from('food_import_log').select('source_id', { count: 'exact', head: true })
+          .eq('source_dataset', sourceDataset).eq('outcome', 'quarantined');
+        if (error) throw new Error(`No se pudo consultar la cuarentena: ${error.message}`);
+        return Response.json({ success: true, dryRun: true, quarantined: count ?? 0, requeued: 0 }, { headers: corsHeaders });
       }
-    }
-
-    let runId = body.runId ?? null;
-    if (!runId && !dryRun) {
-      const { data: runRow } = await supabase
-        .from('food_import_runs')
-        .insert({
-          source: 'usda',
-          dataset: datasetSlug,
-          mode,
-          status: 'running',
-          metadata: { dataType, partitionKey, startPage: currentPage },
-        })
-        .select('id')
-        .single();
-      runId = runRow?.id ?? null;
-    }
-
-    let totalFetched = 0;
-    let totalImported = 0;
-    let totalDuplicates = 0;
-    let totalDiscarded = 0;
-    let totalUntranslated = 0;
-    let exhausted = false;
-    let lastPageProcessed = currentPage - 1;
-    const sampleDiscarded: Array<{ sourceId: string; reason: string }> = [];
-
-    for (let i = 0; i < maxPages; i++) {
-      const pageToFetch = currentPage + i;
-      const endpoint = mode === 'search'
-        ? `${USDA_SEARCH_URL}?api_key=${encodeURIComponent(usdaApiKey)}`
-        : `${USDA_LIST_URL}?api_key=${encodeURIComponent(usdaApiKey)}`;
-
-      const requestPayload = mode === 'search'
-        ? {
-            query: (body.query ?? '').trim(),
-            dataType: body.dataTypes ?? [dataType],
-            pageSize: Math.min(pageSize, 50),
-            pageNumber: pageToFetch,
-          }
-        : {
-            dataType: [dataType],
-            pageSize,
-            pageNumber: pageToFetch,
-            sortBy: 'fdcId',
-            sortOrder: 'asc',
-          };
-
-      const usdaRes = await fetchWithRetry(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(requestPayload),
+      const { data, error } = await supabase.rpc('import_log_requeue', {
+        p_dataset: sourceDataset, p_reason_like: body.reasonLike ?? null, p_limit: Math.min(Math.max(Number(body.limit) || 200, 1), 500),
       });
-
-      if (!usdaRes.ok) {
-        const errText = await usdaRes.text();
-        if (runId && !dryRun) {
-          await supabase
-            .from('food_import_runs')
-            .update({ status: 'failed', last_error: `USDA ${usdaRes.status}: ${errText}`, updated_at: new Date().toISOString() })
-            .eq('id', runId);
-        }
-        throw new Error(`USDA respondió ${usdaRes.status}: ${errText}`);
-      }
-
-      const rawJson = await usdaRes.json();
-      const foods: UsdaApiFood[] = Array.isArray(rawJson)
-        ? rawJson
-        : Array.isArray(rawJson?.foods)
-        ? rawJson.foods
-        : [];
-
-      if (foods.length === 0) {
-        exhausted = true;
-        break;
-      }
-
-      lastPageProcessed = pageToFetch;
-      totalFetched += foods.length;
-
-      const batchCandidates: CatalogCandidate[] = [];
-      const discardedRows: Array<Record<string, unknown>> = [];
-
-      for (const food of foods) {
-        const desc = (food.description ?? '').trim();
-        const dt = food.dataType ?? dataType;
-        const dsSlug = DATASET_SLUGS[dt] ?? datasetSlug;
-        const brand = (food.brandName ?? food.brandOwner ?? '').trim() || null;
-        const isBranded = dt === 'Branded' || Boolean(brand);
-        const rawCat = typeof food.foodCategory === 'string'
-          ? food.foodCategory
-          : food.foodCategory?.description ?? '';
-
-        const classification = classifyFoodItem({
-          description: desc,
-          rawCategory: rawCat,
-          isBranded,
-          dataType: dt,
-        });
-
-        if (classification.discardReason) {
-          totalDiscarded++;
-          if (sampleDiscarded.length < 20) {
-            sampleDiscarded.push({ sourceId: String(food.fdcId), reason: classification.discardReason });
-          }
-          discardedRows.push({
-            run_id: runId,
-            source: 'usda',
-            dataset: dsSlug,
-            source_id: String(food.fdcId),
-            original_name: desc,
-            reason: classification.discardReason,
-            raw_category: rawCat,
-          });
-          continue;
-        }
-
-        if (classification.isRecipe) {
-          totalDiscarded++;
-          discardedRows.push({
-            run_id: runId,
-            source: 'usda',
-            dataset: dsSlug,
-            source_id: String(food.fdcId),
-            original_name: desc,
-            reason: 'recipe_excluded',
-            raw_category: rawCat,
-          });
-          continue;
-        }
-
-        const nutrition = extractUsdaNutrition(food.foodNutrients ?? []);
-        const quality = assessNutritionQuality(nutrition, dsSlug);
-        if (!quality.valid) {
-          totalDiscarded++;
-          discardedRows.push({
-            run_id: runId,
-            source: 'usda',
-            dataset: dsSlug,
-            source_id: String(food.fdcId),
-            original_name: desc,
-            reason: quality.discardReason ?? 'invalid_nutrition',
-            raw_category: rawCat,
-          });
-          continue;
-        }
-
-        const translation = translateAndNormalizeFood({
-          originalName: desc,
-          brandName: brand,
-          category: classification.category,
-          isBranded,
-          sourceLanguageHint: 'en',
-        });
-
-        if (translation.translationStatus === 'untranslated') {
-          totalUntranslated++;
-        }
-
-        const barcode = food.gtinUpc?.replace(/[^0-9]/g, '') || null;
-
-        batchCandidates.push(
-          buildCatalogCandidate({
-            id: `usda-${food.fdcId}`,
-            canonicalKey: `usda-fdc-${food.fdcId}`,
-            nameEs: translation.nameEs,
-            originalName: desc,
-            originalLanguage: 'en',
-            foodType: classification.foodType,
-            isRecipe: false,
-            category: classification.category,
-            subcategory: classification.subcategory,
-            variety: translation.variety,
-            preparationState: translation.preparationState,
-            preparationLabel: translation.preparationLabel,
-            brandName: brand,
-            isBranded,
-            synonyms: [],
-            source: SOURCE_LABELS[dt] ?? `USDA FoodData Central (${dt})`,
-            sourceId: String(food.fdcId),
-            fdcId: food.fdcId,
-            barcode,
-            dataset: dsSlug,
-            sourceDescription: desc,
-            referenceUnit: 'g',
-            referenceAmount: 100,
-            nutrition,
-            portions: normalizeUsdaPortions(food),
-            notes: `Importado de USDA (${dt}). Completitud: ${quality.completenessLevel} (${quality.completenessScore}/100).`,
-            completenessScore: quality.completenessScore,
-            completenessLevel: quality.completenessLevel,
-            qualityScore: quality.qualityScore,
-            qualityFlags: quality.qualityFlags,
-            translationStatus: translation.translationStatus,
-          }),
-        );
-      }
-
-      const { accepted, duplicatesCount } = deduplicateBatch(batchCandidates);
-      totalDuplicates += duplicatesCount;
-
-      if (!dryRun) {
-        if (accepted.length > 0) {
-          const { error: upsertErr } = await supabase
-            .from('foods')
-            .upsert(accepted, { onConflict: 'id' });
-          if (upsertErr) {
-            throw new Error(`Error haciendo upsert en foods: ${upsertErr.message}`);
-          }
-          totalImported += accepted.length;
-        }
-        if (discardedRows.length > 0) {
-          await supabase.from('food_import_discarded').insert(discardedRows);
-        }
-        await supabase.from('food_import_checkpoints').upsert(
-          {
-            source: 'usda',
-            dataset: datasetSlug,
-            partition_key: partitionKey,
-            run_id: runId,
-            current_page: pageToFetch,
-            page_size: pageSize,
-            processed_count: totalFetched,
-            completed: foods.length < pageSize,
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: 'source,dataset,partition_key' },
-        );
-      } else {
-        totalImported += accepted.length;
-      }
-
-      if (foods.length < pageSize) {
-        exhausted = true;
-        break;
-      }
+      if (error) throw new Error(`No se pudo reencolar: ${error.message}`);
+      return Response.json({ success: true, dryRun: false, requeued: data ?? 0 }, { headers: corsHeaders });
     }
 
-    if (runId && !dryRun) {
-      await supabase
-        .from('food_import_runs')
-        .update({
-          status: exhausted ? 'completed' : 'paused_checkpoint',
-          processed: totalFetched,
-          imported: totalImported,
-          duplicates: totalDuplicates,
-          discarded: totalDiscarded,
-          updated_at: new Date().toISOString(),
-          finished_at: exhausted ? new Date().toISOString() : null,
-        })
-        .eq('id', runId);
+    const requestedDataset = body.dataset ?? body.dataType ?? 'sr_legacy';
+    const dataset = DATASET_ALIASES[requestedDataset];
+    if (!dataset) {
+      return Response.json(
+        { error: 'Dataset no admitido. Usa foundation, sr_legacy o fndds.' },
+        { status: 400, headers: corsHeaders },
+      );
     }
 
-    return Response.json(
+    // Orquesta varias tandas aisladas desde una sola petición del usuario.
+    // Cada tanda se ejecuta en una invocación Edge independiente para conservar
+    // el límite de CPU por worker; el cursor evita repetir o saltar registros.
+    if (action === 'reclassify_all') {
+      const endpoint = `${supabaseUrl.replace(/\/+$/, '')}/functions/v1/importar-usda`;
+      const result = await runReclassifyAll({
+        // Cada tanda corre en una invocación Edge propia (límite de CPU por worker).
+        runBatch: async ({ limit, afterId, dryRun }) => {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': serviceRoleKey,
+              'Authorization': `Bearer ${serviceRoleKey}`,
+              'x-import-secret': importSecret,
+            },
+            body: JSON.stringify({ action: 'reclassify', dataset: requestedDataset, limit, afterId, dryRun }),
+          });
+          const inner = await response.json();
+          if (!response.ok || inner?.success !== true) {
+            throw new Error(`Falló una tanda interna: ${inner?.error ?? response.statusText}`);
+          }
+          return inner;
+        },
+      }, { limit: body.limit, maxBatches: body.maxBatches, afterId: body.afterId, dryRun: body.dryRun === true });
+      return Response.json({ success: true, ...result }, { headers: corsHeaders });
+    }
+
+    // Reevalúa rechazados con el clasificador actual (ver _shared/reevaluate.ts).
+    // Fase A (por defecto): sin USDA. Fase B (fetchDetails:true): pide detalles y promueve.
+    if (action === 'reevaluate_rejected') {
+      if (body.fetchDetails !== undefined && typeof body.fetchDetails !== 'boolean') {
+        return Response.json({ error: 'fetchDetails debe ser booleano.' }, { status: 400, headers: corsHeaders });
+      }
+      if (body.reasonPrefix !== undefined && !/^[A-Za-z0-9_:. ,/-]{1,80}$/.test(body.reasonPrefix)) {
+        return Response.json({ error: 'reasonPrefix inválido.' }, { status: 400, headers: corsHeaders });
+      }
+      let usda: UsdaClient | undefined;
+      if (body.fetchDetails === true) {
+        const key = Deno.env.get('USDA_API_KEY');
+        if (!key) throw new Error('Falta la variable de servidor USDA_API_KEY.');
+        usda = new UsdaClient({ apiKey: key, minRemaining: 10 });
+      }
+      const result = await runReevaluateRejected({ db, usda }, {
+        dataset, reasonPrefix: body.reasonPrefix, limit: body.limit, afterId: body.afterId ?? null,
+        dryRun: body.dryRun === true, fetchDetails: body.fetchDetails === true, maxAttempts: body.maxRecordAttempts,
+      });
+      return Response.json({ success: true, ...result }, { status: result.status === 'rate_limited' ? 429 : 200, headers: corsHeaders });
+    }
+
+    if (action === 'reclassify') {
+      const sourceDataset = ({ foundation: 'usda_foundation', sr_legacy: 'usda_sr_legacy', fndds: 'usda_fndds' } as const)[dataset];
+      const batchLimit = Math.min(Math.max(Number(body.limit) || 500, 1), 500);
+      let afterId = body.afterId ?? null;
+      let examined = 0;
+      let promoted = 0;
+      let projectedPromotions = 0;
+      let stillPending = 0;
+      let skippedNotPriority = 0;
+      const skippedReasons: Record<string, number> = {};
+      const skippedIds: string[] = [];
+      let lastId: string | null = afterId;
+      let done = false;
+
+      // Un lote máximo de 500 por invocación: el límite de CPU de Edge
+      // es estricto y procesar 5.000 registros en el mismo worker puede agotarlo.
+      // El cursor lastId permite continuar en la siguiente invocación sin saltos.
+      for (let batch = 0; batch < 1; batch++) {
+        const result = await runReclassify(
+          { db },
+          { dataset: sourceDataset, limit: batchLimit, afterId, dryRun: body.dryRun === true },
+        );
+        examined += result.examined;
+        promoted += result.promoted;
+        projectedPromotions += result.projectedPromotions;
+        stillPending += result.stillPending;
+        skippedNotPriority += result.skippedNotPriority;
+        for (const [k, v] of Object.entries(result.skippedReasons ?? {})) skippedReasons[k] = (skippedReasons[k] ?? 0) + v;
+        for (const id of result.skippedIds ?? []) if (skippedIds.length < 50) skippedIds.push(id);
+        lastId = result.lastId ?? lastId;
+        done = result.done;
+        if (done || !result.lastId || result.examined === 0) break;
+        afterId = result.lastId;
+      }
+      return Response.json({
+        success: true, status: done ? 'completed' : 'running',
+        dryRun: body.dryRun === true,
+        examined, promoted, projectedPromotions, stillPending, skippedNotPriority, skippedReasons, skippedIds, lastId, done,
+      }, { headers: corsHeaders });
+    }
+
+    const usdaApiKey = Deno.env.get('USDA_API_KEY');
+    if (!usdaApiKey) throw new Error('Falta la variable de servidor USDA_API_KEY.');
+    const result = await runUsdaStep(
+      { usda: new UsdaClient({ apiKey: usdaApiKey, minRemaining: 10 }), db },
       {
-        success: true,
-        mode,
-        dataType,
-        dataset: datasetSlug,
-        dryRun,
-        runId,
-        lastPageProcessed,
-        exhausted,
-        fetched: totalFetched,
-        importedOrUpserted: totalImported,
-        duplicatesInBatch: totalDuplicates,
-        discarded: totalDiscarded,
-        untranslatedFlagged: totalUntranslated,
-        sampleDiscarded,
+        dataset, pageSize: body.pageSize, maxPages: body.maxPages ?? body.maxPagesPerInvocation,
+        timeBudgetMs: body.timeBudgetMs, restart: body.restart === true || body.resume === false,
+        dryRun: body.dryRun === true, maxRecordAttempts: body.maxRecordAttempts,
       },
-      { headers: corsHeaders },
     );
+    const status = result.status === 'failed' ? 500 : result.status === 'rate_limited' ? 429 : 200;
+    return Response.json({ success: result.status !== 'failed', ...result }, { status, headers: corsHeaders });
   } catch (error) {
     console.error('Error en importar-usda:', error);
     return Response.json(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : 'Error desconocido importando USDA.',
-      },
+      { success: false, error: 'Error interno importando USDA. Revisa los logs de la función.' },
       { status: 500, headers: corsHeaders },
     );
   }

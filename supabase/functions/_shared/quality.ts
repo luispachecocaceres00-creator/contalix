@@ -18,7 +18,11 @@ export interface QualityResult {
 /** Energía estimada con factores Atwater generales (kcal/100 g). */
 export function atwaterEstimate(m: Record<string, number>, alcohol = 0): number | undefined {
   if (m.protein === undefined || m.carbohydrates === undefined || m.fat === undefined) return undefined;
-  return 4 * m.protein + 4 * m.carbohydrates + 9 * m.fat + 7 * alcohol;
+  // "Carbohidratos por diferencia" incluye fibra. No corresponde valorarla
+  // a 4 kcal/g: usamos 2 kcal/g para fibra y 4 para carbohidrato disponible.
+  const fiber = Math.min(m.carbohydrates, Math.max(0, m.fiber ?? 0));
+  const availableCarbs = Math.max(0, m.carbohydrates - fiber);
+  return 4 * m.protein + 4 * availableCarbs + 2 * fiber + 9 * m.fat + 7 * alcohol;
 }
 
 export function checkQuality(q: QualityInput): QualityResult {
@@ -54,7 +58,13 @@ export function checkQuality(q: QualityInput): QualityResult {
   // Coherencia energética (Atwater). Tolerante: fibra, polioles y alcohol alteran.
   if (q.calories !== undefined) {
     const est = atwaterEstimate(m, q.micronutrients.alcohol ?? 0);
-    if (est !== undefined && Math.abs(q.calories - est) > Math.max(30, 0.4 * est)) {
+    // En polvos leudantes y sales minerales, gran parte de los carbohidratos
+    // por diferencia corresponde a cenizas/minerales, no a energía utilizable.
+    const mineralMg = ['sodium', 'potassium', 'calcium', 'iron', 'magnesium', 'zinc', 'phosphorus']
+      .reduce((sum, key) => sum + (q.micronutrients[key] ?? 0), 0);
+    const mineralDense = mineralMg >= 10000;
+    if (!mineralDense && est !== undefined &&
+        Math.abs(q.calories - est) > Math.max(30, 0.4 * est)) {
       issues.push('energia_incoherente_con_macros');
     }
   }

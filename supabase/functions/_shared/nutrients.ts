@@ -303,10 +303,10 @@ export function assessNutritionQuality(
     ['fiber', n.fiber],
     ['sugars', n.sugars],
   ] as const) {
-    if (v !== null && v > 105) {
+    if (v !== null && v > 100) {
       return {
         valid: false,
-        discardReason: `implausible_${k}_over_105g`,
+        discardReason: `implausible_${k}_over_100g`,
         completenessScore: 0,
         completenessLevel: 'minimal',
         qualityScore: 0,
@@ -374,4 +374,125 @@ export function assessNutritionQuality(
     qualityScore,
     qualityFlags: flags,
   };
+}
+
+
+// API estable consumida por el mapper V2 y por las pruebas del catálogo.
+// Acepta tanto el formato USDA "full" (nutrient.id) como "abridged" (nutrientId/value).
+export function convert(
+  value: number,
+  fromUnit: string,
+  targetUnit: 'kcal' | 'g' | 'mg' | 'ug',
+  iuPerUg?: number,
+): number | undefined {
+  const from = fromUnit.trim().toLowerCase();
+  if (!Number.isFinite(value) || value < 0) return undefined;
+  if (from === 'iu' || from === 'ui') {
+    if (targetUnit !== 'ug' || !iuPerUg || iuPerUg <= 0) return undefined;
+    return value / iuPerUg;
+  }
+  const converted = convertUnit(value, from, targetUnit);
+  return converted === null ? undefined : converted;
+}
+
+export interface ExtractedNutrition {
+  calories?: number;
+  energySource?: 'measured' | 'kj' | 'atwater';
+  macros: Record<string, number>;
+  micronutrients: Record<string, number>;
+  missing: string[];
+}
+
+const USDA_NUMBER_TO_ID: Record<string, number> = {
+  '203': 1003, '204': 1004, '205': 1005, '208': 1008,
+  '268': 1062, '957': 2047, '958': 2048,
+};
+
+export function extractNutrition(foodNutrients: unknown[]): ExtractedNutrition {
+  const normalized = (Array.isArray(foodNutrients) ? foodNutrients : []).map((item) => {
+    if (!item || typeof item !== 'object') return item;
+    const rec = { ...(item as Record<string, unknown>) };
+    const nested = rec.nutrient && typeof rec.nutrient === 'object'
+      ? { ...(rec.nutrient as Record<string, unknown>) }
+      : {};
+    const number = String(rec.number ?? nested.number ?? '');
+    if (rec.nutrientId === undefined && nested.id === undefined && USDA_NUMBER_TO_ID[number] !== undefined) {
+      rec.nutrientId = USDA_NUMBER_TO_ID[number];
+    }
+    if (number === '324' && Number(rec.nutrientId ?? nested.id) === 1110) {
+      // USDA nutrient 1110 is vitamin D in IU; the normalized catalog stores µg.
+      rec.nutrientId = 1114;
+      const amount = Number(rec.amount ?? rec.value);
+      if (Number.isFinite(amount) && String(rec.unitName ?? nested.unitName ?? '').toLowerCase() === 'iu') {
+        rec.amount = amount / 40;
+        rec.unitName = 'ug';
+        rec.value = amount / 40;
+      }
+    }
+    if (Object.keys(nested).length) rec.nutrient = nested;
+    return rec;
+  });
+
+  const flat = extractUsdaNutrition(normalized as unknown[]);
+  const macros: Record<string, number> = {};
+  for (const key of [
+    'protein', 'carbohydrates', 'fat', 'saturatedFat', 'monounsaturatedFat',
+    'polyunsaturatedFat', 'fiber', 'sugars', 'cholesterol', 'salt',
+  ] as const) {
+    const value = flat[key];
+    if (value !== null) macros[key] = value;
+  }
+  const energyIds = normalized.map((item) => {
+    if (!item || typeof item !== 'object') return null;
+    const rec = item as Record<string, unknown>;
+    const nested = rec.nutrient && typeof rec.nutrient === 'object'
+      ? rec.nutrient as Record<string, unknown> : {};
+    const id = Number(rec.nutrientId ?? nested.id);
+    return Number.isFinite(id) ? id : null;
+  });
+  const energySource = energyIds.includes(1008) ? 'measured'
+    : energyIds.includes(1062) ? 'kj'
+    : energyIds.some((id) => id === 2047 || id === 2048) ? 'atwater'
+    : undefined;
+  const missing = ['calories', 'protein', 'carbohydrates', 'fat', 'fiber']
+    .filter((key) => key === 'calories' ? flat.calories === null : !(key in macros));
+  return {
+    ...(flat.calories === null ? {} : { calories: flat.calories }),
+    ...(energySource ? { energySource } : {}),
+    macros,
+    micronutrients: flat.micronutrients,
+    missing,
+  };
+}
+
+
+/** Convierte los nutrientes normalizados al arreglo compatible con el cliente Flutter antiguo. */
+export function toLegacyUsdaNutrients(
+  calories: number | null,
+  macros: Record<string, number | null>,
+  micronutrients: Record<string, number | null>,
+): Array<{ nutrientId: number; value: number; unitName: string }> {
+  const result: Array<{ nutrientId: number; value: number; unitName: string }> = [];
+  const add = (nutrientId: number, value: number | null | undefined, unitName: string) => {
+    if (typeof value === 'number' && Number.isFinite(value)) result.push({ nutrientId, value, unitName });
+  };
+  add(1008, calories, 'kcal');
+  const macroSpecs: Array<[string, number, string]> = [
+    ['protein', 1003, 'g'], ['fat', 1004, 'g'], ['carbohydrates', 1005, 'g'],
+    ['fiber', 1079, 'g'], ['sugars', 2000, 'g'], ['saturated_fat', 1258, 'g'],
+    ['monounsaturated_fat', 1292, 'g'], ['polyunsaturated_fat', 1293, 'g'],
+  ];
+  for (const [key, id, unit] of macroSpecs) add(id, macros[key], unit);
+  const microSpecs: Array<[string, number, string]> = [
+    ['sodium', 1093, 'mg'], ['potassium', 1092, 'mg'], ['calcium', 1087, 'mg'],
+    ['iron', 1089, 'mg'], ['magnesium', 1090, 'mg'], ['zinc', 1095, 'mg'],
+    ['phosphorus', 1091, 'mg'], ['copper', 1098, 'mg'], ['manganese', 1101, 'mg'],
+    ['selenium', 1103, 'µg'], ['vitaminA', 1106, 'µg'], ['vitaminC', 1162, 'mg'],
+    ['vitaminD', 1114, 'µg'], ['vitaminE', 1109, 'mg'], ['vitaminK', 1185, 'µg'],
+    ['vitaminB1', 1165, 'mg'], ['vitaminB2', 1166, 'mg'], ['vitaminB3', 1167, 'mg'],
+    ['vitaminB5', 1170, 'mg'], ['vitaminB6', 1175, 'mg'], ['vitaminB9', 1190, 'µg'],
+    ['vitaminB12', 1178, 'µg'], ['choline', 1180, 'mg'],
+  ];
+  for (const [key, id, unit] of microSpecs) add(id, micronutrients[key], unit);
+  return result;
 }

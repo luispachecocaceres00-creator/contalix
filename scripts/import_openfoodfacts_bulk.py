@@ -15,6 +15,7 @@ import argparse
 import gzip
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -30,6 +31,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from nutremio_catalog_core import (
     LocalCheckpointDB,
+    api_page_checkpoint,
     assess_quality,
     classify_food,
     extract_off_nutrition,
@@ -61,7 +63,9 @@ def fetch_off_page(
     if category_tag:
         params["categories_tags"] = category_tag
     if countries_tag:
-        params["countries_tags"] = countries_tag
+        # El endpoint v2 documenta countries_tags_en; pipe significa OR.
+        country_values = [part.strip() for part in re.split(r"[|,]", countries_tag) if part.strip()]
+        params["countries_tags_en"] = "|".join(country_values)
 
     url = f"{OFF_SEARCH_URL}?{urllib.parse.urlencode(params)}"
     for attempt in range(max_retries + 1):
@@ -88,6 +92,24 @@ def fetch_off_page(
                 continue
             raise RuntimeError(f"Error de red Open Food Facts: {err}") from err
     return ([], None)
+
+
+def product_matches_countries(product: dict[str, Any], countries_tag: str | None) -> bool:
+    """Filtra el dump global por cualquier mercado solicitado; sin filtro acepta todos."""
+    if not countries_tag:
+        return True
+    allowed = {
+        part.strip().lower().split(":")[-1].replace(" ", "-")
+        for part in re.split(r"[|,]", countries_tag) if part.strip()
+    }
+    raw_tags = product.get("countries_tags") or product.get("countries_tags_en") or []
+    if isinstance(raw_tags, str):
+        raw_tags = re.split(r"[|,]", raw_tags)
+    product_countries = {
+        str(tag).strip().lower().split(":")[-1].replace(" ", "-")
+        for tag in raw_tags if tag
+    }
+    return bool(allowed.intersection(product_countries))
 
 
 def map_off_product(product: dict[str, Any]) -> tuple[dict[str, Any] | None, str | None]:
@@ -124,7 +146,7 @@ def map_off_product(product: dict[str, Any]) -> tuple[dict[str, Any] | None, str
     if not valid:
         return (None, q_discard)
 
-    lang_hint = "es" if raw_es else str(product.get("lang") or "und")
+    lang_hint = str(product.get("lang") or ("es" if raw_es else "und"))
     name_es, prep_state, prep_label, orig_lang, trans_status = translate_food_name(
         original_name=raw_name,
         category=category,
@@ -132,6 +154,15 @@ def map_off_product(product: dict[str, Any]) -> tuple[dict[str, Any] | None, str
         is_branded=is_branded,
         lang_hint=lang_hint,
     )
+    if trans_status == "verified" and orig_lang == "es":
+        translation_method, translation_confidence = "source_es", 1.0
+    elif trans_status == "verified" and raw_es:
+        translation_method, translation_confidence = "openfoodfacts_es", 0.9
+    elif trans_status == "translated":
+        translation_method, translation_confidence = "glossary_v1", 0.85
+    else:
+        translation_method, translation_confidence = "needs_review", 0.3
+    original_name = raw_generic if raw_es and lang_hint != "es" and raw_generic else raw_name
 
     portions: list[dict[str, Any]] = []
     sq = product.get("serving_quantity")
@@ -153,7 +184,7 @@ def map_off_product(product: dict[str, Any]) -> tuple[dict[str, Any] | None, str
         "canonical_key": f"off-ean-{barcode}",
         "name": name_es,
         "name_es": name_es,
-        "original_name": raw_name,
+        "original_name": original_name,
         "original_language": orig_lang,
         "food_type": food_type,
         "popularity_score": round(q_score / 10),
@@ -172,7 +203,7 @@ def map_off_product(product: dict[str, Any]) -> tuple[dict[str, Any] | None, str
         "fdc_id": None,
         "barcode": barcode,
         "dataset": "openfoodfacts",
-        "source_description": raw_name,
+        "source_description": original_name,
         "reference_unit": "g",
         "reference_amount": 100,
         "calories": macros["calories"],
@@ -194,6 +225,9 @@ def map_off_product(product: dict[str, Any]) -> tuple[dict[str, Any] | None, str
         "quality_score": q_score,
         "quality_flags": q_flags,
         "translation_status": trans_status,
+        "translation_method": translation_method,
+        "translation_confidence": translation_confidence,
+        "review_status": "pending_review" if trans_status == "untranslated" or subcategory == "sin_clasificar" else "approved",
         "search_text": search_text,
         "external_refs": [
             {"source": "Open Food Facts", "sourceId": barcode, "dataset": "openfoodfacts", "barcode": barcode}
@@ -207,19 +241,25 @@ def run_openfoodfacts_import(
     input_path: Path | None,
     checkpoint_db: LocalCheckpointDB,
     category_tag: str | None = None,
-    countries_tag: str | None = None,
+    countries_tag: str | None = "spain|chile|mexico|argentina|colombia|peru",
     batch_size: int = 200,
     max_items: int | None = None,
     resume: bool = True,
     dry_run: bool = False,
     output_jsonl: Path | None = None,
     discarded_log: Path | None = None,
-    rate_limit_delay: float = 0.7,
+    rate_limit_delay: float = 6.1,
 ) -> dict[str, Any]:
     supabase_url = os.environ.get("SUPABASE_URL", "")
     service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
     if not dry_run and (not supabase_url or not service_key):
         raise RuntimeError("Faltan SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY para escribir en Supabase.")
+
+    if not dry_run:
+        existing_cnt = checkpoint_db.conn.execute("SELECT count(*) FROM seen_foods").fetchone()[0]
+        if existing_cnt == 0:
+            from nutremio_catalog_core import supabase_sync_existing_keys
+            supabase_sync_existing_keys(supabase_url, service_key, checkpoint_db)
 
     partition_key = f"{mode}:{countries_tag or 'global'}:{category_tag or 'all'}:{input_path.name if input_path else 'api'}"
     cursor_pos, completed = checkpoint_db.get_cursor("openfoodfacts", "openfoodfacts", partition_key)
@@ -262,7 +302,17 @@ def run_openfoodfacts_import(
                     out_fh.write(json.dumps(row, ensure_ascii=False) + "\n")
                 out_fh.flush()
             if not dry_run:
-                supabase_upsert_foods(supabase_url, service_key, batch)
+                try:
+                    supabase_upsert_foods(supabase_url, service_key, batch)
+                except Exception:
+                    # El RPC puede haber insertado parte del lote; el reintento es idempotente.
+                    # Quitamos las claves locales para no saltarnos filas que Supabase rechazó.
+                    for failed_row in batch:
+                        checkpoint_db.conn.execute(
+                            "DELETE FROM seen_foods WHERE id = ?", (failed_row["id"],)
+                        )
+                    checkpoint_db.conn.commit()
+                    raise
             stats["imported"] += len(batch)
             batch = []
         checkpoint_db.save_checkpoint(
@@ -287,6 +337,10 @@ def run_openfoodfacts_import(
                     stats["processed"] += 1
                     try:
                         product = json.loads(line)
+                        if not product_matches_countries(product, countries_tag):
+                            stats["discarded"] += 1
+                            stats["discard_reasons"]["outside_target_countries"] += 1
+                            continue
                         row, reason = map_off_product(product)
                     except Exception as exc:
                         stats["errors"] += 1
@@ -322,10 +376,12 @@ def run_openfoodfacts_import(
                     flush_batch(page - 1, True)
                     break
                 stats["pages_completed"] += 1
+                processed_this_page = 0
                 for product in products:
                     if max_items is not None and stats["processed"] >= max_items:
                         break
                     stats["processed"] += 1
+                    processed_this_page += 1
                     try:
                         row, reason = map_off_product(product)
                     except Exception as exc:
@@ -343,8 +399,14 @@ def run_openfoodfacts_import(
                     stats["by_category"][row["category"]] += 1
                     stats["by_translation_status"][row["translation_status"]] += 1
                     batch.append(row)
-                is_last = len(products) < api_page_size
-                flush_batch(page, is_last)
+                cursor_page, is_last, page_complete = api_page_checkpoint(
+                    page, len(products), processed_this_page,
+                    len(products) < api_page_size,
+                )
+                flush_batch(cursor_page, is_last)
+                if not page_complete:
+                    # Se reanuda esta misma página; las filas ya vistas se filtran por checkpoint.
+                    break
                 if is_last:
                     stats["exhausted"] = True
                     break
@@ -378,7 +440,7 @@ def main() -> None:
     parser.add_argument("--mode", choices=["api", "bulk-jsonl"], default="api")
     parser.add_argument("--input", type=Path, help="Ruta a openfoodfacts-products.jsonl.gz o .jsonl")
     parser.add_argument("--category-tag", type=str, default=None)
-    parser.add_argument("--countries-tag", type=str, default="en:spain,en:chile,en:mexico,en:argentina,en:colombia,en:peru")
+    parser.add_argument("--countries-tag", type=str, default="spain|chile|mexico|argentina|colombia|peru")
     parser.add_argument("--batch-size", type=int, default=100)
     parser.add_argument("--max-items", type=int, default=None)
     parser.add_argument("--no-resume", action="store_true")
@@ -395,7 +457,7 @@ def main() -> None:
             input_path=args.input,
             checkpoint_db=db,
             category_tag=args.category_tag,
-            countries_tag=args.countries_tag if args.mode == "api" else None,
+            countries_tag=args.countries_tag,
             batch_size=args.batch_size,
             max_items=args.max_items,
             resume=not args.no_resume,
