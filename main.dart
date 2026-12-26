@@ -151,7 +151,7 @@ class _ContalixAppState extends State<ContalixApp> {
   Widget build(BuildContext context) {
     const seed = Color(0xFF2E7D5B);
     return MaterialApp(
-      title: 'Contalix',
+      title: 'Nutremio',
       debugShowCheckedModeBanner: false,
       themeMode: ThemeMode.system,
       theme: ThemeData(

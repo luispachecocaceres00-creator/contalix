@@ -1,4 +1,4 @@
-# Lista de seguridad de Contalix
+# Lista de seguridad de Nutremio
 
 ## Ya aplicado en el código
 - Contraseñas gestionadas por Supabase Auth (nunca se guardan ni registran en la app).

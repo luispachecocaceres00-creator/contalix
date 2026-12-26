@@ -352,7 +352,7 @@ export function nutritionFromPrediction(json: Record<string, unknown>): Nutritio
     vitaminB12: parseNum(values.vitaminB12),
     ranges: parsedRanges,
     isEstimated: true,
-    source: 'Estimación Contalix',
+    source: 'Estimación Nutremio',
   });
 }
 

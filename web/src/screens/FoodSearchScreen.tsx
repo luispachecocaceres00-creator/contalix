@@ -471,7 +471,7 @@ export const FoodSearchScreen: React.FC<FoodSearchScreenProps> = ({
                     )}
                     <span className="text-sm font-semibold text-[#263B42]">
                       {nutrition.isEstimated
-                        ? 'Valores estimados por Contalix'
+                        ? 'Valores estimados por Nutremio'
                         : `${nutrition.source ?? 'USDA FoodData Central'}${
                             nutrition.sourceId
                               ? ` · ID ${nutrition.sourceId}`
