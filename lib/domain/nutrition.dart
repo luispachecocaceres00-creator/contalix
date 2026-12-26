@@ -342,7 +342,7 @@ class Nutrition {
       vitaminB12: _parseNum(values['vitaminB12']),
       ranges: parsedRanges,
       isEstimated: true,
-      source: 'Estimación Contalix',
+      source: 'Estimación Nutremio',
     );
   }
 
