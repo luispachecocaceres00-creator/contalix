@@ -17,10 +17,13 @@ import {
   type EnergyRange,
   type UserProfile,
   basalMetabolicRate,
+  estimateFromSteps,
+  parseSteps,
   totalDailyEnergyExpenditure,
 } from '../domain/energy';
 import { FoodRepository } from '../services/foodRepository';
-import { activityTitle, formatRange } from '../ui/format';
+import { StepsRepository } from '../services/stepsRepository';
+import { activityTitle, formatKcal, formatRange } from '../ui/format';
 
 interface TodayScreenProps {
   profile: UserProfile;
@@ -69,6 +72,43 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [message, setMessage] = useState('');
+  const [steps, setSteps] = useState<number | null>(null);
+  const [editingSteps, setEditingSteps] = useState(false);
+  const [stepsInput, setStepsInput] = useState('');
+
+  const loadSteps = useCallback(async () => {
+    try {
+      setSteps(await StepsRepository.getToday());
+    } catch {
+      // Si falla, la tarjeta muestra "—"; el resto de la pantalla sigue.
+    }
+  }, []);
+
+  useEffect(() => {
+    loadSteps();
+  }, [loadSteps]);
+
+  const startEditSteps = () => {
+    setStepsInput(steps === null ? '' : String(steps));
+    setEditingSteps(true);
+  };
+
+  const saveSteps = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const n = parseSteps(stepsInput);
+      await StepsRepository.setToday(n);
+      setSteps(n);
+      setEditingSteps(false);
+      onToast('Pasos guardados.');
+    } catch (err) {
+      onToast(
+        err instanceof Error ? err.message : 'No se pudieron guardar los pasos.',
+      );
+    }
+  };
+
+  const stepsEstimate = steps === null ? null : estimateFromSteps(steps, profile);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -447,15 +487,20 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
           <p className="mt-0.5 text-xs text-[#879397]">Datos de actividad</p>
 
           <div className="mt-3.5 grid grid-cols-2 gap-3">
-            <div className="flex items-center gap-2.5 rounded-2xl bg-[#EAF7F6] p-3.5">
+            <button
+              type="button"
+              onClick={startEditSteps}
+              className="flex items-center gap-2.5 rounded-2xl bg-[#EAF7F6] p-3.5 text-left"
+              aria-label="Registrar pasos de hoy"
+            >
               <Footprints size={22} className="text-[#879397] shrink-0" />
               <div>
                 <div className="text-[11px] text-[#879397]">Pasos</div>
                 <div className="mt-0.5 text-[15px] font-bold text-[#263B42] tabular-nums">
-                  —
+                  {steps === null ? '—' : formatKcal(steps)}
                 </div>
               </div>
-            </div>
+            </button>
             <div className="flex items-center gap-2.5 rounded-2xl bg-[#FFF2F5] p-3.5">
               <Dumbbell size={22} className="text-[#879397] shrink-0" />
               <div>
@@ -466,6 +511,49 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
               </div>
             </div>
           </div>
+
+          {editingSteps && (
+            <form
+              onSubmit={saveSteps}
+              className="mt-3 flex items-center gap-2 rounded-2xl border border-[#EDF2F2] bg-white p-3"
+            >
+              <input
+                type="text"
+                inputMode="numeric"
+                autoFocus
+                value={stepsInput}
+                onChange={(e) => setStepsInput(e.target.value)}
+                placeholder="Pasos de hoy, por ejemplo 8500"
+                aria-label="Pasos de hoy"
+                className="min-w-0 flex-1 rounded-xl border border-[#DDEFEF] px-3 py-2 text-sm text-[#263B42] outline-none"
+              />
+              <button
+                type="submit"
+                className="rounded-xl bg-[#83D5CF] px-4 py-2 text-sm font-semibold text-[#263B42]"
+              >
+                Guardar
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditingSteps(false)}
+                className="px-2 py-2 text-sm text-[#879397]"
+              >
+                Cancelar
+              </button>
+            </form>
+          )}
+          {stepsEstimate && (
+            <p className="mt-2 text-[11px] leading-relaxed text-[#879397]">
+              ≈ {stepsEstimate.distanceKm.toFixed(1).replace('.', ',')} km y{' '}
+              {formatRange(stepsEstimate.kcal)} kcal caminando (estimación
+              orientativa; no se suma a tu gasto diario).
+            </p>
+          )}
+          {steps === null && !editingSteps && (
+            <p className="mt-2 text-[11px] text-[#879397]">
+              Toca “Pasos” para anotar los de hoy.
+            </p>
+          )}
 
           <div className="mt-5 flex items-center justify-between gap-3 rounded-[15px] border border-[#EDF2F2] bg-white px-4 py-3">
             <div className="flex items-center gap-2.5">

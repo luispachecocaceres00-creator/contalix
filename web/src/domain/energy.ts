@@ -73,3 +73,40 @@ export function totalDailyEnergyExpenditure(p: UserProfile): EnergyRange {
     high: central * (1 + margin),
   };
 }
+
+/** Límite razonable de pasos en un día (coincide con la base de datos). */
+export const MAX_DAILY_STEPS = 200000;
+
+export interface StepsEstimate {
+  /** Distancia aproximada, en km. */
+  distanceKm: number;
+  /** Energía gastada caminando, con margen de error. */
+  kcal: EnergyRange;
+}
+
+/**
+ * Estimación orientativa a partir de los pasos del día.
+ * Zancada ≈ 0,415 × estatura; gasto caminando ≈ 0,57 kcal por kg y km.
+ * Margen ±25 %. Es solo informativo: no se suma al gasto diario total para no
+ * contar dos veces la actividad ya incluida en el nivel de actividad habitual.
+ */
+export function estimateFromSteps(steps: number, p: UserProfile): StepsEstimate {
+  const safe = Math.max(0, Math.min(MAX_DAILY_STEPS, Math.trunc(steps)));
+  const strideM = (p.heightCm * 0.415) / 100;
+  const distanceKm = (safe * strideM) / 1000;
+  const central = 0.57 * p.weightKg * distanceKm;
+  return { distanceKm, kcal: { low: central * 0.75, high: central * 1.25 } };
+}
+
+/** Valida y normaliza lo escrito por el usuario. Lanza si no es válido. */
+export function parseSteps(raw: string): number {
+  const cleaned = raw.trim().replace(/[.\s]/g, '');
+  if (!/^\d+$/.test(cleaned)) {
+    throw new Error('Escribe solo números enteros, por ejemplo 8500.');
+  }
+  const n = Number(cleaned);
+  if (n > MAX_DAILY_STEPS) {
+    throw new Error(`Los pasos deben estar entre 0 y ${MAX_DAILY_STEPS}.`);
+  }
+  return n;
+}
