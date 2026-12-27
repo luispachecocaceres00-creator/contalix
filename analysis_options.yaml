@@ -1,1 +1,6 @@
 include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    # Copia antigua suelta en la raíz; la app usa lib/main.dart.
+    - main.dart

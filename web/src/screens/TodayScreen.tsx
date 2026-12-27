@@ -23,6 +23,11 @@ import {
 } from '../domain/energy';
 import { FoodRepository } from '../services/foodRepository';
 import { StepsRepository } from '../services/stepsRepository';
+import {
+  CHAT_MAX_CHARS,
+  type ChatTurn,
+  sendChatMessage,
+} from '../services/chatService';
 import { activityTitle, formatKcal, formatRange } from '../ui/format';
 
 interface TodayScreenProps {
@@ -72,6 +77,8 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [message, setMessage] = useState('');
+  const [chat, setChat] = useState<ChatTurn[]>([]);
+  const [chatBusy, setChatBusy] = useState(false);
   const [steps, setSteps] = useState<number | null>(null);
   const [editingSteps, setEditingSteps] = useState(false);
   const [stepsInput, setStepsInput] = useState('');
@@ -157,12 +164,28 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
     return `${low} a ${high}`;
   };
 
-  const handleSendMessage = (e: React.FormEvent) => {
+  const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!message.trim()) return;
-    onToast(
-      'El asistente IA todavía no está conectado. Estamos preparando esa integración.',
-    );
+    const text = message.trim();
+    if (!text || chatBusy) return;
+    if (text.length > CHAT_MAX_CHARS) {
+      onToast(`El mensaje es demasiado largo (máximo ${CHAT_MAX_CHARS} caracteres).`);
+      return;
+    }
+    const history = chat;
+    setChat([...history, { role: 'user', content: text }]);
+    setMessage('');
+    setChatBusy(true);
+    try {
+      const reply = await sendChatMessage(text, history);
+      setChat((c) => [...c, { role: 'assistant', content: reply }]);
+    } catch (err) {
+      onToast(
+        err instanceof Error ? err.message : 'El asistente no pudo responder.',
+      );
+    } finally {
+      setChatBusy(false);
+    }
   };
 
   const handleVoiceMessage = () => {
@@ -580,9 +603,32 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
           </div>
 
           <p className="mt-3 text-xs leading-relaxed text-[#879397]">
-            Cuéntame qué comiste, qué cantidad o qué actividad realizaste.
-            También podrás preguntarme sobre tu nutrición.
+            Pregúntame por las calorías, nutrientes o diferencias entre
+            alimentos. Respondo con los datos del catálogo de Nutremio.
           </p>
+
+          {chat.length > 0 && (
+            <div
+              className="mt-3 max-h-72 space-y-2 overflow-y-auto"
+              aria-live="polite"
+            >
+              {chat.map((t, i) => (
+                <div
+                  key={i}
+                  className={`max-w-[88%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-[13px] leading-relaxed ${
+                    t.role === 'user'
+                      ? 'ml-auto bg-[#83D5CF] text-[#263B42]'
+                      : 'bg-white text-[#263B42] border border-[#DDE8E7]'
+                  }`}
+                >
+                  {t.content}
+                </div>
+              ))}
+              {chatBusy && (
+                <div className="text-xs text-[#879397]">Escribiendo…</div>
+              )}
+            </div>
+          )}
 
           <form
             onSubmit={handleSendMessage}
@@ -602,6 +648,8 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Escribe aquí..."
+              maxLength={CHAT_MAX_CHARS}
+              disabled={chatBusy}
               className="flex-1 bg-transparent px-2 py-1.5 text-[13px] text-[#263B42] placeholder:text-[#879397] focus:outline-none"
             />
             <button
@@ -615,7 +663,8 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
           </form>
 
           <p className="mt-2 text-[11px] text-[#879397]">
-            El chat y el dictado se activarán al conectar la IA.
+            Orientativo, no reemplaza a un profesional de la salud. El dictado
+            por voz llegará más adelante.
           </p>
         </section>
 
