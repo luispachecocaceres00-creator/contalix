@@ -81,6 +81,40 @@ class StepsService {
     _sub = null;
   }
 
+  /// Pasos de hoy guardados en la cuenta (null si no hay o no hay conexión).
+  static Future<int?> loadToday() async {
+    final uid = Supabase.instance.client.auth.currentUser?.id;
+    if (uid == null) return null;
+    try {
+      final row = await Supabase.instance.client
+          .from('daily_steps')
+          .select('steps')
+          .eq('user_id', uid)
+          .eq('day', dayKey(DateTime.now()))
+          .maybeSingle();
+      if (row == null) return null;
+      return (row['steps'] as num).toInt();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Guarda los pasos de hoy escritos a mano (por ejemplo, en la versión web).
+  /// Lanza una excepción si no se pudo guardar.
+  static Future<void> saveManual(int steps) async {
+    if (steps < 0 || steps > maxDailySteps) {
+      throw ArgumentError('Pasos fuera de rango.');
+    }
+    final uid = Supabase.instance.client.auth.currentUser?.id;
+    if (uid == null) throw StateError('Sin sesión');
+    await Supabase.instance.client.from('daily_steps').upsert({
+      'user_id': uid,
+      'day': dayKey(DateTime.now()),
+      'steps': steps,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    });
+  }
+
   /// Abre los ajustes de la app para dar el permiso si se negó.
   static Future<void> openSettings() => openAppSettings();
 
