@@ -57,4 +57,4 @@ jobs:
       - name: Type-check production Edge Functions
         run: deno check supabase/functions/importar-usda/index.ts supabase/functions/importar-openfoodfacts/index.ts
       - name: Run Edge Function tests
-        run: deno test --no-check --allow-env --allow-net supabase/functions/_tests
+        run: deno test --no-check --allow-env --allow-net --allow-read supabase/functions/_tests
