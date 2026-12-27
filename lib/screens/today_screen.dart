@@ -1,8 +1,12 @@
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../ui/metabolism_logo.dart';
 import '../domain/energy.dart';
+import '../domain/steps.dart';
 import '../services/food_repository.dart';
+import '../services/steps_service.dart';
 import '../ui/format.dart';
 import 'delete_account_screen.dart';
 import 'food_entries_screen.dart';
@@ -35,14 +39,58 @@ class _TodayScreenState extends State<TodayScreen> {
   late Future<Map<String, double>> _microsFuture;
   final TextEditingController _messageController = TextEditingController();
 
+  final StepsService _stepsService = StepsService();
+  int? _steps;
+  StepsAvailability? _stepsStatus;
+
   @override
   void initState() {
     super.initState();
     _refreshData();
+    unawaited(_startSteps());
+  }
+
+  Future<void> _startSteps() async {
+    final status = await _stepsService.start((steps) {
+      if (!mounted) return;
+      setState(() => _steps = steps);
+    });
+    if (!mounted) return;
+    setState(() => _stepsStatus = status);
+  }
+
+  String get _stepsValue {
+    final n = _steps;
+    if (n == null) return '—';
+    return n.toString().replaceAllMapped(
+        RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => '.');
+  }
+
+  String? get _stepsNote {
+    switch (_stepsStatus) {
+      case StepsAvailability.denied:
+        return 'Para contar tus pasos, permite “Actividad física” en los '
+            'ajustes de la app. Toca aquí para abrirlos.';
+      case StepsAvailability.unsupported:
+        return 'El conteo automático de pasos funciona en la app del celular, '
+            'no en la web.';
+      case StepsAvailability.error:
+        return 'No se pudo leer el sensor de pasos de este teléfono.';
+      case StepsAvailability.active:
+        final n = _steps;
+        if (n == null) return 'Camina un poco y aparecerán tus pasos de hoy.';
+        final e = estimateFromSteps(n, widget.profile);
+        return '≈ ${e.distanceKm.toStringAsFixed(1).replaceAll('.', ',')} km y '
+            '${formatRange(e.kcal)} kcal caminando (estimación orientativa; '
+            'no se suma a tu gasto diario).';
+      case null:
+        return null;
+    }
   }
 
   @override
   void dispose() {
+    unawaited(_stepsService.stop());
     _messageController.dispose();
     super.dispose();
   }
@@ -550,7 +598,7 @@ class _TodayScreenState extends State<TodayScreen> {
                   child: _SmallInfoCard(
                     icon: Icons.directions_walk_outlined,
                     title: 'Pasos',
-                    value: '—',
+                    value: _stepsValue,
                     color: const Color(0xFFEAF7F6),
                   ),
                 ),
@@ -565,6 +613,23 @@ class _TodayScreenState extends State<TodayScreen> {
                 ),
               ],
             ),
+
+            if (_stepsNote != null) ...[
+              const SizedBox(height: 10),
+              GestureDetector(
+                onTap: _stepsStatus == StepsAvailability.denied
+                    ? StepsService.openSettings
+                    : null,
+                child: Text(
+                  _stepsNote!,
+                  style: const TextStyle(
+                    color: contalixMuted,
+                    fontSize: 11,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ],
 
             const SizedBox(height: 22),
 
