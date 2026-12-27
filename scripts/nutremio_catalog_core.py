@@ -67,13 +67,15 @@ PREPARATION_LABELS: dict[str, str] = {
     "unknown": "Sin especificar",
 }
 
+# Debe coincidir con public.source_priority() en catalog_v2_schema.sql.
 DATASET_PRIORITY: dict[str, int] = {
     "local_curated": 100,
-    "foundation": 95,
-    "sr_legacy": 90,
-    "fndds": 85,
-    "branded": 60,
-    "openfoodfacts": 55,
+    "foundation": 90,
+    "sr_legacy": 80,
+    "ciqual": 75,
+    "fndds": 60,
+    "openfoodfacts": 40,
+    "branded": 30,
 }
 
 NON_FOOD_RE = re.compile(
@@ -446,7 +448,7 @@ def classify_food(
     if re.search(r"\b(tomato|tomate|potato|papa|patata|sweet potato|camote|onion|cebolla|garlic|ajo|carrot|zanahoria|lettuce|lechuga|spinach|espinaca|broccoli|brocoli|cauliflower|coliflor|cabbage|repollo|zucchini|pumpkin|zapallo|cucumber|pepino|pimiento|eggplant|berenjena|celery|apio|asparagus|mushroom|champinon|artichoke|chard|kale|vegetables and vegetable products|vegetables)\b", combined):
         return ("verduras", "verdura", default_type, False, None)
 
-    return ("comidas_preparadas", "plato_preparado", "branded" if is_branded else "prepared_food", False, None)
+    return ("comidas_preparadas", "sin_clasificar", "branded" if is_branded else "generic", False, None)
 
 
 def extract_preparation_state(text: str, category: str, is_branded: bool = False) -> str:
@@ -708,8 +710,8 @@ def assess_quality(macros: dict[str, float | None], micros: dict[str, float], da
         return (False, "implausible_calories_over_950", 0, "minimal", 0, ["outlier_calories"])
     for k in ("protein", "carbohydrates", "fat", "fiber", "sugars"):
         v = macros.get(k)
-        if v is not None and v > 105:
-            return (False, f"implausible_{k}_over_105g", 0, "minimal", 0, [f"outlier_{k}"])
+        if v is not None and v > 100:
+            return (False, f"implausible_{k}_over_100g", 0, "minimal", 0, [f"outlier_{k}"])
     macro_sum = sum(macros.get(k) or 0.0 for k in ("protein", "carbohydrates", "fat"))
     if macro_sum > 110:
         return (False, "implausible_macro_sum_over_110g", 0, "minimal", 0, ["outlier_macro_sum"])
@@ -770,6 +772,8 @@ class LocalCheckpointDB:
         self.conn.execute("""
             CREATE TABLE IF NOT EXISTS seen_foods (
                 id TEXT PRIMARY KEY,
+                canonical_key TEXT,
+                fdc_id INTEGER,
                 barcode TEXT,
                 semantic_key TEXT NOT NULL,
                 dataset TEXT NOT NULL,
@@ -780,6 +784,13 @@ class LocalCheckpointDB:
                 fat REAL
             )
         """)
+        cols = {r[1] for r in self.conn.execute("PRAGMA table_info(seen_foods)").fetchall()}
+        if "canonical_key" not in cols:
+            self.conn.execute("ALTER TABLE seen_foods ADD COLUMN canonical_key TEXT")
+        if "fdc_id" not in cols:
+            self.conn.execute("ALTER TABLE seen_foods ADD COLUMN fdc_id INTEGER")
+        self.conn.execute("CREATE INDEX IF NOT EXISTS idx_seen_canonical ON seen_foods(canonical_key)")
+        self.conn.execute("CREATE INDEX IF NOT EXISTS idx_seen_fdc ON seen_foods(fdc_id)")
         self.conn.execute("CREATE INDEX IF NOT EXISTS idx_seen_barcode ON seen_foods(barcode)")
         self.conn.execute("CREATE INDEX IF NOT EXISTS idx_seen_semantic ON seen_foods(semantic_key)")
         self.conn.commit()
@@ -826,19 +837,47 @@ class LocalCheckpointDB:
     def check_and_register(self, row: dict[str, Any]) -> bool:
         """Retorna True si debe aceptarse (nuevo o mayor prioridad), False si es duplicado inferior."""
         fid = row["id"]
+        canonical_key = row.get("canonical_key")
+        fdc_id = row.get("fdc_id")
         barcode = row.get("barcode")
         brand = normalize_ascii(row.get("brand_name")) if row.get("is_branded") else "generic"
         semantic_key = f"{row['category']}|{normalize_ascii(row['name_es'])}|{row['preparation_state']}|{brand}"
-        priority = DATASET_PRIORITY.get(row["dataset"], 50) * 1000 + int(row["completeness_score"])
+        priority = DATASET_PRIORITY.get(row["dataset"], 10) * 1000 + int(row["completeness_score"])
 
         existing = self.conn.execute(
             "SELECT id, dataset, completeness_score, calories, protein, carbs, fat FROM seen_foods WHERE id=?",
             (fid,),
         ).fetchone()
         if existing:
-            ex_pri = DATASET_PRIORITY.get(existing[1], 50) * 1000 + int(existing[2])
+            ex_pri = DATASET_PRIORITY.get(existing[1], 10) * 1000 + int(existing[2])
             if priority <= ex_pri:
                 return False
+
+        if canonical_key:
+            c_match = self.conn.execute(
+                "SELECT id, dataset, completeness_score FROM seen_foods WHERE canonical_key=?",
+                (canonical_key,),
+            ).fetchone()
+            if c_match and c_match[0] != fid:
+                c_pri = DATASET_PRIORITY.get(c_match[1], 10) * 1000 + int(c_match[2])
+                if priority <= c_pri:
+                    return False
+
+        if fdc_id is not None and int(fdc_id) > 0:
+            f_matches = self.conn.execute(
+                "SELECT id, dataset, completeness_score FROM seen_foods WHERE fdc_id=?",
+                (int(fdc_id),),
+            ).fetchall()
+            for f_match in f_matches:
+                if f_match[0] == fid:
+                    continue
+                # Las 57 legumbres curadas pueden compartir un mismo fdc_id entre variedades locales;
+                # solo bloqueamos fuentes externas (ej. USDA) contra filas ya registradas por ese fdc_id.
+                if row["dataset"] == "local_curated" and f_match[1] == "local_curated":
+                    continue
+                f_pri = DATASET_PRIORITY.get(f_match[1], 10) * 1000 + int(f_match[2])
+                if priority <= f_pri:
+                    return False
 
         if barcode:
             b_match = self.conn.execute(
@@ -846,7 +885,7 @@ class LocalCheckpointDB:
                 (barcode, f"%|%|{row['preparation_state']}|%"),
             ).fetchone()
             if b_match and b_match[0] != fid:
-                b_pri = DATASET_PRIORITY.get(b_match[1], 50) * 1000 + int(b_match[2])
+                b_pri = DATASET_PRIORITY.get(b_match[1], 10) * 1000 + int(b_match[2])
                 if priority <= b_pri:
                     return False
 
@@ -867,15 +906,17 @@ class LocalCheckpointDB:
                 if val_new is not None and val_old is not None and abs(val_new - val_old) > 3.0:
                     compatible = False
             if compatible:
-                s_pri = DATASET_PRIORITY.get(sr[1], 50) * 1000 + int(sr[2])
+                s_pri = DATASET_PRIORITY.get(sr[1], 10) * 1000 + int(sr[2])
                 if priority <= s_pri:
                     return False
 
         self.conn.execute(
             """
-            INSERT INTO seen_foods (id, barcode, semantic_key, dataset, completeness_score, calories, protein, carbs, fat)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO seen_foods (id, canonical_key, fdc_id, barcode, semantic_key, dataset, completeness_score, calories, protein, carbs, fat)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
+              canonical_key=excluded.canonical_key,
+              fdc_id=excluded.fdc_id,
               barcode=excluded.barcode,
               semantic_key=excluded.semantic_key,
               dataset=excluded.dataset,
@@ -886,7 +927,8 @@ class LocalCheckpointDB:
               fat=excluded.fat
             """,
             (
-                fid, barcode, semantic_key, row["dataset"], int(row["completeness_score"]),
+                fid, canonical_key, int(fdc_id) if fdc_id else None,
+                barcode, semantic_key, row["dataset"], int(row["completeness_score"]),
                 row["calories"], row["protein"], row["carbohydrates"], row["fat"],
             ),
         )
@@ -897,36 +939,180 @@ class LocalCheckpointDB:
         self.conn.close()
 
 
+def api_page_checkpoint(page: int, fetched_count: int, processed_count: int, is_last_page: bool) -> tuple[int, bool, bool]:
+    """No avanza una página incompleta: permite reanudarla sin perder elementos."""
+    page_complete = processed_count >= fetched_count
+    return (page if page_complete else page - 1, page_complete and is_last_page, page_complete)
+
+
+def checkpoint_dataset_name(source_dataset: str | None) -> str:
+    """Normaliza el dataset V2 al identificador usado por la deduplicación local."""
+    return {
+        "curated_seed": "local_curated",
+        "usda_foundation": "foundation",
+        "usda_sr_legacy": "sr_legacy",
+        "usda_fndds": "fndds",
+        "usda_branded": "branded",
+        "open_food_facts": "openfoodfacts",
+    }.get(source_dataset or "", source_dataset or "local_curated")
+
+
+def supabase_sync_existing_keys(
+    supabase_url: str,
+    service_role_key: str,
+    checkpoint_db: LocalCheckpointDB,
+    page_size: int = 1000,
+) -> int:
+    """Precarga claves existentes de public.foods para evitar reimportar o duplicar registros."""
+    offset = 0
+    total = 0
+    headers = {
+        "apikey": service_role_key,
+        "Authorization": f"Bearer {service_role_key}",
+        "Accept": "application/json",
+    }
+    # El esquema V2 ya no expone los campos legacy barcode/dataset/completeness_score.
+    cols = "id,canonical_key,fdc_id,category,name_es,preparation_state,brand_name,is_branded,source_dataset,calories,protein,carbohydrates,fat"
+    while True:
+        endpoint = f"{supabase_url.rstrip('/')}/rest/v1/foods?select={cols}&order=id.asc&limit={page_size}&offset={offset}"
+        req = urllib.request.Request(endpoint, headers=headers, method="GET")
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            batch = json.loads(resp.read().decode("utf-8"))
+        if not batch:
+            break
+        for r in batch:
+            row = {
+                "id": r["id"],
+                "canonical_key": r.get("canonical_key"),
+                "fdc_id": r.get("fdc_id"),
+                "barcode": None,
+                "category": r.get("category") or "comidas_preparadas",
+                "name_es": r.get("name_es") or "",
+                "preparation_state": r.get("preparation_state") or "unknown",
+                "brand_name": r.get("brand_name"),
+                "is_branded": bool(r.get("is_branded")),
+                "dataset": checkpoint_dataset_name(r.get("source_dataset")),
+                "completeness_score": 80,
+                "calories": r.get("calories"),
+                "protein": r.get("protein"),
+                "carbohydrates": r.get("carbohydrates"),
+                "fat": r.get("fat"),
+            }
+            checkpoint_db.check_and_register(row)
+            total += 1
+        if len(batch) < page_size:
+            break
+        offset += page_size
+    checkpoint_db.conn.commit()
+    return total
+
+
+def catalog_v2_payload(row: dict[str, Any]) -> dict[str, Any]:
+    """Convierte el formato interno legacy al contrato de import_upsert_foods V2."""
+    payload = dict(row)
+    dataset = str(payload.get("source_dataset") or payload.get("dataset") or "nutremio_local")
+    dataset = {
+        "foundation": "usda_foundation",
+        "sr_legacy": "usda_sr_legacy",
+        "fndds": "usda_fndds",
+        "openfoodfacts": "open_food_facts",
+        "branded": "usda_branded",
+        "local_curated": "curated_seed",
+    }.get(dataset, dataset)
+    translation_status = str(payload.get("translation_status") or "verified")
+    review_status = str(payload.get("review_status") or (
+        "pending_review" if translation_status in ("untranslated", "needs_review") else "approved"
+    ))
+    if review_status not in ("approved", "pending_review"):
+        review_status = "pending_review"
+
+    payload["source_dataset"] = dataset
+    payload["review_status"] = review_status
+    requested_verification = payload.get("verification_level")
+    # Solo el catálogo local revisado y versionado puede entrar como curado.
+    if dataset == "curated_seed":
+        verification_level = "curated"
+    elif requested_verification in ("auto_rules", "unverified"):
+        verification_level = str(requested_verification)
+    else:
+        verification_level = "auto_rules" if review_status == "approved" else "unverified"
+    payload["verification_level"] = verification_level
+    payload["translation_method"] = payload.get("translation_method") or (
+        "manual" if dataset == "curated_seed"
+        else "source_es" if translation_status == "verified" and payload.get("original_language") == "es"
+        else "glossary_v1" if translation_status in ("translated", "verified")
+        else "needs_review"
+    )
+    if payload.get("translation_confidence") is None:
+        if translation_status == "verified":
+            payload["translation_confidence"] = 1.0
+        elif translation_status == "translated":
+            payload["translation_confidence"] = 0.85
+    payload["unknown_terms"] = payload.get("unknown_terms") or []
+    payload["synonyms"] = payload.get("synonyms") or []
+    payload["regional_names"] = payload.get("regional_names") or []
+    micronutrients = dict(payload.get("micronutrients") or {})
+    # El esquema V2 almacena colesterol y sal dentro de micronutrients.
+    if payload.get("cholesterol") is not None:
+        micronutrients.setdefault("cholesterol", payload["cholesterol"])
+    if payload.get("salt") is not None:
+        micronutrients.setdefault("salt", payload["salt"])
+    payload["micronutrients"] = micronutrients
+    payload["portions"] = payload.get("portions") or []
+    payload["source_description"] = payload.get("source_description") or payload.get("original_name") or payload.get("name_es")
+    payload.pop("dataset", None)
+    # Estos campos pertenecen al antiguo esquema de calidad y no forman parte del contrato V2.
+    for legacy in ("barcode", "completeness_score", "completeness_level", "quality_score",
+                   "quality_flags", "translation_status", "search_text", "external_refs",
+                   "cholesterol", "salt"):
+        payload.pop(legacy, None)
+    return payload
+
+
 def supabase_upsert_foods(
     supabase_url: str,
     service_role_key: str,
     rows: list[dict[str, Any]],
     max_retries: int = 4,
 ) -> None:
+    """Inserta por el RPC V2; nunca hace upsert directo sobre public.foods."""
     if not rows:
         return
-    endpoint = f"{supabase_url.rstrip('/')}/rest/v1/foods?on_conflict=id"
-    payload = json.dumps(rows, ensure_ascii=False).encode("utf-8")
+    endpoint = f"{supabase_url.rstrip('/')}/rest/v1/rpc/import_upsert_foods"
     headers = {
         "apikey": service_role_key,
         "Authorization": f"Bearer {service_role_key}",
         "Content-Type": "application/json",
-        "Prefer": "resolution=merge-duplicates,return=minimal",
+        "Accept": "application/json",
     }
-    for attempt in range(max_retries + 1):
-        req = urllib.request.Request(endpoint, data=payload, headers=headers, method="POST")
-        try:
-            with urllib.request.urlopen(req, timeout=45) as resp:
-                if resp.status in (200, 201, 204):
-                    return
-        except urllib.error.HTTPError as err:
-            if err.code in (429, 500, 502, 503, 504) and attempt < max_retries:
-                time.sleep(min(2 ** attempt, 20))
-                continue
-            detail = err.read().decode("utf-8", errors="replace")
-            raise RuntimeError(f"Supabase upsert HTTP {err.code}: {detail}") from err
-        except urllib.error.URLError as err:
-            if attempt < max_retries:
-                time.sleep(min(2 ** attempt, 20))
-                continue
-            raise RuntimeError(f"Supabase network error: {err}") from err
+    normalized = [catalog_v2_payload(row) for row in rows]
+    # El RPC limita cada llamada a 500 filas.
+    for offset in range(0, len(normalized), 500):
+        chunk = normalized[offset:offset + 500]
+        payload = json.dumps({"p_rows": chunk}, ensure_ascii=False).encode("utf-8")
+        for attempt in range(max_retries + 1):
+            req = urllib.request.Request(endpoint, data=payload, headers=headers, method="POST")
+            try:
+                with urllib.request.urlopen(req, timeout=60) as resp:
+                    body = resp.read().decode("utf-8", errors="replace")
+                    result = json.loads(body) if body else {}
+                errors = result.get("errors", []) if isinstance(result, dict) else []
+                if errors:
+                    preview = "; ".join(
+                        f"{e.get('source_id', '?')}: {e.get('error', 'error')}" for e in errors[:5]
+                    )
+                    raise RuntimeError(
+                        f"import_upsert_foods rechazó {len(errors)} fila(s): {preview}"
+                    )
+                break
+            except urllib.error.HTTPError as err:
+                if err.code in (429, 500, 502, 503, 504) and attempt < max_retries:
+                    time.sleep(min(2 ** attempt, 20))
+                    continue
+                detail = err.read().decode("utf-8", errors="replace")
+                raise RuntimeError(f"Supabase RPC import_upsert_foods HTTP {err.code}: {detail}") from err
+            except urllib.error.URLError as err:
+                if attempt < max_retries:
+                    time.sleep(min(2 ** attempt, 20))
+                    continue
+                raise RuntimeError(f"Supabase network error: {err}") from err

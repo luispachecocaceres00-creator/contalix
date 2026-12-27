@@ -293,6 +293,7 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
         return const Color(0xFFE6F7F5);
       case PreparationState.cannedDrained:
       case PreparationState.cannedLiquid:
+      case PreparationState.asSold:
         return const Color(0xFFEDF2F7);
       case PreparationState.frozen:
         return const Color(0xFFE3F2FD);
@@ -908,6 +909,42 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
               child: const Text('Volver a los resultados'),
             ),
           ],
+          const SizedBox(height: 24),
+          const Divider(),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Fuentes y licencias de datos',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: _ink,
+                  ),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  'Open Food Facts: base de datos ODbL 1.0; contenidos individuales DbCL 1.0. '
+                  'Las bases derivadas deben respetar las condiciones de atribución y compartir bajo la misma licencia. '
+                  'https://world.openfoodfacts.org · https://opendatacommons.org/licenses/odbl/1-0/',
+                  style: TextStyle(fontSize: 11, color: _muted),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  'USDA FoodData Central: datos CC0 1.0. https://fdc.nal.usda.gov · '
+                  'https://creativecommons.org/publicdomain/zero/1.0/',
+                  style: TextStyle(fontSize: 11, color: _muted),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  'CIQUAL / ANSES: tabla francesa de composición nutricional. https://ciqual.anses.fr',
+                  style: TextStyle(fontSize: 11, color: _muted),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

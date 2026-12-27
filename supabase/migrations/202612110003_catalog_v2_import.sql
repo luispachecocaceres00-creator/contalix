@@ -1,5 +1,5 @@
 -- ============================================================
--- NUTREMIO · Migración 3/3 · Infraestructura de importación
+-- NUTREMIO · Migración 3/4 · Infraestructura de importación
 --
 --   import_jobs        Un trabajo por fuente: cursor, estadísticas, "lease"
 --                      para impedir ejecuciones simultáneas. Hace el proceso
@@ -160,6 +160,8 @@ declare
   v_unchanged  integer := 0;
   v_errors     jsonb   := '[]'::jsonb;
   v_ids_in     jsonb   := '[]'::jsonb;
+  v_pending_ids jsonb  := '[]'::jsonb;
+  v_duplicate_ids jsonb := '[]'::jsonb;
 begin
   if p_rows is null or jsonb_typeof(p_rows) <> 'array' then
     raise exception 'p_rows debe ser un arreglo JSON';
@@ -180,13 +182,49 @@ begin
         raise exception 'review_status de importación debe ser approved o pending_review';
       end if;
 
+      -- Un FDC ID compartido por semillas curadas representa una referencia proxy.
+      -- No crear una segunda fila USDA: Python aplica la misma regla en su checkpoint.
+      if r->>'source_dataset' <> 'curated_seed'
+         and nullif(r->>'fdc_id','') is not null
+         and exists (
+           select 1 from public.foods curated
+           where curated.source_dataset = 'curated_seed'
+             and curated.fdc_id = (r->>'fdc_id')::integer
+         ) then
+        v_ins_dup := v_ins_dup + 1;
+        insert into public.food_import_log (
+          source_dataset, source_id, original_name, outcome, reason, unknown_terms
+        ) values (
+          r->>'source_dataset', r->>'source_id',
+          coalesce(r->>'original_name', r->>'name_es'),
+          'duplicate', 'El FDC ID ya está representado por una semilla curada.',
+          case when jsonb_typeof(r->'unknown_terms') = 'array' then array(select jsonb_array_elements_text(r->'unknown_terms')) else '{}'::text[] end
+        )
+        on conflict (source_dataset, source_id) do update set
+          original_name = excluded.original_name,
+          outcome = excluded.outcome,
+          reason = excluded.reason,
+          unknown_terms = excluded.unknown_terms,
+          updated_at = now();
+        v_ids_in := v_ids_in || to_jsonb(r->>'source_id');
+        v_duplicate_ids := v_duplicate_ids || to_jsonb(r->>'source_id');
+        continue;
+      end if;
+
       -- ¿Existe ya? Por origen, por FDC ID, por id o por clave canónica.
       select f.* into e
       from public.foods f
-      where (f.source_dataset = r->>'source_dataset' and f.source_id = r->>'source_id')
-         or (nullif(r->>'fdc_id','') is not null and f.fdc_id = (r->>'fdc_id')::integer)
+      where (
+           (r->>'source_dataset' <> 'curated_seed'
+            and f.source_dataset = r->>'source_dataset'
+            and f.source_id = r->>'source_id')
+         or (r->>'source_dataset' <> 'curated_seed'
+            and f.source_dataset <> 'curated_seed'
+            and nullif(r->>'fdc_id','') is not null
+            and f.fdc_id = (r->>'fdc_id')::integer)
          or f.id = r->>'id'
          or f.canonical_key = r->>'canonical_key'
+      )
       order by f.locked desc, (f.verification_level = 'curated') desc, f.id
       limit 1;
       v_found := found;
@@ -198,11 +236,15 @@ begin
 
         -- Micronutrientes: solo claves que aún no existen.
         v_micro_new := v_micro_new - coalesce(
-          (select array_agg(k) from jsonb_object_keys(e.micronutrients) as k),
+          (select array_agg(keys.key)
+             from jsonb_object_keys(e.micronutrients) as keys(key)),
           '{}'::text[]);
 
-        if e.review_status = 'pending_review' and e.locked = false then
-          -- Reclasificación permitida mientras siga pendiente (el glosario mejora).
+        if e.review_status = 'pending_review'
+           and e.locked = false
+           and public.source_priority(r->>'source_dataset') >= public.source_priority(e.source_dataset) then
+          -- Reclasificación permitida mientras siga pendiente y la fuente entrante tenga
+          -- prioridad igual o superior; una fuente inferior solo puede completar vacíos.
           update public.foods set
             name = r->>'name_es',
             name_es = r->>'name_es',
@@ -218,7 +260,7 @@ begin
             verification_level = coalesce(r->>'verification_level', verification_level),
             translation_method = r->>'translation_method',
             translation_confidence = (r->>'translation_confidence')::numeric,
-            unknown_terms = array(select jsonb_array_elements_text(coalesce(r->'unknown_terms','[]'::jsonb))),
+            unknown_terms = case when jsonb_typeof(r->'unknown_terms') = 'array' then array(select jsonb_array_elements_text(r->'unknown_terms')) else '{}'::text[] end,
             calories = coalesce(calories, (r->>'calories')::numeric),
             protein = coalesce(protein, (r->>'protein')::numeric),
             carbohydrates = coalesce(carbohydrates, (r->>'carbohydrates')::numeric),
@@ -264,6 +306,44 @@ begin
           v_filled := v_filled + 1;
         end if;
 
+        if v_after->>'review_status' = 'pending_review' then
+          v_pending_ids := v_pending_ids || to_jsonb(r->>'source_id');
+          insert into public.food_import_log (
+            source_dataset, source_id, original_name, outcome, reason, unknown_terms
+          ) values (
+            r->>'source_dataset', r->>'source_id',
+            coalesce(r->>'original_name', r->>'name_es'),
+            'pending_review', 'El alimento sigue pendiente de revisión automática.',
+            case when jsonb_typeof(r->'unknown_terms') = 'array' then array(select jsonb_array_elements_text(r->'unknown_terms')) else '{}'::text[] end
+          )
+          on conflict (source_dataset, source_id) do update set
+            original_name = excluded.original_name,
+            outcome = excluded.outcome,
+            reason = excluded.reason,
+            unknown_terms = excluded.unknown_terms,
+            updated_at = now();
+        elsif v_after->>'review_status' = 'duplicate' then
+          v_duplicate_ids := v_duplicate_ids || to_jsonb(r->>'source_id');
+          insert into public.food_import_log (
+            source_dataset, source_id, original_name, outcome, reason, unknown_terms
+          ) values (
+            r->>'source_dataset', r->>'source_id',
+            coalesce(r->>'original_name', r->>'name_es'),
+            'duplicate', 'La fila ya está clasificada como duplicada.',
+            case when jsonb_typeof(r->'unknown_terms') = 'array' then array(select jsonb_array_elements_text(r->'unknown_terms')) else '{}'::text[] end
+          )
+          on conflict (source_dataset, source_id) do update set
+            original_name = excluded.original_name,
+            outcome = excluded.outcome,
+            reason = excluded.reason,
+            unknown_terms = excluded.unknown_terms,
+            updated_at = now();
+        else
+          delete from public.food_import_log
+          where source_dataset = r->>'source_dataset'
+            and source_id = r->>'source_id';
+        end if;
+
         v_ids_in := v_ids_in || to_jsonb(r->>'source_id');
       else
         v_status := r->>'review_status';
@@ -290,7 +370,7 @@ begin
           calories, protein, carbohydrates, fat, saturated_fat,
           monounsaturated_fat, polyunsaturated_fat, fiber, sugars,
           micronutrients, portions, notes, search_text,
-          review_status, verification_level, locked,
+          review_status, verification_level, locked, is_proxy_data,
           translation_method, translation_confidence, unknown_terms
         ) values (
           r->>'id', r->>'canonical_key', r->>'name_es', r->>'name_es',
@@ -316,20 +396,63 @@ begin
           (r->>'sugars')::numeric,
           v_micro_new, coalesce(r->'portions', '[]'::jsonb),
           r->>'notes', '',
-          v_status, coalesce(r->>'verification_level', 'unverified'), false,
+          v_status,
+          case when r->>'source_dataset' = 'curated_seed' then 'curated'
+               else coalesce(r->>'verification_level', 'unverified') end,
+          (r->>'source_dataset' = 'curated_seed'),
+          coalesce((r->>'is_proxy_data')::boolean, false),
           r->>'translation_method', (r->>'translation_confidence')::numeric,
-          array(select jsonb_array_elements_text(coalesce(r->'unknown_terms','[]'::jsonb)))
+          case when jsonb_typeof(r->'unknown_terms') = 'array' then array(select jsonb_array_elements_text(r->'unknown_terms')) else '{}'::text[] end
         );
 
         if v_status = 'approved' then v_ins_ok := v_ins_ok + 1;
-        elsif v_status = 'duplicate' then v_ins_dup := v_ins_dup + 1;
-        else v_ins_pend := v_ins_pend + 1;
+        elsif v_status = 'duplicate' then
+          v_ins_dup := v_ins_dup + 1;
+          v_duplicate_ids := v_duplicate_ids || to_jsonb(r->>'source_id');
+        else
+          v_ins_pend := v_ins_pend + 1;
+          v_pending_ids := v_pending_ids || to_jsonb(r->>'source_id');
+        end if;
+
+        if v_status in ('pending_review', 'duplicate') then
+          insert into public.food_import_log (
+            source_dataset, source_id, original_name, outcome, reason, unknown_terms
+          ) values (
+            r->>'source_dataset', r->>'source_id',
+            coalesce(r->>'original_name', r->>'name_es'),
+            v_status,
+            case when v_status = 'duplicate'
+                 then 'La clave de identidad ya existe en otro alimento aprobado.'
+                 else 'El clasificador dejó el alimento pendiente de revisión.' end,
+            case when jsonb_typeof(r->'unknown_terms') = 'array' then array(select jsonb_array_elements_text(r->'unknown_terms')) else '{}'::text[] end
+          )
+          on conflict (source_dataset, source_id) do update set
+            original_name = excluded.original_name,
+            outcome = excluded.outcome,
+            reason = excluded.reason,
+            unknown_terms = excluded.unknown_terms,
+            updated_at = now();
         end if;
 
         v_ids_in := v_ids_in || to_jsonb(r->>'source_id');
       end if;
 
     exception when others then
+      insert into public.food_import_log (
+        source_dataset, source_id, original_name, outcome, reason, unknown_terms
+      ) values (
+        coalesce(r->>'source_dataset', 'unknown'),
+        coalesce(r->>'source_id', md5(r::text)),
+        coalesce(r->>'original_name', r->>'name_es'),
+        'error', sqlerrm,
+        case when jsonb_typeof(r->'unknown_terms') = 'array' then array(select jsonb_array_elements_text(r->'unknown_terms')) else '{}'::text[] end
+      )
+      on conflict (source_dataset, source_id) do update set
+        original_name = excluded.original_name,
+        outcome = excluded.outcome,
+        reason = excluded.reason,
+        unknown_terms = excluded.unknown_terms,
+        updated_at = now();
       v_errors := v_errors || jsonb_build_object(
         'source_id', r->>'source_id',
         'error', sqlerrm
@@ -344,6 +467,8 @@ begin
     'filled',            v_filled,
     'promoted',          v_promoted,
     'unchanged',         v_unchanged,
+    'pending_source_ids', v_pending_ids,
+    'duplicate_source_ids', v_duplicate_ids,
     'errors',            v_errors
   );
 end;

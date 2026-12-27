@@ -1,4 +1,4 @@
-# Nutremio (Contalix)
+# Nutremio
 
 Repositorio unificado de Nutremio con aplicación móvil principal en **Flutter (Android)**, backend compartido en **Supabase** y cliente web complementario en **React + Vite + TypeScript**.
 
