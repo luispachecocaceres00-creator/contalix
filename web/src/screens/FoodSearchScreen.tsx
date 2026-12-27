@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   BarChart3,
@@ -146,30 +146,64 @@ export const FoodSearchScreen: React.FC<FoodSearchScreenProps> = ({
     return scaleNutritionForGrams(nutrition, activeGrams);
   }, [nutrition, activeGrams]);
 
-  const runSearch = async (searchQuery: string, nextCategory = categoryFilter) => {
+  const searchSeq = useRef(0);
+
+  const runSearch = async (
+    searchQuery: string,
+    nextCategory = categoryFilter,
+    keepResults = false,
+  ) => {
     const clean = searchQuery.trim();
     if (clean.length < 2 && !nextCategory) return;
 
+    const seq = ++searchSeq.current;
     setLoading(true);
     setError(null);
     setSelectedFood(null);
     setNutrition(null);
-    setAllFoods([]);
+    if (!keepResults) setAllFoods([]);
 
     try {
       const results = await FoodRepository.search(clean, {
         ...(nextCategory ? { categoryFilter: nextCategory } : {}),
       });
+      if (seq !== searchSeq.current) return;
       setAllFoods(results);
       if (results.length === 0) {
         setError('No se encontraron alimentos adecuados.');
       }
     } catch {
+      if (seq !== searchSeq.current) return;
       setError('No se pudo realizar la búsqueda.');
     } finally {
-      setLoading(false);
+      if (seq === searchSeq.current) setLoading(false);
     }
   };
+
+  // Búsqueda mientras se escribe: espera un instante tras la última tecla.
+  const runSearchRef = useRef(runSearch);
+  runSearchRef.current = runSearch;
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    const clean = query.trim();
+    if (clean.length < 2 && !categoryFilter) {
+      searchSeq.current++;
+      setAllFoods([]);
+      setSelectedFood(null);
+      setNutrition(null);
+      setError(null);
+      setLoading(false);
+      return;
+    }
+    const timer = setTimeout(() => {
+      void runSearchRef.current(query, categoryFilter, true);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [query, categoryFilter]);
 
   const handleSearch = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -289,9 +323,6 @@ export const FoodSearchScreen: React.FC<FoodSearchScreenProps> = ({
               onChange={(e) => {
                 const next = e.target.value;
                 setCategoryFilter(next);
-                if (query.trim().length >= 2 || next) {
-                  void runSearch(query, next);
-                }
               }}
               className="w-full rounded-xl border border-[#DCE5E6] bg-white px-3 py-3 text-sm text-[#263B42] focus:border-[#20A99B] focus:outline-none"
             >

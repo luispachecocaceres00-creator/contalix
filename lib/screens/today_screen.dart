@@ -2,6 +2,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../ui/metabolism_logo.dart';
 import '../domain/energy.dart';
 import '../domain/steps.dart';
@@ -60,6 +61,80 @@ class _TodayScreenState extends State<TodayScreen> {
     });
     if (!mounted) return;
     setState(() => _stepsStatus = status);
+    if (status == StepsAvailability.unsupported) {
+      // Sin sensor (web): se muestran los pasos anotados a mano.
+      final saved = await StepsService.loadToday();
+      if (!mounted) return;
+      setState(() => _steps = saved);
+    }
+  }
+
+  /// Toque en la tarjeta de pasos: anotar a mano (web) o abrir ajustes.
+  Future<void> _onStepsTap() async {
+    switch (_stepsStatus) {
+      case StepsAvailability.unsupported:
+        await _editStepsManually();
+      case StepsAvailability.denied:
+        await StepsService.openSettings();
+      default:
+        break;
+    }
+  }
+
+  Future<void> _editStepsManually() async {
+    final controller =
+        TextEditingController(text: _steps == null ? '' : '$_steps');
+    final value = await showDialog<int>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Pasos de hoy'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          maxLength: 6,
+          decoration: const InputDecoration(
+            hintText: 'Por ejemplo 8500',
+            counterText: '',
+          ),
+          onSubmitted: (v) => Navigator.of(ctx).pop(int.tryParse(v)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.of(ctx).pop(int.tryParse(controller.text)),
+            child: const Text('Guardar'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (value == null || !mounted) return;
+    if (value > maxDailySteps) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Los pasos deben estar entre 0 y 200.000.'),
+        ),
+      );
+      return;
+    }
+    try {
+      await StepsService.saveManual(value);
+      if (!mounted) return;
+      setState(() => _steps = value);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Pasos guardados.')));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No se pudieron guardar los pasos.')),
+      );
+    }
   }
 
   String get _stepsValue {
@@ -75,8 +150,15 @@ class _TodayScreenState extends State<TodayScreen> {
         return 'Para contar tus pasos, permite “Actividad física” en los '
             'ajustes de la app. Toca aquí para abrirlos.';
       case StepsAvailability.unsupported:
-        return 'El conteo automático de pasos funciona en la app del celular, '
-            'no en la web.';
+        final n = _steps;
+        if (n == null) {
+          return 'Toca “Pasos” para anotar los de hoy. El conteo automático '
+              'funciona en la app del celular.';
+        }
+        final e = estimateFromSteps(n, widget.profile);
+        return '≈ ${e.distanceKm.toStringAsFixed(1).replaceAll('.', ',')} km y '
+            '${formatRange(e.kcal)} kcal caminando (estimación orientativa; '
+            'no se suma a tu gasto diario).';
       case StepsAvailability.error:
         return 'No se pudo leer el sensor de pasos de este teléfono.';
       case StepsAvailability.active:
@@ -618,11 +700,14 @@ class _TodayScreenState extends State<TodayScreen> {
             Row(
               children: [
                 Expanded(
-                  child: _SmallInfoCard(
-                    icon: Icons.directions_walk_outlined,
-                    title: 'Pasos',
-                    value: _stepsValue,
-                    color: const Color(0xFFEAF7F6),
+                  child: GestureDetector(
+                    onTap: _onStepsTap,
+                    child: _SmallInfoCard(
+                      icon: Icons.directions_walk_outlined,
+                      title: 'Pasos',
+                      value: _stepsValue,
+                      color: const Color(0xFFEAF7F6),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -640,9 +725,7 @@ class _TodayScreenState extends State<TodayScreen> {
             if (_stepsNote != null) ...[
               const SizedBox(height: 10),
               GestureDetector(
-                onTap: _stepsStatus == StepsAvailability.denied
-                    ? StepsService.openSettings
-                    : null,
+                onTap: _onStepsTap,
                 child: Text(
                   _stepsNote!,
                   style: const TextStyle(

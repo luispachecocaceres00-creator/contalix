@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../domain/nutrition.dart';
 import '../services/food_repository.dart';
@@ -72,6 +74,8 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
 
   bool _loading = false;
   String? _error;
+  Timer? _debounce;
+  int _searchSeq = 0;
 
   List<FoodItem> get _filteredFoods {
     if (_stateFilter == _StateFilter.all) return _allFoods;
@@ -86,18 +90,41 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
     return parsed;
   }
 
-  Future<void> _search() async {
+  /// Búsqueda mientras se escribe: espera un instante tras la última tecla.
+  void _onQueryChanged(String _) {
+    _debounce?.cancel();
+    final query = _searchController.text.trim();
+    final hasCategory = _categoryFilter != null && _categoryFilter!.isNotEmpty;
+    if (query.length < 2 && !hasCategory) {
+      _searchSeq++;
+      setState(() {
+        _allFoods = [];
+        _selectedFood = null;
+        _nutrition = null;
+        _error = null;
+        _loading = false;
+      });
+      return;
+    }
+    _debounce = Timer(const Duration(milliseconds: 300), () {
+      if (mounted) _search(keepResults: true);
+    });
+  }
+
+  Future<void> _search({bool keepResults = false}) async {
+    _debounce?.cancel();
     final query = _searchController.text.trim();
     if (query.length < 2 && (_categoryFilter == null || _categoryFilter!.isEmpty)) {
       return;
     }
 
+    final seq = ++_searchSeq;
     setState(() {
       _loading = true;
       _error = null;
       _selectedFood = null;
       _nutrition = null;
-      _allFoods = [];
+      if (!keepResults) _allFoods = [];
     });
 
     try {
@@ -105,7 +132,7 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
         query,
         categoryFilter: _categoryFilter,
       );
-      if (!mounted) return;
+      if (!mounted || seq != _searchSeq) return;
 
       setState(() {
         _allFoods = results;
@@ -114,12 +141,12 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
         }
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || seq != _searchSeq) return;
       setState(() {
         _error = 'No se pudo realizar la búsqueda.';
       });
     } finally {
-      if (mounted) {
+      if (mounted && seq == _searchSeq) {
         setState(() => _loading = false);
       }
     }
@@ -329,6 +356,7 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _searchController.dispose();
     _gramsController.dispose();
     super.dispose();
@@ -357,6 +385,7 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
           TextField(
             controller: _searchController,
             textInputAction: TextInputAction.search,
+            onChanged: _onQueryChanged,
             onSubmitted: (_) => _search(),
             decoration: InputDecoration(
               labelText: 'Alimento, variedad, sinónimo o estado',
