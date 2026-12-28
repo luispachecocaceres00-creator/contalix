@@ -84,6 +84,12 @@ Deno.serve(async (req) => {
   if (quotaError) return json(500, { error: 'quota_error', message: USER_MESSAGES.unavailable });
   if (allowed !== true) return json(429, { error: 'daily_limit', message: USER_MESSAGES.limit });
 
+  // Si el proveedor falla, el mensaje no cuenta contra el tope diario.
+  const providerFailure = async (error: string) => {
+    await supabase.rpc('chat_refund_quota');
+    return json(502, { error, message: USER_MESSAGES.unavailable });
+  };
+
   const messages: ModelMessage[] = [
     { role: 'system', content: SYSTEM_PROMPT },
     ...request.history,
@@ -112,16 +118,16 @@ Deno.serve(async (req) => {
       if (!res.ok) {
         // No se registra el cuerpo: podría contener datos del usuario.
         console.error('proveedor IA respondió', res.status);
-        return json(502, { error: 'provider_error', message: USER_MESSAGES.unavailable });
+        return providerFailure('provider_error');
       }
       const data = await res.json();
       const msg = data?.choices?.[0]?.message as ModelMessage | undefined;
-      if (!msg) return json(502, { error: 'provider_error', message: USER_MESSAGES.unavailable });
+      if (!msg) return providerFailure('provider_error');
 
       const calls = msg.tool_calls ?? [];
       if (calls.length === 0 || !useTools) {
         const reply = (msg.content ?? '').trim();
-        if (!reply) return json(502, { error: 'empty_reply', message: USER_MESSAGES.unavailable });
+        if (!reply) return providerFailure('empty_reply');
         return json(200, {
           reply,
           foods: [...foodsUsed].map(([id, name]) => ({ id, name })),
@@ -158,9 +164,9 @@ Deno.serve(async (req) => {
         });
       }
     }
-    return json(502, { error: 'too_many_rounds', message: USER_MESSAGES.unavailable });
+    return providerFailure('too_many_rounds');
   } catch (e) {
     console.error('chat falló', e instanceof Error ? e.name : 'error');
-    return json(502, { error: 'provider_error', message: USER_MESSAGES.unavailable });
+    return providerFailure('provider_error');
   }
 });
