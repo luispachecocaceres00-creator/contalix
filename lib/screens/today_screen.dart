@@ -335,7 +335,11 @@ class _TodayScreenState extends State<TodayScreen> {
         ),
       ),
       body: SafeArea(
-        child: ListView(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: ListView(
           padding: const EdgeInsets.fromLTRB(18, 8, 18, 88),
           children: [
             const Text(
@@ -353,7 +357,10 @@ class _TodayScreenState extends State<TodayScreen> {
             ),
             const SizedBox(height: 22),
 
-            // Indicadores principales.
+            _SectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
             FutureBuilder<Map<String, double>>(
               future: _totalsFuture,
               builder: (context, snapshot) {
@@ -494,9 +501,16 @@ class _TodayScreenState extends State<TodayScreen> {
                 );
               },
             ),
+                ],
+              ),
+            ),
 
-            const SizedBox(height: 30),
+            const SizedBox(height: 16),
 
+            _SectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
             const _SectionTitle(
               title: 'Macronutrientes',
               subtitle: 'Tu consumo de hoy',
@@ -555,10 +569,16 @@ class _TodayScreenState extends State<TodayScreen> {
                 );
               },
             ),
+                ],
+              ),
+            ),
 
-            const SizedBox(height: 30),
+            const SizedBox(height: 16),
 
-            // Micronutrientes y referencias diarias.
+            _SectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
             const _SectionTitle(
               title: 'Micronutrientes',
               subtitle: 'Consumo de hoy frente a referencias orientativas',
@@ -590,14 +610,6 @@ class _TodayScreenState extends State<TodayScreen> {
                 }
 
                 return Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF7F9),
-                    borderRadius: BorderRadius.circular(19),
-                    border: Border.all(
-                      color: const Color(0xFFF5E5EA),
-                    ),
-                  ),
                   child: Column(
                     children: [
                       _MicroRow(
@@ -689,9 +701,16 @@ class _TodayScreenState extends State<TodayScreen> {
                 );
               },
             ),
+                ],
+              ),
+            ),
 
-            const SizedBox(height: 25),
+            const SizedBox(height: 16),
 
+            _SectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
             const _SectionTitle(
               title: 'Actividad diaria',
               subtitle: 'Datos de actividad',
@@ -776,8 +795,11 @@ class _TodayScreenState extends State<TodayScreen> {
                 ],
               ),
             ),
+                ],
+              ),
+            ),
 
-            const SizedBox(height: 25),
+            const SizedBox(height: 16),
 
             // Asistente conversacional.
             Container(
@@ -962,7 +984,30 @@ class _TodayScreenState extends State<TodayScreen> {
             ),
           ],
         ),
+          ),
+        ),
       ),
+    );
+  }
+}
+
+/// Tarjeta uniforme para cada bloque de la pantalla "Hoy".
+class _SectionCard extends StatelessWidget {
+  const _SectionCard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFEDF2F2)),
+      ),
+      child: child,
     );
   }
 }
