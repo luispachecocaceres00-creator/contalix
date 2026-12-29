@@ -4,11 +4,8 @@ import {
   Flame,
   Footprints,
   LogOut,
-  Mic,
   Pencil,
   Plus,
-  Send,
-  Sparkles,
   Utensils,
 } from 'lucide-react';
 import { MetabolismLogo } from '../components/MetabolismLogo';
@@ -23,11 +20,6 @@ import {
 } from '../domain/energy';
 import { FoodRepository } from '../services/foodRepository';
 import { StepsRepository } from '../services/stepsRepository';
-import {
-  CHAT_MAX_CHARS,
-  type ChatTurn,
-  sendChatMessage,
-} from '../services/chatService';
 import { activityTitle, formatKcal, formatRange } from '../ui/format';
 
 interface TodayScreenProps {
@@ -76,9 +68,6 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
   const [micros, setMicros] = useState<Record<string, number> | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
-  const [message, setMessage] = useState('');
-  const [chat, setChat] = useState<ChatTurn[]>([]);
-  const [chatBusy, setChatBusy] = useState(false);
   const [steps, setSteps] = useState<number | null>(null);
   const [editingSteps, setEditingSteps] = useState(false);
   const [stepsInput, setStepsInput] = useState('');
@@ -162,34 +151,6 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
       ? formatSigned(range.high)
       : Math.round(range.high).toString();
     return `${low} a ${high}`;
-  };
-
-  const handleSendMessage = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const text = message.trim();
-    if (!text || chatBusy) return;
-    if (text.length > CHAT_MAX_CHARS) {
-      onToast(`El mensaje es demasiado largo (máximo ${CHAT_MAX_CHARS} caracteres).`);
-      return;
-    }
-    const history = chat;
-    setChat([...history, { role: 'user', content: text }]);
-    setMessage('');
-    setChatBusy(true);
-    try {
-      const reply = await sendChatMessage(text, history);
-      setChat((c) => [...c, { role: 'assistant', content: reply }]);
-    } catch (err) {
-      onToast(
-        err instanceof Error ? err.message : 'El asistente no pudo responder.',
-      );
-    } finally {
-      setChatBusy(false);
-    }
-  };
-
-  const handleVoiceMessage = () => {
-    onToast('El dictado por voz se conectará en la siguiente etapa.');
   };
 
   const calories = totals?.calories ?? 0;
@@ -589,83 +550,6 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
               {formatRange(bmrRange)} kcal
             </span>
           </div>
-        </section>
-
-        {/* Asistente nutricional */}
-        <section className="mt-7 rounded-[20px] border border-[#DDEFEF] bg-[#F1FAF9] p-4 sm:p-5">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#83D5CF] text-[#263B42] shrink-0">
-              <Sparkles size={18} />
-            </div>
-            <h2 className="text-[15px] font-bold text-[#263B42]">
-              Tu asistente nutricional
-            </h2>
-          </div>
-
-          <p className="mt-3 text-xs leading-relaxed text-[#879397]">
-            Pregúntame por las calorías, nutrientes o diferencias entre
-            alimentos. Respondo con los datos del catálogo de Nutremio.
-          </p>
-
-          {chat.length > 0 && (
-            <div
-              className="mt-3 max-h-72 space-y-2 overflow-y-auto"
-              aria-live="polite"
-            >
-              {chat.map((t, i) => (
-                <div
-                  key={i}
-                  className={`max-w-[88%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-[13px] leading-relaxed ${
-                    t.role === 'user'
-                      ? 'ml-auto bg-[#83D5CF] text-[#263B42]'
-                      : 'bg-white text-[#263B42] border border-[#DDE8E7]'
-                  }`}
-                >
-                  {t.content}
-                </div>
-              ))}
-              {chatBusy && (
-                <div className="text-xs text-[#879397]">Escribiendo…</div>
-              )}
-            </div>
-          )}
-
-          <form
-            onSubmit={handleSendMessage}
-            className="mt-3 flex items-center gap-1 rounded-2xl border border-[#DDE8E7] bg-white px-2 py-1.5"
-          >
-            <button
-              type="button"
-              onClick={handleVoiceMessage}
-              title="Dictar mensaje"
-              aria-label="Dictar mensaje"
-              className="rounded-xl p-2 text-[#263B42] hover:bg-[#F1FAF9] cursor-pointer"
-            >
-              <Mic size={18} />
-            </button>
-            <input
-              type="text"
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Escribe aquí..."
-              maxLength={CHAT_MAX_CHARS}
-              disabled={chatBusy}
-              className="flex-1 bg-transparent px-2 py-1.5 text-[13px] text-[#263B42] placeholder:text-[#879397] focus:outline-none"
-            />
-            <button
-              type="submit"
-              title="Enviar mensaje"
-              aria-label="Enviar mensaje"
-              className="rounded-xl p-2 text-[#20A99B] hover:bg-[#F1FAF9] cursor-pointer"
-            >
-              <Send size={18} />
-            </button>
-          </form>
-
-          <p className="mt-2 text-[11px] text-[#879397]">
-            Orientativo, no reemplaza a un profesional de la salud. El dictado
-            por voz llegará más adelante.
-          </p>
         </section>
 
         <footer className="mt-6 space-y-3">
