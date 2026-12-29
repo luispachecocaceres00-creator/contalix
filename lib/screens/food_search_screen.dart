@@ -362,6 +362,9 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
     super.dispose();
   }
 
+  bool get _isApproximateFood =>
+      _selectedFood?.dataset == 'nutremio_estimate';
+
   @override
   Widget build(BuildContext context) {
     final visibleFoods = _filteredFoods;
@@ -586,7 +589,7 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: _nutrition!.isEstimated
+                  color: (_nutrition!.isEstimated || _isApproximateFood)
                       ? Colors.orange.withValues(alpha: 0.10)
                       : Colors.teal.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(10),
@@ -597,7 +600,7 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
                     Row(
                       children: [
                         Icon(
-                          _nutrition!.isEstimated
+                          (_nutrition!.isEstimated || _isApproximateFood)
                               ? Icons.insights
                               : Icons.verified_outlined,
                           size: 20,
@@ -606,8 +609,10 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            _nutrition!.isEstimated
-                                ? 'Valores estimados por Contalix'
+                            _isApproximateFood
+                                ? 'Valor aproximado (no medido)'
+                                : _nutrition!.isEstimated
+                                ? 'Valores estimados por Nutremio'
                                 : '${_nutrition!.source ?? 'USDA FoodData Central'}'
                                     '${_nutrition!.sourceId != null ? ' · ID ${_nutrition!.sourceId}' : ''}',
                             style: const TextStyle(
@@ -625,6 +630,11 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
                         style: const TextStyle(fontSize: 11, color: _muted),
                       ),
                     ],
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Los valores son referenciales y no reemplazan el consejo médico o nutricional. Nutremio no se hace responsable por su uso.',
+                      style: TextStyle(fontSize: 11, color: _ink),
+                    ),
                     if (_selectedFood!.notes != null) ...[
                       const SizedBox(height: 4),
                       Text(
@@ -955,21 +965,25 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'Open Food Facts: base de datos ODbL 1.0; contenidos individuales DbCL 1.0. '
-                  'Las bases derivadas deben respetar las condiciones de atribución y compartir bajo la misma licencia. '
-                  'https://world.openfoodfacts.org · https://opendatacommons.org/licenses/odbl/1-0/',
+                  'ANSES-CIQUAL 2025: tabla francesa de composición nutricional, '
+                  'bajo Licence Ouverte (Etalab). https://ciqual.anses.fr',
                   style: TextStyle(fontSize: 11, color: _muted),
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'USDA FoodData Central: datos CC0 1.0. https://fdc.nal.usda.gov · '
-                  'https://creativecommons.org/publicdomain/zero/1.0/',
+                  'Algunos alimentos chilenos tienen valores aproximados estimados por Nutremio, '
+                  'marcados como "valor aproximado (no medido)".',
                   style: TextStyle(fontSize: 11, color: _muted),
                 ),
-                SizedBox(height: 4),
+                SizedBox(height: 8),
                 Text(
-                  'CIQUAL / ANSES: tabla francesa de composición nutricional. https://ciqual.anses.fr',
-                  style: TextStyle(fontSize: 11, color: _muted),
+                  'Los valores nutricionales son referenciales y no reemplazan el consejo médico o nutricional. '
+                  'Nutremio no se hace responsable por el uso que se haga de estos valores.',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: _ink,
+                  ),
                 ),
               ],
             ),
