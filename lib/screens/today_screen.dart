@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import '../ui/metabolism_logo.dart';
 import '../domain/energy.dart';
 import '../domain/steps.dart';
-import '../services/chat_service.dart';
 import '../services/food_repository.dart';
 import '../services/steps_service.dart';
 import '../ui/format.dart';
@@ -39,12 +38,9 @@ class TodayScreen extends StatefulWidget {
 class _TodayScreenState extends State<TodayScreen> {
   late Future<Map<String, double>> _totalsFuture;
   late Future<Map<String, double>> _microsFuture;
-  final TextEditingController _messageController = TextEditingController();
 
   final StepsService _stepsService = StepsService();
   int? _steps;
-  final List<ChatTurn> _chat = [];
-  bool _chatBusy = false;
   StepsAvailability? _stepsStatus;
 
   @override
@@ -176,7 +172,6 @@ class _TodayScreenState extends State<TodayScreen> {
   @override
   void dispose() {
     unawaited(_stepsService.stop());
-    _messageController.dispose();
     super.dispose();
   }
 
@@ -211,49 +206,6 @@ class _TodayScreenState extends State<TodayScreen> {
     if (saved == true) {
       await _reloadData();
     }
-  }
-
-  Future<void> _sendMessage() async {
-    final text = _messageController.text.trim();
-    if (text.isEmpty || _chatBusy) return;
-    if (text.length > ChatService.maxChars) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'El mensaje es demasiado largo (máximo 500 caracteres).',
-          ),
-        ),
-      );
-      return;
-    }
-    final history = List<ChatTurn>.of(_chat);
-    setState(() {
-      _chat.add(ChatTurn('user', text));
-      _chatBusy = true;
-    });
-    _messageController.clear();
-    try {
-      final reply = await ChatService.send(text, history);
-      if (!mounted) return;
-      setState(() => _chat.add(ChatTurn('assistant', reply)));
-    } on ChatException catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message)),
-      );
-    } finally {
-      if (mounted) setState(() => _chatBusy = false);
-    }
-  }
-
-  void _showVoiceMessage() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'El dictado por voz se conectará en la siguiente etapa.',
-        ),
-      ),
-    );
   }
 
   String _formatGrams(double value) => value.toStringAsFixed(1);
@@ -795,164 +747,6 @@ class _TodayScreenState extends State<TodayScreen> {
                 ],
               ),
             ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            // Asistente conversacional.
-            Container(
-              padding: const EdgeInsets.all(15),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF1FAF9),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: const Color(0xFFDDEFEF),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 19,
-                        backgroundColor: contalixTurquoise,
-                        child: Icon(
-                          Icons.auto_awesome,
-                          color: contalixText,
-                          size: 20,
-                        ),
-                      ),
-                      SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          'Tu asistente nutricional',
-                          style: TextStyle(
-                            color: contalixText,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 13),
-                  const Text(
-                    'Pregúntame por las calorías, nutrientes o diferencias '
-                    'entre alimentos. Respondo con los datos del catálogo de '
-                    'Nutremio.',
-                    style: TextStyle(
-                      color: contalixMuted,
-                      fontSize: 12,
-                      height: 1.4,
-                    ),
-                  ),
-                  if (_chat.isNotEmpty) ...[
-                    const SizedBox(height: 10),
-                    for (final t in _chat)
-                      Align(
-                        alignment: t.role == 'user'
-                            ? Alignment.centerRight
-                            : Alignment.centerLeft,
-                        child: Container(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          constraints: BoxConstraints(
-                            maxWidth: MediaQuery.of(context).size.width * 0.75,
-                          ),
-                          decoration: BoxDecoration(
-                            color: t.role == 'user'
-                                ? contalixTurquoise
-                                : Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            border: t.role == 'user'
-                                ? null
-                                : Border.all(color: const Color(0xFFDDE8E7)),
-                          ),
-                          child: Text(
-                            t.content,
-                            style: const TextStyle(
-                              color: contalixText,
-                              fontSize: 13,
-                              height: 1.4,
-                            ),
-                          ),
-                        ),
-                      ),
-                    if (_chatBusy)
-                      const Text(
-                        'Escribiendo…',
-                        style: TextStyle(color: contalixMuted, fontSize: 12),
-                      ),
-                  ],
-                  const SizedBox(height: 13),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: const Color(0xFFDDE8E7),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        IconButton(
-                          tooltip: 'Dictar mensaje',
-                          onPressed: _showVoiceMessage,
-                          icon: const Icon(
-                            Icons.mic_none_rounded,
-                            color: contalixText,
-                          ),
-                        ),
-                        Expanded(
-                          child: TextField(
-                            controller: _messageController,
-                            minLines: 1,
-                            maxLines: 4,
-                            textInputAction: TextInputAction.newline,
-                            maxLength: ChatService.maxChars,
-                            enabled: !_chatBusy,
-                            decoration: const InputDecoration(
-                              counterText: '',
-                              hintText: 'Escribe aquí...',
-                              hintStyle: TextStyle(
-                                color: contalixMuted,
-                                fontSize: 13,
-                              ),
-                              border: InputBorder.none,
-                              isDense: true,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: 'Enviar mensaje',
-                          onPressed: _sendMessage,
-                          icon: const Icon(
-                            Icons.send_rounded,
-                            color: contalixTurquoise,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 7),
-                  const Text(
-                    'Orientativo, no reemplaza a un profesional de la salud. '
-                    'El dictado por voz llegará más adelante.',
-                    style: TextStyle(
-                      color: contalixMuted,
-                      fontSize: 10,
-                    ),
-                  ),
                 ],
               ),
             ),
